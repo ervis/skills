@@ -19,18 +19,15 @@ The `name` in `.claude-plugin/marketplace.json`. The handle a marketplace is
 added under. Currently also `ervis`, but a separate field with a separate job -
 it is not the prefix.
 
-**Ticket**:
-A unit of requested work in an external tracker (JIRA at work, GitHub Issues
-elsewhere). Deliberately called "ticket" rather than "issue" because the skills
-here address tickets written by product, and that is the word those teams use.
-
-**Ready**:
-A ticket is ready when a competent coding agent could implement it end to end
-without asking anyone a question. This is the definition `ticket-grooming`
-tests against, and it is deliberately harsher than "well written".
-
 ## Relationships
 
 - A **Plugin** exposes many **Skills**, each addressed as `<plugin name>:<skill name>`
 - A **Bucket** groups **Skills** on disk and nowhere else
-- `ticket-grooming` consumes a **Ticket** and judges it against **Ready**
+
+## Scope
+
+This file holds vocabulary that spans the repo. Terms that belong to one skill
+(`ticket`, `ready`, and so on for `ticket-grooming`) are defined inside that
+skill, where the reader who needs them already is. Promote a term up here only
+once a second skill starts using it - otherwise this file grows into a glossary
+nobody reads.

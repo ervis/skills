@@ -1,14 +1,25 @@
 # Ervis Zyka's Skills
 
-Agent skills I use for real engineering work. Runtime-neutral: plain `SKILL.md`
-files with no harness-specific tool names, so they work on Claude Code, Codex,
-and anything else that speaks Agent Skills.
+Agent skills I use day to day - engineering, productivity and research.
+
+Runtime-neutral: plain `SKILL.md` files with no harness-specific tool names, so
+they work on Claude Code, Codex, and anything else that speaks Agent Skills.
 
 ## Skills
+
+### Engineering
 
 | Skill | What it does |
 |---|---|
 | [`ticket-grooming`](./skills/engineering/ticket-grooming) | Challenges a ticket until a coding agent could build it with zero open questions. Verifies the ticket's claims against the real code, then writes ranked blocking questions plus a rewritten dev-ready ticket. |
+
+### Productivity
+
+Nothing here yet.
+
+### Research
+
+Nothing here yet.
 
 ## Install
 
@@ -56,10 +67,11 @@ they are links and not copies, `git pull` is all it takes to stay current.
 skills/<bucket>/<skill-name>/SKILL.md
 ```
 
-The bucket (`engineering/`, ...) is for humans reading the repo. It does not
-appear anywhere in how a skill is addressed: the name comes from the skill's
-own directory, and the prefix comes from the plugin name in
-`.claude-plugin/plugin.json`.
+Buckets are `engineering/`, `productivity/` and `research/` - see
+[`skills/README.md`](./skills/README.md) for what belongs where. They are for
+humans reading the repo and appear nowhere in how a skill is addressed: the
+skill name comes from its own directory, and the prefix comes from the plugin
+name in `.claude-plugin/plugin.json`.
 
 ## Working on the skills
 

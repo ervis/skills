@@ -9,9 +9,14 @@
     {
       "name": "ervis",
       "source": "./",
-      "description": "Engineering skills: groom a ticket until an agent can build it with zero open questions.",
+      "description": "Engineering, productivity and research skills for everyday work with coding agents.",
       "category": "engineering",
-      "keywords": ["engineering", "skills", "grooming", "tickets", "requirements"]
+      "keywords": [
+        "engineering",
+        "productivity",
+        "research",
+        "skills"
+      ]
     }
   ]
 }
