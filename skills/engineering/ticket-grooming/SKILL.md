@@ -25,7 +25,14 @@ With no code access at all, say so once at the top and mark the claim table unve
 
 **3. Read it against the target shape.** The [rewritten ticket](#the-rewritten-ticket) below lists what any ticket has to decide. Go through it section by section and mark the ones this ticket never answers - those are your gaps.
 
-This catches what pass 1 misses when a ticket is written at a single altitude, and which sections come up empty tells you what kind of ticket you are holding. One written from the user's view tends to leave data, permissions and existing records open. One written from the system's view tends to leave the user-visible behavior, the failure states and the scope boundary open. A bug report often describes the symptom and decides nothing about the fix. Expect the gaps to cluster, and do not assume the cluster is where it was last time.
+This catches what pass 1 misses when a ticket is written at a single altitude, and which sections come up empty tells you what kind of ticket you are holding:
+
+- **Written from the user's view** - tends to leave data, permissions and existing records open.
+- **Written from the system's view** - tends to leave user-visible behavior, failure states and the scope boundary open.
+- **A bug report** - usually describes the symptom and decides nothing about the fix, including whether the current behavior is wrong or merely surprising.
+- **A change request** - the one that most often reads as complete and is not. Most of it is claims about behavior that already ships, so pass 2 carries the weight here. What it leaves open is everything downstream of the change: whether the old behavior stays supported or goes away, who is relying on it today, and how existing records and callers get moved across.
+
+Expect the gaps to cluster, and do not assume the cluster is where it was last time.
 
 ## Which questions earn their place
 
@@ -99,6 +106,11 @@ records that already exist.
 
 ### Permissions
 Who can do what, and what everyone else sees.
+
+### Changing existing behavior
+Only when this alters something already shipping: what it does today,
+whether that stays supported, who depends on it, and how existing
+records and callers move across.
 
 ### Acceptance criteria
 Given / When / Then, each one something you could write a failing test for
