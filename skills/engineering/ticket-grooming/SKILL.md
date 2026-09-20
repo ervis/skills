@@ -47,7 +47,7 @@ Give each question its consequence. "What happens to existing subscriptions" get
 
 ## What to produce
 
-A document, written to a file, because this is a loop: answers come back, you run it again, the verdict moves.
+A document, written to a file, because this is a loop: answers come back, you run it again, the verdict moves. Keep it in a gitignored scratchpad inside the repository, where it sits beside the code it cites and survives the session without landing in anyone's history. Look at what the repo already ignores before inventing a path, and if nothing fits, exclude it locally rather than editing a tracked ignore file you do not own.
 
 Lead with the verdict and be blunt about it. Ready, needs a spike, or not ready, and why in a sentence. Do not soften it to be encouraging, and be especially careful with the spike case, because a ticket whose questions are all answered can look finished while its riskiest property has never been built here.
 
