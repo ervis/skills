@@ -15,6 +15,8 @@ An implementing agent has the repository. It can read the schema, the endpoints,
 
 What the code can never supply is everything that exists only in someone's head. That is what a ticket is for, and it is the entire subject of a grooming pass. Work only these ten. Anything outside them, go and look it up instead of asking.
 
+Who holds each answer matters as much as what it is. The person who wrote the ticket knows the business and usually not the codebase, so they can tell you what should happen and why, but not which module it lands in. A ready ticket is therefore not something they hand you finished - it is their answers plus the technical resolution you derive from the code. Keep those two contributions distinct all the way through, because mixing them is what produces a grooming document its own reader cannot act on.
+
 | Required answer | Why the code cannot supply it |
 |---|---|
 | **Intent** - the outcome wanted, and why now | Code shows what the system does, never what it is for |
@@ -84,6 +86,14 @@ Then sort what survives:
 
 There is no third pile for questions the code could answer, because the ten never generate one. If you find yourself about to ask about the current schema or how an existing endpoint behaves, that is not a required answer - go and read it.
 
+### Ask it in their language
+
+Every question has to be answerable by someone who knows the business and not the codebase. That is who writes tickets, and a question they cannot parse gets no answer, a guessed answer, or a meeting.
+
+So before each question, check what it actually requires. "Should `email_template` be nullable on `report_schedule`?" requires knowing the schema. The business decision underneath it is "should a report with no custom template keep sending exactly what it sends today?" - same fork in the code, askable by anyone. Find that version, or answer it yourself.
+
+This is a test of the question, not of the reader. If you cannot restate it without naming a table, a class or a file, it is usually a decision you should be making, and you are asking because it feels safer to. Make the call, write it under assumptions, and say what it would cost to be wrong.
+
 For each question, say what breaks if we guess wrong. The consequence is what gets it answered. "What happens to existing subscriptions?" gets skimmed. "What happens to the 40k existing subscriptions - backfilling them as active may bill people who cancelled" gets answered.
 
 ## Output
@@ -136,21 +146,32 @@ Gaps filled with a stated assumption, and the cost of being wrong.
 
 Write the ticket as it should look once the blocking questions are answered, marking each unanswered spot `TBD (Q3)` so gaps show in the shape of the finished artifact rather than buried in a list.
 
-The sections are the required answers, in the order a reader needs them. Referents is not a section - it is satisfied by naming things precisely throughout, so that every reference resolves to exactly one thing.
+It has two halves, and the split is the point.
+
+**What the business decided** carries the required answers, written so the ticket's author can read every line and confirm or correct it. No table names, no class names, no file paths. This half is theirs, and they have to be able to own it.
+
+**How that resolves in the code** carries your translation of it: which components change, what the current behavior is, which decisions the code already forces. Cite `file:line` throughout. This half is yours, and it is what makes the ticket buildable without a second round of questions. It is also disposable - if it turns out to be wrong, the business half still stands.
+
+Keeping them apart means the author reviews only what they can judge, and the implementer gets the groundwork without having to redo it. Merged, the author skims past a paragraph of schema and silently stops reviewing.
+
+Referents spans both: the business half names which user-facing thing is meant, and the code half resolves that to the actual module.
 
 Preserve the author's intent exactly. You are completing their thinking, not replacing it. If you think the ticket asks for the wrong thing, that is a question, not a rewrite.
 
 ```markdown
+## What the business decided
+<no table, class or file names anywhere in this half>
+
 ### Intent
 The outcome wanted and why now. Not the implementation.
 
 ### Definitions
-Each business term the ticket relies on, and the authoritative source
-for anything it displays or computes.
+Each business term the ticket relies on, and which system is the
+authority for anything displayed or computed.
 
 ### Behavior
-The contract as concrete scenarios, including empty, error,
-unauthorized, concurrent and partial.
+The contract as concrete scenarios, including nothing-to-show, failure,
+not-allowed and two-people-at-once.
 
 ### Boundary
 Explicitly out of scope. Be specific - this is where scope creep stops.
@@ -159,12 +180,11 @@ Explicitly out of scope. Be specific - this is where scope creep stops.
 Who can do what, and what everyone else sees.
 
 ### Existing behavior
-Only when this alters something already shipping: what it does today,
-whether that stays supported, who depends on it, and how existing
-records and callers move across.
+Only when this alters something already shipping: what happens today,
+whether that keeps working, and who is relying on it.
 
 ### Constraints
-Expected volume, acceptable latency, cost, privacy and retention. Say
+Expected volume, acceptable wait, cost, privacy and retention. Say
 "none expected" rather than leaving it blank.
 
 ### Dependencies
@@ -172,9 +192,22 @@ What this is blocked on, and whether each exists today.
 
 ### Acceptance
 Given / When / Then, each one something you could write a failing test
-for today.
+for today, and each one the business would accept as proof.
 
-### Open questions
+## How that resolves in the code
+<your translation, cited - the author does not need to review this>
+
+### Components
+What changes, what is new, with `file:line` for each.
+
+### Current behavior
+What the code does today at each of those points, cited.
+
+### Decisions the code forces
+Where the codebase leaves only one sane option, and why. These are
+decisions, not questions - they need no answer from anyone.
+
+## Open questions
 TBD items, linked to the numbered questions above.
 ```
 
