@@ -211,6 +211,8 @@ decisions, not questions - they need no answer from anyone.
 TBD items, linked to the numbered questions above.
 ```
 
+A worked pair sits in `references/`: [`example-ticket-before.md`](./references/example-ticket-before.md) as a product owner would write it, and [`example-ticket-after.md`](./references/example-ticket-after.md) once groomed, with the code half verified against a real repository. Read them when the split between the halves is unclear, or to calibrate how much belongs in each.
+
 Acceptance is the real checkpoint - try writing the test for each as you go. A criterion you cannot turn into an assertion has decided nothing, so "done" ends up resting on opinion. That makes it a blocking question, not a criterion.
 
 ## Reading the ticket in
