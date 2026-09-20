@@ -44,13 +44,15 @@ Discover with the passes, then account for all ten before writing the document.
 
 **1. Try to build it.** Plan the implementation for real: files changed, data model, API contract, migration, what the tests assert. The moment you reach for a guess, stop - **that guess is a finding.** Record what you had to decide and what you would have decided. This is the engine of the skill, because gaps found by walking into them are real and gaps recalled from a template usually are not.
 
-**2. Verify every claim.** Tickets assert things: "the dashboard already shows totals", "the endpoint returns the user's tier", "this field is optional". Claims written from memory drift from the code, and one wrong claim can invalidate a whole design. Check each against the repo:
+**2. Verify every claim, and go after the assumptions.** Tickets assert things: "the dashboard already shows totals", "the endpoint returns the user's tier", "this field is optional". Claims written from memory drift from the code, and one wrong claim can invalidate a whole design. Check each against the repo:
 
 - **Confirmed** - cite `file:line`.
 - **Contradicted** - say what the code actually does, with the citation. Your most valuable findings; surface them loudly.
 - **Unverifiable** - not in this repo, or not visible from here. Say so. Never quietly promote an unverifiable claim to confirmed, and never invent a citation.
 
 With no code access at all, say so once at the top and mark the claim table unverifiable throughout. A pass without code checking is still useful, just weaker, and the reader needs to know which one they are holding.
+
+Then look for what the ticket assumed rather than asserted. A claim is stated, so someone can check it; an assumption is load-bearing and invisible, which is exactly why nobody does. "Add a column to the export" assumes the export is generated somewhere that has that data in scope. "Let admins reassign ownership" assumes ownership is single-valued. Go at the strong ones - the ones where the ticket collapses if they are wrong - rather than cataloguing every premise. An assumption that survives checking costs you a line; one that does not is usually the whole ticket.
 
 **3. Read the ticket against the ten.** Go through the required answers and mark the ones this ticket never supplies. Which ones come up empty tells you what kind of ticket you are holding:
 
@@ -60,6 +62,22 @@ With no code access at all, say so once at the top and mark the claim table unve
 - **A change request** - most often reads as complete and is not. Most of it is claims about shipped behavior, so pass 2 carries the weight, and what it leaves open sits downstream of the change: Existing behavior and Dependencies.
 
 Expect the gaps to cluster, and do not assume the cluster is where it was last time.
+
+## What the change does to the system
+
+The three passes ask whether the ticket carries what only it can carry. That is not the same question as what this change does to the code it lands in, and the second question is where the expensive surprises live. Three probes, once you can locate the work.
+
+**Find the precedent first, because it decides what kind of work this is.** Look for the nearest thing the codebase has already done: the same shape of change, on a neighbouring abstraction, by someone who had to solve the same problems.
+
+If it exists, it is your design. The decisions were made, reviewed and shipped, so most of what looks like an open question is already answered and asking again wastes everyone's time. Cite the precedent and follow it. Where the ticket wants to diverge from it, that divergence is worth a question on its own - it is usually either a real requirement nobody stated or an accident.
+
+If there is no precedent, say so plainly, because it changes the verdict. A ticket asking for something this codebase has never done is not ready to build however complete it reads - the unknowns are not in the ticket, they are in the code, and no amount of answering questions will surface them. What it is ready for is a spike: name what the spike has to find out and what would make the approach fail. Calling that ticket ready is how a two-day estimate becomes two weeks.
+
+**Check what the change does to the invariants.** Every abstraction guarantees something today - what is always true, what has to hold before a call, what the caller may rely on afterwards. Work out which of those the change touches, then sort each into: preserved, deliberately broken, or broken by accident. Only the third is a defect, and the ticket will almost never tell you which is which, because the author was thinking about the feature rather than the guarantee. A consistency break that turns out to be intended is worth stating in the ticket anyway - the next person to read the code will otherwise file it as a bug.
+
+**Cross the lifecycles.** Walk the subject's own lifecycle - created, changed, disabled, deleted, restored - and then walk the lifecycle of everything it associates with, and cross the two. This is the probe that generates rather than recalls, which is why it finds what a checklist cannot: what happens to a dashboard shared with a team when its owner is deactivated, to an in-flight export when its source is deleted, to a schedule whose recipient loses access. The ticket describes the steady state. The bugs are in the transitions, and most of them are in the transitions of the *other* thing.
+
+Findings here do not get new rows in the coverage table. They land as questions under the required answers they belong to - a broken invariant is usually an Intent or Boundary question, a lifecycle hole is usually Behavior or Existing behavior. The table stays at ten.
 
 ### Accounting for all ten
 
@@ -104,8 +122,9 @@ Write to a file, because this is a loop: answers come back, you run again, the d
 # Grooming: <TICKET-KEY> - <title>
 
 ## Verdict
-Ready / Not ready, and why in one sentence.
+Ready / Ready for a spike / Not ready, and why in one sentence.
 <N> blocking questions, <N> contradicted claims.
+Precedent: <the nearest prior example, cited> or "none found".
 
 ## Coverage
 | Required answer | Status | Note |
@@ -128,9 +147,15 @@ Breaks if wrong: <what we build wrong, and what that costs>
 Answer belongs in: <which required answer it closes>
 
 ## Claim check
-| Claim | Verdict | Evidence |
+| Claim or assumption | Verdict | Evidence |
 |---|---|---|
 | ... | Confirmed / Contradicted / Unverifiable | `path/file.ts:120`, or why not checkable |
+
+## Impact
+What the change does to the system, from the probes:
+- **Precedent** - the nearest prior example and what it settles, or what a spike has to find out.
+- **Invariants** - what it touches, each marked preserved, broken on purpose, or broken by accident.
+- **Lifecycles** - transitions of the subject and its associations that nobody has decided.
 
 ## Answered from the code
 Things the ticket left vague that the repo settles. Answer plus citation.
@@ -226,3 +251,5 @@ Pull the comments too where you can. Half the missing context usually sits in a 
 After answers come back, re-run on the updated ticket: fold them in, re-verify the claims (code moves), reassess. Say what changed - which questions closed, which answers opened new ones.
 
 Do not soften the verdict to be encouraging. "Not ready, one blocking question left" is useful; calling something ready when it is not is the exact failure this skill exists to prevent.
+
+The same applies to the spike verdict, which is the easier one to fudge because the ticket can look finished. A ticket with every question answered and no precedent anywhere in the codebase is still a ticket whose unknowns have not been found yet. Say that.
