@@ -5,13 +5,7 @@ description: Groom a JIRA/GitHub ticket, issue, user story, or spec until a codi
 
 # Ticket Grooming
 
-## The bar
-
-A ticket is ready when **a competent coding agent could implement it end to end without asking anyone a question.** That is the only test - not whether it is well written or has a template filled in.
-
-The bar is set there because of what a ticket is for. A ticket describes what the user should see. That is the right thing for it to describe, and it is a surface: behind each sentence sit implementation decisions it does not cover - where a value comes from, what happens when it is missing, who may see it, what happens to records that already exist. Those decisions have to be settled for the work to ship. If the ticket does not carry them, they get settled during implementation instead, one at a time, without review. The ticket reads as complete, and its real scope only becomes visible once work has started.
-
-Grooming moves those decisions forward, to where they can be discussed and cost a few minutes instead of a rewrite.
+A ticket is ready when **a competent coding agent could implement it end to end without asking anyone a question.** That is the only test - not whether it is well written or has a template filled in. A ticket describes what the user should see; behind each sentence sit implementation decisions it does not cover, and those have to be settled for the work to ship. Grooming settles them now, where they cost a discussion instead of a rewrite.
 
 ## Finding the gaps
 
