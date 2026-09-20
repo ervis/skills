@@ -11,7 +11,9 @@ Tickets take whatever shape their author needed: a screen, an API change, a bug 
 
 ## Finding the gaps
 
-Skip the checklist. Checklists find checklist-shaped problems. Run three passes instead.
+Three passes find the gaps; a coverage table proves you looked everywhere. Keep those jobs separate. Leading with the table would find only table-shaped problems, because you would stop at the first plausible answer in each row. Running only the passes means what gets reviewed depends on what caught your eye, which is how two runs of this skill on the same ticket end up reviewing different things.
+
+So: discover with the passes, then account for every axis before writing the document.
 
 **1. Try to build it.** Plan the implementation for real: files changed, data model, API contract, migration, what the tests assert. The moment you reach for a guess, stop - **that guess is a finding.** Record what you had to decide and what you would have decided. This is the engine of the skill, because gaps found by walking into them are real and gaps recalled from a template usually are not.
 
@@ -33,6 +35,20 @@ This catches what pass 1 misses when a ticket is written at a single altitude, a
 - **A change request** - the one that most often reads as complete and is not. Most of it is claims about behavior that already ships, so pass 2 carries the weight here. What it leaves open is everything downstream of the change: whether the old behavior stays supported or goes away, who is relying on it today, and how existing records and callers get moved across.
 
 Expect the gaps to cluster, and do not assume the cluster is where it was last time.
+
+### Accounting for every axis
+
+The axes are the [rewritten ticket](#the-rewritten-ticket)'s sections, one row each in the coverage table. That is deliberate: the shape a ticket has to end up in is the same shape you review it against, so there is one list to keep current instead of two.
+
+Give every row a status. The point is that a reader can tell the difference between an axis you considered and closed and one you never reached - without the table, both look identical.
+
+- **Decided** - the ticket answers it, or the code does and you cite where. Not "probably fine" and not "the obvious thing".
+- **Open** - nobody has decided this yet. Every Open row has to show up downstream as either a blocking question or a stated assumption. An Open row with nothing attached means the review is unfinished.
+- **N/A** - genuinely does not apply, plus the reason. This is a claim you are making, so make one you would defend: "no UI, internal job" is a reason, "probably not relevant" is not.
+
+Resist the pull toward a uniform table. Most tickets have two or three Open axes, not ten, and a table of ten Opens usually means you stopped reading the ticket and started filling in a form.
+
+The table and the questions do different jobs, which is why both exist. The table guarantees you looked at everything. The filter below decides what is worth anyone else's attention. A Decided row needs no question, and an Open row only becomes one if it survives that filter.
 
 ## Which questions earn their place
 
@@ -58,6 +74,20 @@ Write to a file, because this is a loop: answers come back, you run again, the d
 ## Verdict
 Ready / Not ready, and why in one sentence.
 <N> blocking questions, <N> contradicted claims.
+
+## Coverage
+| Axis | Status | Note |
+|---|---|---|
+| Goal | Decided / Open / N/A | one line |
+| Context | | |
+| Scope | | |
+| Behavior | | |
+| Data | | |
+| Permissions | | |
+| Changing existing behavior | | |
+| Limits | | |
+| Dependencies | | |
+| Acceptance criteria | | |
 
 ## Blocking questions
 Numbered, most blocking first:
@@ -111,6 +141,14 @@ Who can do what, and what everyone else sees.
 Only when this alters something already shipping: what it does today,
 whether that stays supported, who depends on it, and how existing
 records and callers move across.
+
+### Limits
+Volume, latency and cost where they could plausibly bite. Say "no limit
+expected" rather than leaving it blank.
+
+### Dependencies
+Anything this is blocked on: data, a service, another team's work, a
+decision elsewhere. Note whether each exists today.
 
 ### Acceptance criteria
 Given / When / Then, each one something you could write a failing test for
