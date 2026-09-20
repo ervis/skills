@@ -5,7 +5,9 @@ description: Groom a JIRA/GitHub ticket, issue, user story, or spec until a codi
 
 # Ticket Grooming
 
-A ticket is ready when **a competent coding agent could implement it end to end without asking anyone a question.** That is the only test - not whether it is well written or has a template filled in. A ticket describes what the user should see; behind each sentence sit implementation decisions it does not cover, and those have to be settled for the work to ship. Grooming settles them now, where they cost a discussion instead of a rewrite.
+A ticket is ready when **a competent coding agent could implement it end to end without asking anyone a question.** That is the only test - not whether it is well written or has a template filled in.
+
+Tickets take whatever shape their author needed: a screen, an API change, a bug report, a half-formed idea. Work from what is actually in front of you rather than expecting a house style. Whatever the form, a ticket makes **claims** about how things work today and leaves **decisions** open about how they should work. Grooming checks the claims and closes the decisions now, while they still cost a discussion instead of a rewrite.
 
 ## Finding the gaps
 
@@ -21,7 +23,9 @@ Skip the checklist. Checklists find checklist-shaped problems. Run three passes 
 
 With no code access at all, say so once at the top and mark the claim table unverifiable throughout. A pass without code checking is still useful, just weaker, and the reader needs to know which one they are holding.
 
-**3. Read the UX sentences as system contracts.** Take the ticket's user-facing language and ask what the system must actually do behind it. The [rewritten ticket](#the-rewritten-ticket) below lists what a ticket has to decide - read the ticket against those sections and see which ones it never answers. Empty sections are your gaps.
+**3. Read it against the target shape.** The [rewritten ticket](#the-rewritten-ticket) below lists what any ticket has to decide. Go through it section by section and mark the ones this ticket never answers - those are your gaps.
+
+This catches what pass 1 misses when a ticket is written at a single altitude, and which sections come up empty tells you what kind of ticket you are holding. One written from the user's view tends to leave data, permissions and existing records open. One written from the system's view tends to leave the user-visible behavior, the failure states and the scope boundary open. A bug report often describes the symptom and decides nothing about the fix. Expect the gaps to cluster, and do not assume the cluster is where it was last time.
 
 ## Which questions earn their place
 
