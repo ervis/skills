@@ -67,11 +67,26 @@ Expect the gaps to cluster, and do not assume the cluster is where it was last t
 
 The three passes ask whether the ticket carries what only it can carry. That is not the same question as what this change does to the code it lands in, and the second question is where the expensive surprises live. Three probes, once you can locate the work.
 
-**Find the precedent first, because it decides what kind of work this is.** Look for the nearest thing the codebase has already done: the same shape of change, on a neighbouring abstraction, by someone who had to solve the same problems.
+**Find the precedent first, because it decides what kind of work this is.**
 
-If it exists, it is your design. The decisions were made, reviewed and shipped, so most of what looks like an open question is already answered and asking again wastes everyone's time. Cite the precedent and follow it. Where the ticket wants to diverge from it, that divergence is worth a question on its own - it is usually either a real requirement nobody stated or an accident.
+Match on the properties that generate the hard problems, not on what the feature is called. A contact-us form has nothing in common with a newsletter signup as a feature, but both are unauthenticated public write endpoints, and that property is what pulls in rate limiting, spam handling, input sanitisation and abuse logging. If the codebase has already shipped one, all of that is solved, reviewed and running in production - and none of it appears in the ticket.
 
-If there is no precedent, say so plainly, because it changes the verdict. A ticket asking for something this codebase has never done is not ready to build however complete it reads - the unknowns are not in the ticket, they are in the code, and no amount of answering questions will surface them. What it is ready for is a spike: name what the spike has to find out and what would make the approach fail. Calling that ticket ready is how a two-day estimate becomes two weeks.
+So ask what this change actually is underneath. Some properties that carry weight, because each one drags a set of concerns behind it:
+
+- reachable without authentication, or crossing a tenant boundary
+- writes rather than reads, or accepts content a user supplies
+- sends something outbound - mail, webhook, push - which makes it an abuse vector
+- runs long or runs async, so it can be retried, duplicated or abandoned partway
+- touches personal data, money, or anything with a retention rule
+- unbounded input: bulk upload, pagination over an unknown row count
+
+A ticket usually carries several. Check each one separately, because that is the resolution the answer comes at.
+
+**Where a property has precedent, it is your design.** Those decisions were made, reviewed and shipped. Most of what looks like an open question is already answered, and asking again wastes everyone's time. Cite the precedent and follow it. Where the ticket wants to diverge, the divergence itself is the question - usually either a real requirement nobody stated, or an accident.
+
+**Where a property is new to this codebase, say so, because it changes the verdict.** The unknowns are not in the ticket, they are in the code, and no amount of answering questions will surface them. Name what a spike has to find out and what would make the approach fail.
+
+Most tickets come back mixed: precedent for three properties, nothing for the fourth. That is the useful answer, and it is far more actionable than a verdict on the whole ticket - it says build these, spike that, and it tells you where the estimate is soft. The verdict follows the weakest property, not the average.
 
 **Check what the change does to the invariants.** Every abstraction guarantees something today - what is always true, what has to hold before a call, what the caller may rely on afterwards. Work out which of those the change touches, then sort each into: preserved, deliberately broken, or broken by accident. Only the third is a defect, and the ticket will almost never tell you which is which, because the author was thinking about the feature rather than the guarantee. A consistency break that turns out to be intended is worth stating in the ticket anyway - the next person to read the code will otherwise file it as a bug.
 
@@ -124,7 +139,7 @@ Write to a file, because this is a loop: answers come back, you run again, the d
 ## Verdict
 Ready / Ready for a spike / Not ready, and why in one sentence.
 <N> blocking questions, <N> contradicted claims.
-Precedent: <the nearest prior example, cited> or "none found".
+Precedent: <properties with a prior example> settled; <properties without> need a spike.
 
 ## Coverage
 | Required answer | Status | Note |
@@ -153,7 +168,7 @@ Answer belongs in: <which required answer it closes>
 
 ## Impact
 What the change does to the system, from the probes:
-- **Precedent** - the nearest prior example and what it settles, or what a spike has to find out.
+- **Precedent** - per property. What each one is, the prior example that settles it and what that settles, or what a spike would have to find out.
 - **Invariants** - what it touches, each marked preserved, broken on purpose, or broken by accident.
 - **Lifecycles** - transitions of the subject and its associations that nobody has decided.
 
@@ -252,4 +267,4 @@ After answers come back, re-run on the updated ticket: fold them in, re-verify t
 
 Do not soften the verdict to be encouraging. "Not ready, one blocking question left" is useful; calling something ready when it is not is the exact failure this skill exists to prevent.
 
-The same applies to the spike verdict, which is the easier one to fudge because the ticket can look finished. A ticket with every question answered and no precedent anywhere in the codebase is still a ticket whose unknowns have not been found yet. Say that.
+The same applies to the spike verdict, which is the easier one to fudge because the ticket can look finished. A ticket with every question answered, whose riskiest property this codebase has never shipped, is still a ticket whose unknowns have not been found yet. Say that, and say which property it is.
