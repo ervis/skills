@@ -13,7 +13,7 @@ Tickets take whatever shape their author needed: a screen, an API change, a bug 
 
 An implementing agent has the repository. It can read the schema, the endpoints, the call sites and the current behavior, and it should - a ticket owes it none of that.
 
-What the code can never supply is everything that exists only in someone's head. That is what a ticket is for, and it is the entire subject of a grooming pass. Work only these ten. Anything outside them, go and look it up instead of asking.
+What the code can never supply is everything that exists only in someone's head. That is what a ticket is for, and it is the entire subject of a grooming pass. Work only these eleven. Anything outside them, go and look it up instead of asking.
 
 Who holds each answer matters as much as what it is. The person who wrote the ticket knows the business and usually not the codebase, so they can tell you what should happen and why, but not which module it lands in. A ready ticket is therefore not something they hand you finished - it is their answers plus the technical resolution you derive from the code. Keep those two contributions distinct all the way through, because mixing them is what produces a grooming document its own reader cannot act on.
 
@@ -26,6 +26,7 @@ Who holds each answer matters as much as what it is. The person who wrote the ti
 | **Authority** - who should be allowed, and what everyone else gets | Code tells you who currently can, which may be the thing being fixed |
 | **Existing behavior** - which current behavior is load-bearing, and whether it stays supported | Code proves behavior exists. Only a person knows whether anyone relies on it, or it is a bug nobody reported |
 | **Constraints** - expected volume, acceptable latency, cost ceiling, privacy and retention rules | Measuring the system gives you what is, not what is required |
+| **Existing data** - what already-stored records should mean under the new rules, and whether they are changed to match | Code shows the records and the shape they are in. Whether an old row is now wrong, merely old, or fine as it stands is a business call |
 | **Dependencies** - work, data or services this needs that do not exist yet | Code cannot show you what has not been built |
 | **Acceptance** - what the business will accept as done, in terms you could write a failing test for | Passing tests tell you the code does what it does, not whether it does the right thing |
 | **Referents** - which one, wherever the ticket says "the X" and the codebase holds several | The answer is in the code, but not uniquely. Someone has to point |
@@ -40,7 +41,7 @@ Two of these carry more weight than they look.
 
 Three passes find the gaps; the coverage table proves you looked everywhere. Keep those jobs separate. Leading with the table finds only table-shaped problems, because you stop at the first plausible answer in each row. Running only the passes means what gets reviewed depends on what caught your eye, which is how two runs of this skill on one ticket review different things.
 
-Discover with the passes, then account for all ten before writing the document.
+Discover with the passes, then account for all eleven before writing the document.
 
 **1. Try to build it.** Plan the implementation for real: files changed, data model, API contract, migration, what the tests assert. The moment you reach for a guess, stop - **that guess is a finding.** Record what you had to decide and what you would have decided. This is the engine of the skill, because gaps found by walking into them are real and gaps recalled from a template usually are not.
 
@@ -54,7 +55,7 @@ With no code access at all, say so once at the top and mark the claim table unve
 
 Then look for what the ticket assumed rather than asserted. A claim is stated, so someone can check it; an assumption is load-bearing and invisible, which is exactly why nobody does. "Add a column to the export" assumes the export is generated somewhere that has that data in scope. "Let admins reassign ownership" assumes ownership is single-valued. Go at the strong ones - the ones where the ticket collapses if they are wrong - rather than cataloguing every premise. An assumption that survives checking costs you a line; one that does not is usually the whole ticket.
 
-**3. Read the ticket against the ten.** Go through the required answers and mark the ones this ticket never supplies. Which ones come up empty tells you what kind of ticket you are holding:
+**3. Read the ticket against the eleven.** Go through the required answers and mark the ones this ticket never supplies. Which ones come up empty tells you what kind of ticket you are holding:
 
 - **Written from the user's view** - tends to leave Definitions, Authority and Existing behavior open.
 - **Written from the system's view** - tends to leave Intent, Behavior at the edges, and Boundary open.
@@ -79,6 +80,7 @@ So ask what this change actually is underneath. Some properties that carry weigh
 - runs long or runs async, so it can be retried, duplicated or abandoned partway
 - touches personal data, money, or anything with a retention rule
 - unbounded input: bulk upload, pagination over an unknown row count
+- changes the meaning of rows already stored, or needs them rewritten to match
 
 A ticket usually carries several. Check each one separately, because that is the resolution the answer comes at.
 
@@ -90,11 +92,11 @@ Most tickets come back mixed: precedent for three properties, nothing for the fo
 
 **Check what the change does to the invariants.** Every abstraction guarantees something today - what is always true, what has to hold before a call, what the caller may rely on afterwards. Work out which of those the change touches, then sort each into: preserved, deliberately broken, or broken by accident. Only the third is a defect, and the ticket will almost never tell you which is which, because the author was thinking about the feature rather than the guarantee. A consistency break that turns out to be intended is worth stating in the ticket anyway - the next person to read the code will otherwise file it as a bug.
 
-**Cross the lifecycles.** Walk the subject's own lifecycle - created, changed, disabled, deleted, restored - and then walk the lifecycle of everything it associates with, and cross the two. This is the probe that generates rather than recalls, which is why it finds what a checklist cannot: what happens to a dashboard shared with a team when its owner is deactivated, to an in-flight export when its source is deleted, to a schedule whose recipient loses access. The ticket describes the steady state. The bugs are in the transitions, and most of them are in the transitions of the *other* thing.
+**Cross the lifecycles.** Walk the subject's own lifecycle - created, changed, disabled, deleted, restored - and then walk the lifecycle of everything it associates with, and cross the two. Include the records already sitting in the database, which are the ones that went through those transitions before the new rules existed and are therefore the least likely to satisfy them. This is the probe that generates rather than recalls, which is why it finds what a checklist cannot: what happens to a dashboard shared with a team when its owner is deactivated, to an in-flight export when its source is deleted, to a schedule whose recipient loses access. The ticket describes the steady state. The bugs are in the transitions, and most of them are in the transitions of the *other* thing.
 
-Findings here do not get new rows in the coverage table. They land as questions under the required answers they belong to - a broken invariant is usually an Intent or Boundary question, a lifecycle hole is usually Behavior or Existing behavior. The table stays at ten.
+Findings here do not get new rows in the coverage table. They land as questions under the required answers they belong to - a broken invariant is usually an Intent or Boundary question, a lifecycle hole is usually Behavior or Existing behavior. The table stays at eleven.
 
-### Accounting for all ten
+### Accounting for all eleven
 
 Give every required answer a status, so a reader can tell the difference between one you considered and closed and one you never reached. Without the table those look identical.
 
@@ -102,7 +104,7 @@ Give every required answer a status, so a reader can tell the difference between
 - **Open** - nobody has decided. Every Open has to appear downstream as a blocking question or a stated assumption; an Open with nothing attached means the review is unfinished.
 - **N/A** - genuinely does not apply, plus the reason. This is a claim you are making, so make one you would defend: "no UI, internal job" is a reason, "probably not relevant" is not.
 
-Resist the pull toward a uniform table. Most tickets leave two or three open, not ten, and ten Opens usually means you stopped reading the ticket and started filling in a form.
+Resist the pull toward a uniform table. Most tickets leave two or three open, not eleven, and eleven Opens usually means you stopped reading the ticket and started filling in a form.
 
 The table and the questions do different jobs. The table guarantees you looked at everything; the filter below decides what is worth anyone else's attention. An Answered row needs no question, and an Open row only becomes one if it survives the filter.
 
@@ -117,7 +119,7 @@ Then sort what survives:
 - **You can assume it** - low-risk, one answer obviously right, cheap to fix if wrong. Take it and write it down. A stated assumption gets corrected; a silent one becomes a bug.
 - **It has to be asked** - everything else.
 
-There is no third pile for questions the code could answer, because the ten never generate one. If you find yourself about to ask about the current schema or how an existing endpoint behaves, that is not a required answer - go and read it.
+There is no third pile for questions the code could answer, because the eleven never generate one. If you find yourself about to ask about the current schema or how an existing endpoint behaves, that is not a required answer - go and read it.
 
 ### Ask it in their language
 
@@ -150,6 +152,7 @@ Precedent: <properties with a prior example> settled; <properties without> need 
 | Boundary | | |
 | Authority | | |
 | Existing behavior | | |
+| Existing data | | |
 | Constraints | | |
 | Dependencies | | |
 | Acceptance | | |
@@ -171,6 +174,7 @@ What the change does to the system, from the probes:
 - **Precedent** - per property. What each one is, the prior example that settles it and what that settles, or what a spike would have to find out.
 - **Invariants** - what it touches, each marked preserved, broken on purpose, or broken by accident.
 - **Lifecycles** - transitions of the subject and its associations that nobody has decided.
+- **Stored records** - what already exists that the new rules would judge differently.
 
 ## Answered from the code
 Things the ticket left vague that the repo settles. Answer plus citation.
@@ -223,6 +227,11 @@ Who can do what, and what everyone else sees.
 Only when this alters something already shipping: what happens today,
 whether that keeps working, and who is relying on it.
 
+### Existing data
+What the records already stored should mean once this ships: still
+correct, wrong and needing correction, or correct but incomplete. If
+they change, say what they become and whether anyone is told.
+
 ### Constraints
 Expected volume, acceptable wait, cost, privacy and retention. Say
 "none expected" rather than leaving it blank.
@@ -242,6 +251,12 @@ What changes, what is new, with `file:line` for each.
 
 ### Current behavior
 What the code does today at each of those points, cited.
+
+### Migration
+How stored records get from where they are to what the business half
+says they should be: what runs, roughly how many rows, whether it can
+be reversed, and what reads those rows in the meantime. "No migration
+needed" is an answer, and worth stating so nobody re-derives it.
 
 ### Decisions the code forces
 Where the codebase leaves only one sane option, and why. These are
