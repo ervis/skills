@@ -7,60 +7,82 @@ description: Groom a JIRA/GitHub ticket, issue, user story, or spec until a codi
 
 A ticket is ready when **a competent coding agent could implement it end to end without asking anyone a question.** That is the only test - not whether it is well written or has a template filled in.
 
-Tickets take whatever shape their author needed: a screen, an API change, a bug report, a half-formed idea. Work from what is actually in front of you rather than expecting a house style. Whatever the form, a ticket makes **claims** about how things work today and leaves **decisions** open about how they should work. Grooming checks the claims and closes the decisions now, while they still cost a discussion instead of a rewrite.
+Tickets take whatever shape their author needed: a screen, an API change, a bug report, a half-formed idea. Work from what is in front of you rather than expecting a house style.
+
+## What only the ticket can answer
+
+An implementing agent has the repository. It can read the schema, the endpoints, the call sites and the current behavior, and it should - a ticket owes it none of that.
+
+What the code can never supply is everything that exists only in someone's head. That is what a ticket is for, and it is the entire subject of a grooming pass. Work only these ten. Anything outside them, go and look it up instead of asking.
+
+| Required answer | Why the code cannot supply it |
+|---|---|
+| **Intent** - the outcome wanted, and why now | Code shows what the system does, never what it is for |
+| **Definitions** - what the ticket's business terms mean, and which source is authoritative where several could serve | A field named `tier` does not tell you whether it means what this ticket means by tier |
+| **Behavior** - what should happen, including branches that do not exist yet: empty, error, unauthorized, concurrent, partial | Code gives you current behavior. The delta is the ticket |
+| **Boundary** - what is deliberately out | Absence of code is not a decision; there is nothing to read this off |
+| **Authority** - who should be allowed, and what everyone else gets | Code tells you who currently can, which may be the thing being fixed |
+| **Existing behavior** - which current behavior is load-bearing, and whether it stays supported | Code proves behavior exists. Only a person knows whether anyone relies on it, or it is a bug nobody reported |
+| **Constraints** - expected volume, acceptable latency, cost ceiling, privacy and retention rules | Measuring the system gives you what is, not what is required |
+| **Dependencies** - work, data or services this needs that do not exist yet | Code cannot show you what has not been built |
+| **Acceptance** - what the business will accept as done, in terms you could write a failing test for | Passing tests tell you the code does what it does, not whether it does the right thing |
+| **Referents** - which one, wherever the ticket says "the X" and the codebase holds several | The answer is in the code, but not uniquely. Someone has to point |
+
+Two of these carry more weight than they look.
+
+**Intent** is the only one that helps with questions nobody asked. You will never close every gap - tickets meet reality and reality raises something new. An agent that understands why the work is wanted picks what the author would have picked; one that does not picks whatever is easier to build. So Intent matters most exactly when the ticket looks complete.
+
+**Referents** is the cheapest and the most often skipped. A ticket saying "the settings page" where three exist sends the work to the wrong code before a line is written.
 
 ## Finding the gaps
 
-Three passes find the gaps; a coverage table proves you looked everywhere. Keep those jobs separate. Leading with the table would find only table-shaped problems, because you would stop at the first plausible answer in each row. Running only the passes means what gets reviewed depends on what caught your eye, which is how two runs of this skill on the same ticket end up reviewing different things.
+Three passes find the gaps; the coverage table proves you looked everywhere. Keep those jobs separate. Leading with the table finds only table-shaped problems, because you stop at the first plausible answer in each row. Running only the passes means what gets reviewed depends on what caught your eye, which is how two runs of this skill on one ticket review different things.
 
-So: discover with the passes, then account for every axis before writing the document.
+Discover with the passes, then account for all ten before writing the document.
 
 **1. Try to build it.** Plan the implementation for real: files changed, data model, API contract, migration, what the tests assert. The moment you reach for a guess, stop - **that guess is a finding.** Record what you had to decide and what you would have decided. This is the engine of the skill, because gaps found by walking into them are real and gaps recalled from a template usually are not.
 
-**2. Verify every claim.** Tickets assert things: "the dashboard already shows totals", "the endpoint returns the user's tier", "this field is optional". Claims written from memory drift from the code, and one wrong claim can invalidate the whole design. Check each against the repo:
+**2. Verify every claim.** Tickets assert things: "the dashboard already shows totals", "the endpoint returns the user's tier", "this field is optional". Claims written from memory drift from the code, and one wrong claim can invalidate a whole design. Check each against the repo:
 
 - **Confirmed** - cite `file:line`.
 - **Contradicted** - say what the code actually does, with the citation. Your most valuable findings; surface them loudly.
-- **Unverifiable** - not in this repo or not visible from here. Say so. Never quietly promote an unverifiable claim to confirmed, and never invent a citation.
+- **Unverifiable** - not in this repo, or not visible from here. Say so. Never quietly promote an unverifiable claim to confirmed, and never invent a citation.
 
 With no code access at all, say so once at the top and mark the claim table unverifiable throughout. A pass without code checking is still useful, just weaker, and the reader needs to know which one they are holding.
 
-**3. Read it against the target shape.** The [rewritten ticket](#the-rewritten-ticket) below lists what any ticket has to decide. Go through it section by section and mark the ones this ticket never answers - those are your gaps.
+**3. Read the ticket against the ten.** Go through the required answers and mark the ones this ticket never supplies. Which ones come up empty tells you what kind of ticket you are holding:
 
-This catches what pass 1 misses when a ticket is written at a single altitude, and which sections come up empty tells you what kind of ticket you are holding:
-
-- **Written from the user's view** - tends to leave data, permissions and existing records open.
-- **Written from the system's view** - tends to leave user-visible behavior, failure states and the scope boundary open.
-- **A bug report** - usually describes the symptom and decides nothing about the fix, including whether the current behavior is wrong or merely surprising.
-- **A change request** - the one that most often reads as complete and is not. Most of it is claims about behavior that already ships, so pass 2 carries the weight here. What it leaves open is everything downstream of the change: whether the old behavior stays supported or goes away, who is relying on it today, and how existing records and callers get moved across.
+- **Written from the user's view** - tends to leave Definitions, Authority and Existing behavior open.
+- **Written from the system's view** - tends to leave Intent, Behavior at the edges, and Boundary open.
+- **A bug report** - describes the symptom and usually decides nothing about the fix, starting with whether the current behavior is wrong or merely surprising.
+- **A change request** - most often reads as complete and is not. Most of it is claims about shipped behavior, so pass 2 carries the weight, and what it leaves open sits downstream of the change: Existing behavior and Dependencies.
 
 Expect the gaps to cluster, and do not assume the cluster is where it was last time.
 
-### Accounting for every axis
+### Accounting for all ten
 
-The axes are the [rewritten ticket](#the-rewritten-ticket)'s sections, one row each in the coverage table. That is deliberate: the shape a ticket has to end up in is the same shape you review it against, so there is one list to keep current instead of two.
+Give every required answer a status, so a reader can tell the difference between one you considered and closed and one you never reached. Without the table those look identical.
 
-Give every row a status. The point is that a reader can tell the difference between an axis you considered and closed and one you never reached - without the table, both look identical.
-
-- **Decided** - the ticket answers it, or the code does and you cite where. Not "probably fine" and not "the obvious thing".
-- **Open** - nobody has decided this yet. Every Open row has to show up downstream as either a blocking question or a stated assumption. An Open row with nothing attached means the review is unfinished.
+- **Answered** - the ticket supplies it. Quote or point to where.
+- **Open** - nobody has decided. Every Open has to appear downstream as a blocking question or a stated assumption; an Open with nothing attached means the review is unfinished.
 - **N/A** - genuinely does not apply, plus the reason. This is a claim you are making, so make one you would defend: "no UI, internal job" is a reason, "probably not relevant" is not.
 
-Resist the pull toward a uniform table. Most tickets have two or three Open axes, not ten, and a table of ten Opens usually means you stopped reading the ticket and started filling in a form.
+Resist the pull toward a uniform table. Most tickets leave two or three open, not ten, and ten Opens usually means you stopped reading the ticket and started filling in a form.
 
-The table and the questions do different jobs, which is why both exist. The table guarantees you looked at everything. The filter below decides what is worth anyone else's attention. A Decided row needs no question, and an Open row only becomes one if it survives that filter.
+The table and the questions do different jobs. The table guarantees you looked at everything; the filter below decides what is worth anyone else's attention. An Answered row needs no question, and an Open row only becomes one if it survives the filter.
 
 ## Which questions earn their place
 
 This is what separates a document people act on from one they close. **A question belongs in the output only if a wrong answer changes the code.**
 
-Before writing one down: if product guessed the likeliest answer and got it wrong, would we rewrite something? If not, it is noise, and noise buries the real ones. Thirty questions get ignored; four blocking ones get answered today.
+Before writing one down: if the author guessed the likeliest answer and got it wrong, would we rewrite something? If not, it is noise, and noise buries the real ones. Thirty questions get ignored; four blocking ones get answered today.
 
-Sort what survives:
+Then sort what survives:
 
-- **You can answer it** - anything the code already decides. Answer it with a citation, keep it off product's list. Routing a question about your own schema to product costs them a round trip for an answer the code already gives you.
 - **You can assume it** - low-risk, one answer obviously right, cheap to fix if wrong. Take it and write it down. A stated assumption gets corrected; a silent one becomes a bug.
-- **Only product can answer it** - business intent, tradeoffs, what the user is actually trying to do. These go in the document.
+- **It has to be asked** - everything else.
+
+There is no third pile for questions the code could answer, because the ten never generate one. If you find yourself about to ask about the current schema or how an existing endpoint behaves, that is not a required answer - go and read it.
 
 For each question, say what breaks if we guess wrong. The consequence is what gets it answered. "What happens to existing subscriptions?" gets skimmed. "What happens to the 40k existing subscriptions - backfilling them as active may bill people who cancelled" gets answered.
 
@@ -76,24 +98,24 @@ Ready / Not ready, and why in one sentence.
 <N> blocking questions, <N> contradicted claims.
 
 ## Coverage
-| Axis | Status | Note |
+| Required answer | Status | Note |
 |---|---|---|
-| Goal | Decided / Open / N/A | one line |
-| Context | | |
-| Scope | | |
+| Intent | Answered / Open / N/A | one line |
+| Definitions | | |
 | Behavior | | |
-| Data | | |
-| Permissions | | |
-| Changing existing behavior | | |
-| Limits | | |
+| Boundary | | |
+| Authority | | |
+| Existing behavior | | |
+| Constraints | | |
 | Dependencies | | |
-| Acceptance criteria | | |
+| Acceptance | | |
+| Referents | | |
 
 ## Blocking questions
 Numbered, most blocking first:
 **1. <question>**
 Breaks if wrong: <what we build wrong, and what that costs>
-Answer belongs in: <section of the ticket>
+Answer belongs in: <which required answer it closes>
 
 ## Claim check
 | Claim | Verdict | Evidence |
@@ -101,7 +123,7 @@ Answer belongs in: <section of the ticket>
 | ... | Confirmed / Contradicted / Unverifiable | `path/file.ts:120`, or why not checkable |
 
 ## Answered from the code
-Resolved without product. Answer plus citation.
+Things the ticket left vague that the repo settles. Answer plus citation.
 
 ## Assumptions taken
 Gaps filled with a stated assumption, and the cost of being wrong.
@@ -112,53 +134,51 @@ Gaps filled with a stated assumption, and the cost of being wrong.
 
 ### The rewritten ticket
 
-Write the ticket as it should look once the blocking questions are answered, marking each unanswered spot `TBD (Q3)` so gaps show up in the shape of the finished artifact rather than buried in a list.
+Write the ticket as it should look once the blocking questions are answered, marking each unanswered spot `TBD (Q3)` so gaps show in the shape of the finished artifact rather than buried in a list.
 
-Preserve product's intent exactly. You are completing their thinking, not replacing it. If you think the ticket asks for the wrong thing, that is a question, not a rewrite.
+The sections are the required answers, in the order a reader needs them. Referents is not a section - it is satisfied by naming things precisely throughout, so that every reference resolves to exactly one thing.
+
+Preserve the author's intent exactly. You are completing their thinking, not replacing it. If you think the ticket asks for the wrong thing, that is a question, not a rewrite.
 
 ```markdown
-### Goal
-One sentence. The business outcome, not the implementation.
+### Intent
+The outcome wanted and why now. Not the implementation.
 
-### Context
-Why now, what exists today, what problem this solves.
-
-### Scope
-In / Out. Be specific about Out - this is where scope creep stops.
+### Definitions
+Each business term the ticket relies on, and the authoritative source
+for anything it displays or computes.
 
 ### Behavior
-The system contract as concrete scenarios, including the unhappy paths:
-empty, loading, failed, unauthorized, concurrent.
+The contract as concrete scenarios, including empty, error,
+unauthorized, concurrent and partial.
 
-### Data
-Each field, where it comes from, stored vs derived, and what happens to
-records that already exist.
+### Boundary
+Explicitly out of scope. Be specific - this is where scope creep stops.
 
-### Permissions
+### Authority
 Who can do what, and what everyone else sees.
 
-### Changing existing behavior
+### Existing behavior
 Only when this alters something already shipping: what it does today,
 whether that stays supported, who depends on it, and how existing
 records and callers move across.
 
-### Limits
-Volume, latency and cost where they could plausibly bite. Say "no limit
-expected" rather than leaving it blank.
+### Constraints
+Expected volume, acceptable latency, cost, privacy and retention. Say
+"none expected" rather than leaving it blank.
 
 ### Dependencies
-Anything this is blocked on: data, a service, another team's work, a
-decision elsewhere. Note whether each exists today.
+What this is blocked on, and whether each exists today.
 
-### Acceptance criteria
-Given / When / Then, each one something you could write a failing test for
-today.
+### Acceptance
+Given / When / Then, each one something you could write a failing test
+for today.
 
 ### Open questions
 TBD items, linked to the numbered questions above.
 ```
 
-The acceptance criteria are the real checkpoint - try writing the test for each as you go. A criterion you cannot turn into an assertion has decided nothing, so "done" ends up resting on opinion. That makes it a blocking question, not a criterion.
+Acceptance is the real checkpoint - try writing the test for each as you go. A criterion you cannot turn into an assertion has decided nothing, so "done" ends up resting on opinion. That makes it a blocking question, not a criterion.
 
 ## Reading the ticket in
 
