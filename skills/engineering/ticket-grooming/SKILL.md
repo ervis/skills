@@ -9,9 +9,9 @@ description: Groom a JIRA/GitHub ticket, issue, user story, or spec until a codi
 
 A ticket is ready when **a competent coding agent could implement it end to end without asking anyone a question.** That is the only test - not whether it is well written or has a template filled in.
 
-The bar is set there because of where tickets come from. Product writes what the user should see, which is a surface, not a system. Underneath each UX sentence sits a pile of decisions nobody made: where the number comes from, what happens when it is missing, who may see it, what happens to rows that already exist. Left out of the ticket, those get decided silently by whoever is typing. That is how a ticket becomes a wishlist - it reads as complete, and the real scope only appears after work starts.
+The bar is set there because of what a ticket is for. A ticket describes what the user should see. That is the right thing for it to describe, and it is a surface: behind each sentence sit implementation decisions it does not cover - where a value comes from, what happens when it is missing, who may see it, what happens to records that already exist. Those decisions have to be settled for the work to ship. If the ticket does not carry them, they get settled during implementation instead, one at a time, without review. The ticket reads as complete, and its real scope only becomes visible once work has started.
 
-Drag those decisions into the open before the work starts.
+Grooming moves those decisions forward, to where they can be discussed and cost a few minutes instead of a rewrite.
 
 ## Finding the gaps
 
@@ -37,7 +37,7 @@ Before writing one down: if product guessed the likeliest answer and got it wron
 
 Sort what survives:
 
-- **You can answer it** - anything the code already decides. Answer it with a citation, keep it off product's list. Asking a product manager what your own schema looks like burns your credibility and their time.
+- **You can answer it** - anything the code already decides. Answer it with a citation, keep it off product's list. Routing a question about your own schema to product costs them a round trip for an answer the code already gives you.
 - **You can assume it** - low-risk, one answer obviously right, cheap to fix if wrong. Take it and write it down. A stated assumption gets corrected; a silent one becomes a bug.
 - **Only product can answer it** - business intent, tradeoffs, what the user is actually trying to do. These go in the document.
 
@@ -110,7 +110,7 @@ today.
 TBD items, linked to the numbered questions above.
 ```
 
-The acceptance criteria are the real checkpoint - try writing the test for each as you go. A criterion you cannot turn into an assertion has decided nothing, and will be "done" whenever someone feels like saying so. That makes it a blocking question, not a criterion.
+The acceptance criteria are the real checkpoint - try writing the test for each as you go. A criterion you cannot turn into an assertion has decided nothing, so "done" ends up resting on opinion. That makes it a blocking question, not a criterion.
 
 ## Reading the ticket in
 
