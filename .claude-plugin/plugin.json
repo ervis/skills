@@ -1,0 +1,21 @@
+{
+  "name": "ervis",
+  "version": "0.1.0",
+  "description": "Ervis Zyka's agent skills: ticket grooming and other engineering workflows. Runtime-neutral, plug-and-play.",
+  "author": {
+    "name": "Ervis Zyka"
+  },
+  "repository": "https://github.com/ervis/skills",
+  "license": "MIT",
+  "keywords": [
+    "engineering",
+    "skills",
+    "grooming",
+    "tickets",
+    "jira",
+    "requirements"
+  ],
+  "skills": [
+    "./skills/engineering/ticket-grooming"
+  ]
+}

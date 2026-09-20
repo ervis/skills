@@ -1,0 +1,17 @@
+{
+  "name": "ervis",
+  "owner": {
+    "name": "Ervis Zyka",
+    "url": "https://github.com/ervis"
+  },
+  "description": "Ervis Zyka's agent skills, as an installable Claude Code plugin.",
+  "plugins": [
+    {
+      "name": "ervis",
+      "source": "./",
+      "description": "Engineering skills: groom a ticket until an agent can build it with zero open questions.",
+      "category": "engineering",
+      "keywords": ["engineering", "skills", "grooming", "tickets", "requirements"]
+    }
+  ]
+}
