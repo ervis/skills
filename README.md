@@ -33,19 +33,33 @@ Pick one door. Installing both leaves you with every skill twice.
 /plugin install ervis@ervis
 ```
 
-Skills then show up prefixed, e.g. `ervis:ticket-grooming`.
+Skills then show up prefixed, e.g. `/ervis:ticket-grooming`. Pick up new
+releases with `/plugin marketplace update ervis`.
+
+The same thing from a shell: `claude plugin marketplace add ervis/skills` and
+`claude plugin install ervis@ervis`.
 
 </details>
 
 <details>
-<summary><strong>Codex and other agents</strong> - editable copies you own</summary>
+<summary><strong>npx (Codex and other agents)</strong> - editable copies you own</summary>
 
 ```bash
 npx skills@latest add ervis/skills
 ```
 
-Writes the skills into your repo as ordinary files. Nothing updates behind your
-back; pull later changes with `npx skills update`.
+Pick the skills and agents interactively, or skip the prompts:
+
+```bash
+npx skills@latest add ervis/skills --list                       # see what is available
+npx skills@latest add ervis/skills -s ticket-grooming -a codex  # one skill, one agent
+npx skills@latest add ervis/skills -s '*' -a '*' -g -y          # everything, everywhere, user-level
+```
+
+Without `-g` the skills are copied into the current project (for Claude Code,
+`./.claude/skills/ticket-grooming`); with `-g` they go into your home directory.
+They keep their plain names, with no `ervis:` prefix. Nothing updates behind
+your back; pull later changes with `npx skills update`.
 
 </details>
 
@@ -83,8 +97,9 @@ name in `.claude-plugin/plugin.json`.
 
 Run `check-skills.sh` before pushing. It catches the failures that are silent
 and annoying to debug later: a skill whose frontmatter `name` drifted from its
-directory, a new skill missing from `plugin.json` (so it never installs), and a
-stale manifest path (which breaks plugin install for everyone).
+directory, a new skill missing from `plugin.json` (so it never installs), a
+stale manifest path (which breaks plugin install for everyone), and a
+`marketplace.json` that no longer lists the `ervis` plugin.
 
 ## Licence
 
