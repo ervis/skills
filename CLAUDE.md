@@ -21,10 +21,7 @@ constrains how they are written:
 1. Create `skills/<bucket>/<name>/SKILL.md` with `name` and `description`
    frontmatter. The `name` must match the directory exactly - harnesses key off
    the directory, so a mismatch installs it under a name nobody expects.
-2. Add `"./skills/<bucket>/<name>"` to `skills` in `.claude-plugin/plugin.json`.
-   A skill missing from that list simply will not install for plugin users, and
-   nothing will tell you.
-3. Run `./scripts/check-skills.sh`.
+2. Run `./scripts/check-skills.sh`.
 
 ## Writing descriptions
 
@@ -46,6 +43,4 @@ and point at it from the body.
 
 ## Versioning
 
-`.claude-plugin/plugin.json` and `package.json` carry the same version. Bump
-both together; `check-skills.sh` fails if they drift. Do not hand-edit
-`CHANGELOG.md`.
+`package.json` carries the version. Do not hand-edit `CHANGELOG.md`.

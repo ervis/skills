@@ -10,18 +10,8 @@ The unit of installation and the unit of addressing.
 A grouping directory under `skills/` (`engineering/`, ...). Organisational only:
 it never appears in how a skill is addressed.
 
-**Plugin name**:
-The `name` in `.claude-plugin/plugin.json`. Becomes the prefix on every skill
-(`ervis:ticket-grooming`). Currently `ervis`.
-
-**Marketplace name**:
-The `name` in `.claude-plugin/marketplace.json`. The handle a marketplace is
-added under. Currently also `ervis`, but a separate field with a separate job -
-it is not the prefix.
-
 ## Relationships
 
-- A **Plugin** exposes many **Skills**, each addressed as `<plugin name>:<skill name>`
 - A **Bucket** groups **Skills** on disk and nowhere else
 
 ## Scope

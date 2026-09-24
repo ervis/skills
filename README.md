@@ -23,30 +23,13 @@ Nothing here yet.
 
 ## Install
 
-Pick one door. Installing both leaves you with every skill twice.
-
-Both doors clone `github.com/ervis/skills`, so they only work while you can read
-that repo. While it is private you need to be signed in (`gh auth login`, or an
-SSH key on your GitHub account); anonymous installs fail with a clone error.
-
-<details>
-<summary><strong>Claude Code plugin</strong> - managed, updates when I ship</summary>
-
-```bash
-/plugin marketplace add ervis/skills
-/plugin install ervis@ervis
-```
-
-Skills then show up prefixed, e.g. `/ervis:ticket-grooming`. Pick up new
-releases with `/plugin marketplace update ervis`.
-
-The same thing from a shell: `claude plugin marketplace add ervis/skills` and
-`claude plugin install ervis@ervis`.
-
-</details>
+`npx skills` clones `github.com/ervis/skills`, so it only works while you can
+read that repo. While it is private you need to be signed in (`gh auth login`,
+or an SSH key on your GitHub account); anonymous installs fail with a clone
+error.
 
 <details>
-<summary><strong>npx (Codex and other agents)</strong> - editable copies you own</summary>
+<summary><strong>npx</strong> - editable copies you own, for Claude Code, Codex and other agents</summary>
 
 ```bash
 npx skills@latest add ervis/skills
@@ -62,8 +45,7 @@ npx skills@latest add ervis/skills -s '*' -a '*' -g -y          # everything, ev
 
 Without `-g` the skills are copied into the current project (for Claude Code,
 `./.claude/skills/ticket-grooming`); with `-g` they go into your home directory.
-They keep their plain names, with no `ervis:` prefix. Nothing updates behind
-your back; pull later changes with `npx skills update`.
+Nothing updates behind your back; pull later changes with `npx skills update`.
 
 </details>
 
@@ -88,22 +70,19 @@ skills/<bucket>/<skill-name>/SKILL.md
 Buckets are `engineering/`, `productivity/` and `research/` - see
 [`skills/README.md`](./skills/README.md) for what belongs where. They are for
 humans reading the repo and appear nowhere in how a skill is addressed: the
-skill name comes from its own directory, and the prefix comes from the plugin
-name in `.claude-plugin/plugin.json`.
+skill name comes from its own directory.
 
 ## Working on the skills
 
 ```bash
 ./scripts/list-skills.sh    # every SKILL.md in the repo
-./scripts/check-skills.sh   # frontmatter, name/dir match, manifest in sync
+./scripts/check-skills.sh   # frontmatter and name/dir match
 ./scripts/link-skills.sh    # install locally as symlinks
 ```
 
 Run `check-skills.sh` before pushing. It catches the failures that are silent
 and annoying to debug later: a skill whose frontmatter `name` drifted from its
-directory, a new skill missing from `plugin.json` (so it never installs), a
-stale manifest path (which breaks plugin install for everyone), and a
-`marketplace.json` that no longer lists the `ervis` plugin.
+directory, or a skill with missing frontmatter.
 
 ## Licence
 
