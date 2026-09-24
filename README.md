@@ -122,6 +122,11 @@ directory, or a skill with missing frontmatter.
 The package is `@ervis/skills` (public, scoped to the `ervis` npm user). It ships
 only `skills/` and `bin/install.js`. To release:
 
+Publishing makes every shipped skill world-readable on the public npm registry,
+even while the GitHub repo is private. `npm publish` is not easily undone
+(unpublishing is restricted and a published version number can never be reused),
+so check what `npm pack --dry-run` lists before releasing.
+
 ```bash
 npm login                      # once
 # bump "version" in package.json - npm refuses to republish a version

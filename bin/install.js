@@ -81,10 +81,23 @@ function install(skill, targetDir, opts) {
     action = 'update';
   }
   if (opts.dryRun) return `would ${action}   ${dest}`;
-  if (st) fs.rmSync(dest, { recursive: true, force: true });
   fs.mkdirSync(targetDir, { recursive: true });
-  fs.cpSync(skill.src, dest, { recursive: true });
-  fs.writeFileSync(path.join(dest, MARKER), 'Managed by @ervis/skills; re-run the installer to update.\n');
+  const staging = fs.mkdtempSync(path.join(targetDir, `.${skill.name}-`));
+  const backup = `${staging}.old`;
+  try {
+    fs.cpSync(skill.src, staging, { recursive: true });
+    fs.writeFileSync(path.join(staging, MARKER), 'Managed by @ervis/skills; re-run the installer to update.\n');
+    if (st) fs.renameSync(dest, backup);
+    try {
+      fs.renameSync(staging, dest);
+    } catch (e) {
+      if (st) fs.renameSync(backup, dest);
+      throw e;
+    }
+    if (st) fs.rmSync(backup, { recursive: true, force: true });
+  } finally {
+    fs.rmSync(staging, { recursive: true, force: true });
+  }
   return `${action === 'install' ? 'installed' : 'updated'}`.padEnd(10) + dest;
 }
 
@@ -104,6 +117,14 @@ function main() {
   if (skills.length === 0) {
     process.stderr.write(`error: no skills found under ${SKILLS_ROOT}\n`);
     return 1;
+  }
+  const seen = new Map();
+  for (const skill of skills) {
+    if (seen.has(skill.name)) {
+      process.stderr.write(`error: duplicate skill name "${skill.name}": ${seen.get(skill.name)} and ${skill.src}\n`);
+      return 1;
+    }
+    seen.set(skill.name, skill.src);
   }
   for (const targetDir of opts.targets) {
     for (const skill of skills) console.log(install(skill, targetDir, opts));
