@@ -1,16 +1,38 @@
 {
-  "name": "ervis-skills",
+  "name": "@ervis/skills",
   "version": "0.1.0",
-  "private": true,
   "description": "Ervis Zyka's agent skills - engineering, productivity and research. Runtime-neutral: Claude Code, Codex and any Agent Skills harness.",
   "repository": {
     "type": "git",
-    "url": "https://github.com/ervis/skills"
+    "url": "git+https://github.com/ervis/skills.git"
   },
   "license": "MIT",
+  "keywords": [
+    "agent-skills",
+    "claude-code",
+    "codex",
+    "skills"
+  ],
+  "bin": {
+    "ervis-skills": "bin/install.js"
+  },
+  "files": [
+    "bin/",
+    "skills/",
+    "!skills/**/deprecated/",
+    "!skills/**/in-progress/",
+    "!skills/**/node_modules/"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "link": "./scripts/link-skills.sh",
     "list": "./scripts/list-skills.sh",
-    "check": "./scripts/check-skills.sh"
+    "check": "./scripts/check-skills.sh",
+    "release": "./scripts/release.sh"
   }
 }

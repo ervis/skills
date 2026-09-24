@@ -23,43 +23,122 @@ Nothing here yet.
 
 ## Install
 
-Pick one door. Installing both leaves you with every skill twice.
+For a new laptop. One command, no clone, no npm account.
 
-<details>
-<summary><strong>Claude Code plugin</strong> - managed, updates when I ship</summary>
+### Prerequisites
 
-```bash
-/plugin marketplace add ervis/skills
-/plugin install ervis@ervis
-```
+- Node.js 18 or newer and npm (`node --version`, `npm --version`). Any current
+  Node install includes `npx`.
+- No npm account or login: the package is public.
 
-Skills then show up prefixed, e.g. `ervis:ticket-grooming`.
-
-</details>
-
-<details>
-<summary><strong>Codex and other agents</strong> - editable copies you own</summary>
+### Install the skills
 
 ```bash
-npx skills@latest add ervis/skills
+npx @ervis/skills@latest
 ```
 
-Writes the skills into your repo as ordinary files. Nothing updates behind your
-back; pull later changes with `npx skills update`.
+`@latest` makes npx fetch the newest release instead of reusing an old cached
+one. The installer copies every skill into two places:
 
-</details>
+| Directory | Read by |
+|---|---|
+| `~/.claude/skills` | Claude Code |
+| `~/.agents/skills` | Codex and other Agent Skills harnesses |
 
-<details>
-<summary><strong>Local dev</strong> - symlinks, for working on this repo</summary>
+Each skill lands as a plain directory named after the skill, for example
+`~/.claude/skills/ticket-grooming`, with a `.ervis-skills` marker file inside.
+The marker is how a later run knows the copy is its own.
+
+To see what it would do first, without touching anything:
+
+```bash
+npx @ervis/skills@latest --dry-run
+```
+
+### Flags
+
+| Flag | Effect |
+|---|---|
+| `--dry-run` | Print what would be installed or updated, change nothing. |
+| `--target <dir>` | Install into `<dir>` instead of the two defaults. Repeatable. |
+| `--force` | Also replace a skill that was not installed by this tool. |
+| `-h`, `--help` | Show usage. |
+
+Overwrite behavior is deliberately conservative:
+
+- A skill this tool installed earlier (it has the marker) is replaced in place.
+  The new copy is built next to the old one and swapped in, so a failed update
+  leaves the old skill intact.
+- A skill directory or symlink that already exists without the marker - your own
+  skill of the same name, or a link from the local dev path below - is skipped,
+  with a message. Pass `--force` to replace it.
+- Other skills in the target directories are never touched.
+
+### Verify it worked
+
+```bash
+ls ~/.claude/skills ~/.agents/skills
+find ~/.claude/skills ~/.agents/skills -maxdepth 2 -name .ervis-skills
+```
+
+The first lists the installed skills, the second lists the marker of every copy
+managed by this tool. Then start a new agent session: skills are read at session
+start, so an already-running session will not see them.
+
+### Update
+
+Run the same command again:
+
+```bash
+npx @ervis/skills@latest
+```
+
+Managed copies are reported as `updated`. Nothing updates in the background.
+
+### Uninstall
+
+There is no uninstall flag. Remove the managed copies, which are exactly the
+directories that contain the marker:
+
+```bash
+find ~/.claude/skills ~/.agents/skills -maxdepth 2 -name .ervis-skills -exec dirname {} \; | while read -r d; do rm -r "$d"; done
+```
+
+Run it without `rm -r "$d"` (use `echo "$d"`) first if you want to review the
+list. Skills you installed some other way have no marker and are left alone.
+
+### Troubleshooting
+
+- **A skill says `skipped ... not installed by ervis-skills`.** A directory or
+  symlink with that name already exists and was not put there by this tool.
+  Move it away, or re-run with `--force` to replace it.
+- **Permission denied.** The target directory is not writable by your user.
+  Check ownership with `ls -ld ~/.claude/skills ~/.agents/skills`, fix it, or
+  install somewhere you own with `--target`. Do not use `sudo`: it would leave
+  root-owned files in your home directory.
+- **You keep getting an old version.** npx caches packages. Always use
+  `@latest`; if it still looks stale, clear the cache with
+  `npm cache clean --force` and run again.
+- **Errors mentioning `node:fs`, `cpSync` or a syntax error.** Your Node is too
+  old. Upgrade to 18 or newer (`node --version` to check).
+- **Duplicate skill name error.** Two skills in the package share a directory
+  name. That is a packaging bug; report it rather than working around it.
+- **`404` or `E404` for `@ervis/skills`.** The package has not been published
+  yet, or the name is mistyped.
+
+### Local dev
+
+For working on this repo itself. Symlinks instead of copies, so `git pull` is all
+it takes to stay current:
 
 ```bash
 ./scripts/link-skills.sh
 ```
 
-Symlinks every skill into `~/.claude/skills` and `~/.agents/skills`. Because
-they are links and not copies, `git pull` is all it takes to stay current.
-
-</details>
+It links every skill into `~/.claude/skills` and `~/.agents/skills`. Do not
+combine it with the npm install for the same skills: the installer skips the
+links unless you pass `--force`, and `--force` replaces them with copies. To go
+back, delete the links (`rm ~/.claude/skills/<skill-name>`).
 
 ## Layout
 
@@ -70,21 +149,113 @@ skills/<bucket>/<skill-name>/SKILL.md
 Buckets are `engineering/`, `productivity/` and `research/` - see
 [`skills/README.md`](./skills/README.md) for what belongs where. They are for
 humans reading the repo and appear nowhere in how a skill is addressed: the
-skill name comes from its own directory, and the prefix comes from the plugin
-name in `.claude-plugin/plugin.json`.
+skill name comes from its own directory.
 
 ## Working on the skills
 
 ```bash
 ./scripts/list-skills.sh    # every SKILL.md in the repo
-./scripts/check-skills.sh   # frontmatter, name/dir match, manifest in sync
+./scripts/check-skills.sh   # frontmatter and name/dir match
 ./scripts/link-skills.sh    # install locally as symlinks
 ```
 
 Run `check-skills.sh` before pushing. It catches the failures that are silent
 and annoying to debug later: a skill whose frontmatter `name` drifted from its
-directory, a new skill missing from `plugin.json` (so it never installs), and a
-stale manifest path (which breaks plugin install for everyone).
+directory, or a skill with missing frontmatter.
+
+### Adding a skill to the package
+
+1. Create `skills/<bucket>/<name>/SKILL.md` (the name must match the directory,
+   and be unique across buckets).
+2. `./scripts/check-skills.sh`
+3. `npm pack --dry-run` and confirm the new `SKILL.md` is in the list. There is
+   no manifest to edit: the package ships everything under `skills/` except
+   `deprecated/` and `in-progress/`.
+4. Add a row to the skills table above, then release (see Publish).
+
+## Publish
+
+For the maintainer. The package is `@ervis/skills`, public, published to
+npmjs.com. Agents and CI never run `npm login` or `npm publish`.
+
+> **Publishing is public and hard to undo.** Every shipped skill becomes
+> world-readable on the npm registry, even while the GitHub repo is private.
+> npm restricts unpublishing (as a rule only a recent release with no
+> dependents can be removed) and a published version number can never be
+> reused. Treat every publish as permanent: inspect the tarball first.
+
+### One-time setup
+
+1. Create or confirm the npm account `ervis` at npmjs.com and verify its email.
+2. Turn on two-factor authentication in the account settings on npmjs.com. Use
+   the "authorization and writes" level so publishing asks for a code.
+3. Log in from your terminal and confirm who you are:
+
+   ```bash
+   npm login
+   npm whoami    # should print: ervis
+   ```
+
+4. The scope `@ervis` is your username, so it is yours automatically. Access is
+   already `public` via `publishConfig` in `package.json`; scoped packages
+   default to private without it, and the first publish would otherwise fail.
+
+### Release a version
+
+1. Get on a clean, up-to-date branch with the changes merged.
+2. Bump the version. npm refuses to republish a version, so every release needs
+   a new one:
+
+   ```bash
+   npm version patch --no-git-tag-version   # or minor / major
+   ```
+
+   Commit the `package.json` change with a message that says what changed.
+   `CHANGELOG.md` is generated, so do not edit it by hand: the commit messages
+   and PR title are the release note.
+3. Inspect what will ship:
+
+   ```bash
+   npm pack --dry-run                         # file list and sizes
+   npm pack && tar tzf ervis-skills-*.tgz     # the actual tarball contents
+   ```
+
+   It should hold only `bin/`, `skills/` (no `deprecated/` or `in-progress/`),
+   `package.json`, `README.md` and `LICENSE`. Delete the `.tgz` afterwards.
+4. Try the tarball the way a new laptop would, in a throwaway home:
+
+   ```bash
+   HOME=$(mktemp -d) npx ./ervis-skills-<version>.tgz
+   ```
+
+5. Run the release script:
+
+   ```bash
+   ./scripts/release.sh --dry-run   # stops after the checks and pack
+   ./scripts/release.sh             # same, then asks y/N before publishing
+   ```
+
+   It runs, in order: `./scripts/check-skills.sh`, `npm pack --dry-run`, a
+   `Publish @ervis/skills@<version>? [y/N]` prompt, then `npm publish`.
+   Anything but `y` aborts.
+
+### Verify after publishing
+
+```bash
+npm view @ervis/skills version
+HOME=$(mktemp -d) npx @ervis/skills@latest
+```
+
+The first should print the version you just released; the second installs into
+an empty home, exactly like a new laptop. Registry caches can lag by a minute or
+two, so retry before assuming it failed.
+
+### Publish a fix
+
+A published version is frozen. Fix the problem on a branch, merge it, bump the
+version again (`npm version patch --no-git-tag-version`), and run the release
+script. If a release is actively harmful, `npm deprecate @ervis/skills@<version>
+"<reason>"` warns everyone who installs it without removing it.
 
 ## Licence
 

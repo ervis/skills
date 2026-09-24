@@ -9,8 +9,8 @@ One directory per skill, grouped into buckets.
 | `research/` | Finding things out and recording them: investigating sources, exploring unfamiliar codebases, capturing what was found. |
 
 Buckets are for humans reading the repo. They do not appear in how a skill is
-addressed - a skill is always `<plugin name>:<skill name>`, and the skill name
-comes from its own directory.
+addressed - a skill is addressed by its name, which comes from its own
+directory.
 
 If a skill genuinely fits two buckets, put it where you would go looking for it,
 not where it is most technically correct.
