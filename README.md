@@ -25,6 +25,10 @@ Nothing here yet.
 
 Pick one door. Installing both leaves you with every skill twice.
 
+Both doors clone `github.com/ervis/skills`, so they only work while you can read
+that repo. While it is private you need to be signed in (`gh auth login`, or an
+SSH key on your GitHub account); anonymous installs fail with a clone error.
+
 <details>
 <summary><strong>Claude Code plugin</strong> - managed, updates when I ship</summary>
 
