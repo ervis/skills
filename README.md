@@ -23,13 +23,27 @@ Nothing here yet.
 
 ## Install
 
+Pick one door. Installing both leaves you with every skill twice.
+
+<details open>
+<summary><strong>npm</strong> - one command on a new laptop, needs only Node</summary>
+
+```bash
+npx @ervis/skills@latest
+```
+
+Copies every skill into `~/.claude/skills` (Claude Code) and `~/.agents/skills`
+(Codex and other agents). Run it again any time to update.
+
+</details>
+
+<details>
+<summary><strong>npx skills</strong> - installs straight from GitHub, for Claude Code, Codex and other agents</summary>
+
 `npx skills` clones `github.com/ervis/skills`, so it only works while you can
 read that repo. While it is private you need to be signed in (`gh auth login`,
 or an SSH key on your GitHub account); anonymous installs fail with a clone
 error.
-
-<details>
-<summary><strong>npx</strong> - editable copies you own, for Claude Code, Codex and other agents</summary>
 
 ```bash
 npx skills@latest add ervis/skills
@@ -46,6 +60,25 @@ npx skills@latest add ervis/skills -s '*' -a '*' -g -y          # everything, ev
 Without `-g` the skills are copied into the current project (for Claude Code,
 `./.claude/skills/ticket-grooming`); with `-g` they go into your home directory.
 Nothing updates behind your back; pull later changes with `npx skills update`.
+
+</details>
+
+<details>
+<summary><strong>Installer flags</strong> - dry run, custom target, forcing</summary>
+
+`npx @ervis/skills` (the `ervis-skills` bin) copies the skills into
+`~/.claude/skills` and `~/.agents/skills`.
+
+```bash
+npx @ervis/skills --dry-run           # show what would change, touch nothing
+npx @ervis/skills --target ./skills   # install somewhere else (repeatable)
+npx @ervis/skills --force             # also replace skills it did not install
+```
+
+Each copy it makes carries a `.ervis-skills` marker. Re-running updates those
+copies in place and leaves anything else alone (your own skills, or symlinks from
+the local dev path) unless you pass `--force`. Use `@latest` to pick up a new
+release.
 
 </details>
 
@@ -83,6 +116,22 @@ skill name comes from its own directory.
 Run `check-skills.sh` before pushing. It catches the failures that are silent
 and annoying to debug later: a skill whose frontmatter `name` drifted from its
 directory, or a skill with missing frontmatter.
+
+### Publishing to npm
+
+The package is `@ervis/skills` (public, scoped to the `ervis` npm user). It ships
+only `skills/` and `bin/install.js`. To release:
+
+```bash
+npm login                      # once
+# bump "version" in package.json - npm refuses to republish a version
+./scripts/release.sh --dry-run # check-skills.sh + npm pack --dry-run, nothing published
+./scripts/release.sh           # same, then asks before npm publish
+```
+
+To try the installer without publishing, pack it and run the tarball in a
+throwaway home: `npm pack`, then
+`HOME=$(mktemp -d) npx ./ervis-skills-<version>.tgz`.
 
 ## Licence
 
