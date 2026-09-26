@@ -56,7 +56,7 @@ constrains how they are written:
 2. Run `./scripts/check-skills.sh`.
 
 The npm package (`@ervis/skills`) ships the whole `skills/` tree except
-`deprecated/` and `in-progress/`, so a new skill needs no manifest entry. Skill
+`deprecated/`, `in-progress/` and `draft/`, so a new skill needs no manifest entry. Skill
 names must be unique across buckets: the installer refuses duplicates.
 
 ## Implementer template
