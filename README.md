@@ -135,7 +135,9 @@ it takes to stay current:
 ./scripts/link-skills.sh
 ```
 
-It links every skill into `~/.claude/skills` and `~/.agents/skills`. Do not
+It links every skill into `~/.claude/skills` and `~/.agents/skills`, and every
+subagent (`agents/<name>/AGENT.md`) into `~/.claude/agents/<name>.md`. Agents
+are Claude Code only and are not part of the npm package. Do not
 combine it with the npm install for the same skills: the installer skips the
 links unless you pass `--force`, and `--force` replaces them with copies. To go
 back, delete the links (`rm ~/.claude/skills/<skill-name>`).
@@ -150,6 +152,8 @@ Buckets are `engineering/`, `productivity/` and `research/` - see
 [`skills/README.md`](./skills/README.md) for what belongs where. They are for
 humans reading the repo and appear nowhere in how a skill is addressed: the
 skill name comes from its own directory.
+
+Subagents live beside `skills/` at `agents/<name>/AGENT.md`.
 
 ## Working on the skills
 
