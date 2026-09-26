@@ -26,7 +26,8 @@ while IFS= read -r skill_md; do
   [ -n "$desc" ] || { echo "FAIL $skill_md: missing 'description'"; fail=1; }
   [ "$name" = "$base" ] || { echo "FAIL $skill_md: name '$name' != directory '$base'"; fail=1; }
 
-done < <(find skills -name SKILL.md -not -path '*/node_modules/*' | sort)
+done < <(find skills -name SKILL.md -not -path '*/node_modules/*' \
+  -not -path 'skills/draft/*' | sort)
 
 if [ "$fail" -eq 0 ]; then
   echo "ok: all skills valid"

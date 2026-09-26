@@ -135,7 +135,9 @@ it takes to stay current:
 ./scripts/link-skills.sh
 ```
 
-It links every skill into `~/.claude/skills` and `~/.agents/skills`. Do not
+It links every skill into `~/.claude/skills` and `~/.agents/skills`, and every
+subagent (`agents/<name>/AGENT.md`) into `~/.claude/agents/<name>.md`. Agents
+are Claude Code only and are not part of the npm package. Do not
 combine it with the npm install for the same skills: the installer skips the
 links unless you pass `--force`, and `--force` replaces them with copies. To go
 back, delete the links (`rm ~/.claude/skills/<skill-name>`).
@@ -150,6 +152,8 @@ Buckets are `engineering/`, `productivity/` and `research/` - see
 [`skills/README.md`](./skills/README.md) for what belongs where. They are for
 humans reading the repo and appear nowhere in how a skill is addressed: the
 skill name comes from its own directory.
+
+Subagents live beside `skills/` at `agents/<name>/AGENT.md`.
 
 ## Working on the skills
 
@@ -170,7 +174,7 @@ directory, or a skill with missing frontmatter.
 2. `./scripts/check-skills.sh`
 3. `npm pack --dry-run` and confirm the new `SKILL.md` is in the list. There is
    no manifest to edit: the package ships everything under `skills/` except
-   `deprecated/` and `in-progress/`.
+   `deprecated/`, `in-progress/` and `draft/`.
 4. Add a row to the skills table above, then release (see Publish).
 
 ## Publish
@@ -220,7 +224,7 @@ npmjs.com. Agents and CI never run `npm login` or `npm publish`.
    npm pack && tar tzf ervis-skills-*.tgz     # the actual tarball contents
    ```
 
-   It should hold only `bin/`, `skills/` (no `deprecated/` or `in-progress/`),
+   It should hold only `bin/`, `skills/` (no `deprecated/`, `in-progress/` or `draft/`),
    `package.json`, `README.md` and `LICENSE`. Delete the `.tgz` afterwards.
 4. Try the tarball the way a new laptop would, in a throwaway home:
 
