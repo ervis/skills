@@ -1,7 +1,7 @@
 # Implementer agent template
 
 Use this shape for any agent that takes a finished design and writes code.
-Copy it, replace every `<placeholder>`, and delete the guidance lines in italics.
+Copy it and replace every `<placeholder>`.
 
 Keep the agent file short. It holds the role, precedence, boundaries and handback.
 Long style rules and exemplar files live in separate files it links to, so they
