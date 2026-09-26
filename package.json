@@ -21,6 +21,7 @@
     "skills/",
     "!skills/**/deprecated/",
     "!skills/**/in-progress/",
+    "!skills/draft/",
     "!skills/**/node_modules/"
   ],
   "engines": {

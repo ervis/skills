@@ -19,7 +19,23 @@ Terms that belong to one skill (`ticket`, `ready`, and so on for
 `ticket-grooming`) are defined inside that skill, where the reader who needs
 them already is. Promote a term up here only once a second skill starts using it.
 
+**Draft bucket**:
+`skills/draft/` holds unfinished imports. It is skipped by `check-skills.sh`,
+`list-skills.sh`, `link-skills.sh`, the installer, and the npm `files` list, so
+many of its skills lack `name` frontmatter (`ruby-debug` has none at all) and
+that is expected. To graduate one: move it to a real bucket, fix its
+frontmatter (`name` matching the directory, plus `description`), and run
+`./scripts/check-skills.sh`. A real bucket is picked up by the scripts and the
+package with no manifest entry.
+
+**Agent**:
+A Claude Code subagent at `agents/<name>/AGENT.md`, next to `skills/`.
+`link-skills.sh` links each one into `~/.claude/agents/<name>.md`.
+
 ## Runtime neutrality
+
+The rules below apply to skills. Agents are Claude Code only, so they may use
+Claude Code tool names and frontmatter (`tools`, `model`).
 
 These skills have to run on Claude Code, Codex, and other harnesses. That
 constrains how they are written:
@@ -42,6 +58,13 @@ constrains how they are written:
 The npm package (`@ervis/skills`) ships the whole `skills/` tree except
 `deprecated/` and `in-progress/`, so a new skill needs no manifest entry. Skill
 names must be unique across buckets: the installer refuses duplicates.
+
+## Implementer template
+
+`skills/engineering/implement-ruby/template.md` is a template for implementer
+agents: agents that take a finished design and write code in the house style.
+It is groundwork for a Senior Ruby Engineer agent and an `/implement-ruby`
+skill, neither of which exists yet, so `implement-ruby/` has no `SKILL.md`.
 
 ## Writing descriptions
 

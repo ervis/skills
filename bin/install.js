@@ -12,7 +12,7 @@ const path = require('node:path');
 const PKG_ROOT = path.resolve(__dirname, '..');
 const SKILLS_ROOT = path.join(PKG_ROOT, 'skills');
 const MARKER = '.ervis-skills';
-const SKIP_BUCKETS = new Set(['deprecated', 'in-progress']);
+const SKIP_BUCKETS = new Set(['deprecated', 'in-progress', 'draft']);
 const DEFAULT_TARGETS = [
   path.join(os.homedir(), '.claude', 'skills'),
   path.join(os.homedir(), '.agents', 'skills'),

@@ -170,7 +170,7 @@ directory, or a skill with missing frontmatter.
 2. `./scripts/check-skills.sh`
 3. `npm pack --dry-run` and confirm the new `SKILL.md` is in the list. There is
    no manifest to edit: the package ships everything under `skills/` except
-   `deprecated/` and `in-progress/`.
+   `deprecated/`, `in-progress/` and `draft/`.
 4. Add a row to the skills table above, then release (see Publish).
 
 ## Publish
@@ -220,7 +220,7 @@ npmjs.com. Agents and CI never run `npm login` or `npm publish`.
    npm pack && tar tzf ervis-skills-*.tgz     # the actual tarball contents
    ```
 
-   It should hold only `bin/`, `skills/` (no `deprecated/` or `in-progress/`),
+   It should hold only `bin/`, `skills/` (no `deprecated/`, `in-progress/` or `draft/`),
    `package.json`, `README.md` and `LICENSE`. Delete the `.tgz` afterwards.
 4. Try the tarball the way a new laptop would, in a throwaway home:
 
