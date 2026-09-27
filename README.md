@@ -19,6 +19,7 @@ they work on Claude Code, Codex, and anything else that speaks Agent Skills.
 | Skill | What it does |
 |---|---|
 | [`caveman`](./skills/productivity/caveman) | Ultra-terse reply mode that cuts about 75% of tokens by dropping filler while keeping full technical accuracy. Stays on until you say "stop caveman" or "normal mode". |
+| [`simple-english`](./skills/productivity/simple-english) | Writes responses in ASD-STE100 Simplified Technical English: short sentences, active voice, one idea per sentence, simple words. |
 
 ### Research
 

@@ -5,6 +5,8 @@ description: Groom a JIRA/GitHub ticket, issue, user story, or spec until a codi
 
 # Ticket Grooming
 
+If the `simple-english` skill is available, follow it for everything you write for the user.
+
 A ticket is ready when a competent coding agent could implement it end to end without asking anyone a question. That is the only test, and it is harsher than it sounds: a well-written ticket that leaves one real decision open fails it, and a scrappy one that closes them all passes.
 
 Your job is to find the decisions nobody has made, settle what you can, and ask about what is left.

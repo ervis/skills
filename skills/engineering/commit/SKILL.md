@@ -5,6 +5,8 @@ name: commit
 
 # Commit Changes
 
+If the `simple-english` skill is available, follow it for everything you write for the user.
+
 You are tasked with creating git commits for the changes made during this session.
 
 ## Process:
