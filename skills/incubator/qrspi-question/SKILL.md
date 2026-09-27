@@ -47,7 +47,14 @@ The user starts the skill like this: `qrspi-question <task-dir> [max-rounds]`. F
 
 Make a list of the concepts that the task names or needs. For example, take the task "rate limit the public API per plan". Its concepts are: public API requests, client identity, plans, shared storage, and how other systems limit rates.
 
-For each concept, also think about its lifecycle and its dependencies. A concept can change state over time. Other things can own it or depend on it. For example, a saved report belongs to a member. When the member is suspended or deleted, something happens to the report. Step 3 asks about these changes.
+A concept does not stand alone. It connects to other things in these ways:
+
+- **Lifecycle.** It changes state over time.
+- **Ownership.** Other records own it or depend on it. For example, a saved report belongs to a member. When the member is suspended or deleted, something happens to the report.
+- **Producer and consumer.** It writes data that other code reads, or it reads data that other code writes. For example, the new feature writes to the table of concept A. Concept B reads that table, but no code in A calls B.
+- **Cascade.** A change to it causes a change somewhere else. For example, a foreign key with `ON DELETE CASCADE` deletes the rows of B when a row of A is deleted. Triggers, callbacks, and events can also cause cascades.
+
+The last two connections are frequently not in the calls between the code. Thus a search that follows calls does not find them. Step 2 finds their code, and step 3 asks about all four connections.
 
 If the task is too vague for this list, stop. Ask the user to make the task clearer. Do not guess.
 
@@ -59,7 +66,13 @@ For each concept, find its location in the code. Use `codebase-locator`. Get onl
 
 Each location that you find is an affected area. In this skill, "area" always means an affected area. Some concepts are not in the code, for example how other systems do something. Such a concept is a web area.
 
-Also look at the code next to each area. The scan can find a related area that no concept names. If it does, add that area. Mark it as a blind spot.
+Then find the blind spots: related areas that no concept names. Use `codebase-locator` to search for:
+
+- **Neighbors.** Code next to each area.
+- **Producers and consumers.** Code that uses the names of the data stores of each area. Data stores are, for example, tables, columns, files, caches, or queues.
+- **Cascades.** Foreign keys, triggers, callbacks, and event handlers that use the names of these data stores. Look in the schema, the migrations, and the model definitions.
+
+Add each blind spot as an area. Mark it as a blind spot.
 
 Done when each concept has one or more areas.
 
@@ -72,12 +85,14 @@ For a code area:
 | Facet | Question shape |
 |---|---|
 | Flow | How does control get to it? Where does control go next? |
-| Data | Which data does it read or write? Where does it keep the data? |
 | Contracts | What calls it? What does it call? |
-| Config | Which settings or environment values change what it does? |
+| Data | Which data does it read or write? Where does it keep the data? |
+| Producers and consumers | Which other code writes the data that it reads? Which other code reads the data that it writes? |
 | Lifecycle | Which states can it have? What moves it from one state to the next state? What runs at each change, for example callbacks, jobs, events, or emails? |
-| Dependencies | Which records own it? Which records depend on it? What happens to it when these records change state? For example, the records are suspended, deleted, merged, or moved to another plan. |
+| Ownership | Which records own it? Which records depend on it? What happens to it when these records change state? For example, the records are suspended, deleted, merged, or moved to another plan. |
+| Cascades | What else changes when it changes or is deleted? For example: database cascades, triggers, callbacks, or events. |
 | Invariants | What must always be true here? Which code makes sure of it? For example: soft delete, audit trails, or records that must not change. |
+| Config | Which settings or environment values change what it does? |
 | Limits | Which limits apply? For example: sizes, rates, timeouts, or dependencies on other services. |
 | Assumptions | What does the code accept as true without a check? For example: state, users, or input. |
 | Errors | What happens when it fails? What happens at the edge cases? |
