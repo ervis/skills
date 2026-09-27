@@ -53,7 +53,10 @@ constrains how they are written:
 1. Create `skills/<bucket>/<name>/SKILL.md` with `name` and `description`
    frontmatter. The `name` must match the directory exactly - harnesses key off
    the directory, so a mismatch installs it under a name nobody expects.
-2. Run `./scripts/check-skills.sh`.
+2. Right under the skill's title, add: "If the `simple-english` skill is
+   available, follow it for everything you write for the user." Skip it only
+   for a skill that sets its own output style, such as `caveman`.
+3. Run `./scripts/check-skills.sh`.
 
 The npm package (`@ervis/skills`) ships the whole `skills/` tree except
 `deprecated/`, `in-progress/` and `draft/`, so a new skill needs no manifest entry. Skill
