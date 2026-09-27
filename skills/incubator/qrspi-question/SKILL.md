@@ -47,14 +47,14 @@ The user starts the skill like this: `qrspi-question <task-dir> [max-rounds]`. F
 
 Make a list of the concepts that the task names or needs. For example, take the task "rate limit the public API per plan". Its concepts are: public API requests, client identity, plans, shared storage, and how other systems limit rates.
 
-A concept does not stand alone. It connects to other things in these ways:
+A concept does not stand alone. It connects to other things in many ways. For example:
 
 - **Lifecycle.** It changes state over time.
 - **Ownership.** Other records own it or depend on it. For example, a saved report belongs to a member. When the member is suspended or deleted, something happens to the report.
 - **Producer and consumer.** It writes data that other code reads, or it reads data that other code writes. For example, the new feature writes to the table of concept A. Concept B reads that table, but no code in A calls B.
 - **Cascade.** A change to it causes a change somewhere else. For example, a foreign key with `ON DELETE CASCADE` deletes the rows of B when a row of A is deleted. Triggers, callbacks, and events can also cause cascades.
 
-The last two connections are frequently not in the calls between the code. Thus a search that follows calls does not find them. Step 2 finds their code, and step 3 asks about all four connections.
+Some connections, for example producers, consumers, and cascades, are frequently not in the calls between the code. Thus a search that follows calls does not find them. Step 2 finds their code, and step 3 asks about the connections.
 
 If the task is too vague for this list, stop. Ask the user to make the task clearer. Do not guess.
 
@@ -87,6 +87,7 @@ For a code area:
 | Flow | How does control get to it? Where does control go next? |
 | Contracts | What calls it? What does it call? |
 | Data | Which data does it read or write? Where does it keep the data? |
+| Data relationships | How does its data relate to other data? For example: foreign keys, associations, join tables, or copies of the same data in other places. |
 | Producers and consumers | Which other code writes the data that it reads? Which other code reads the data that it writes? |
 | Lifecycle | Which states can it have? What moves it from one state to the next state? What runs at each change, for example callbacks, jobs, events, or emails? |
 | Ownership | Which records own it? Which records depend on it? What happens to it when these records change state? For example, the records are suspended, deleted, merged, or moved to another plan. |
