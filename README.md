@@ -60,6 +60,21 @@ To see what it would do first, without touching anything:
 npx @ervis/skills@latest --dry-run
 ```
 
+### Complementary skills
+
+[Matt Pocock's skills](https://github.com/mattpocock/skills) cover engineering
+workflows this package does not - TDD, diagnosing bugs, resolving merge
+conflicts, domain modelling - and are worth installing alongside this package
+rather than instead of it:
+
+```bash
+npx skills@latest add mattpocock/skills
+```
+
+The installer lets you pick which skills to take and which agents to install
+them on. This writes them into your repo as plain files, the same way
+`@ervis/skills` does, so both sets stay editable and neither manages the other.
+
 ### Flags
 
 | Flag | Effect |
