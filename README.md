@@ -15,7 +15,9 @@ they work on Claude Code, Codex, and anything else that speaks Agent Skills.
 
 ### Productivity
 
-Nothing here yet.
+| Skill | What it does |
+|---|---|
+| [`caveman`](./skills/productivity/caveman) | Ultra-terse reply mode that cuts about 75% of tokens by dropping filler while keeping full technical accuracy. Stays on until you say "stop caveman" or "normal mode". |
 
 ### Research
 
