@@ -1,6 +1,6 @@
 ---
 name: brainstorm
-description: Run a structured brainstorm with the user using a proven framework - starbursting, question formulation (QFT), question burst, pre-mortem, assumption mapping, 5 whys, or six thinking hats - picked to fit the situation. Use when the user wants to brainstorm, generate or prioritise questions, scope research, stress-test a plan, find risks or assumptions, get unstuck or reframe a problem, find a root cause, or weigh a decision from every angle, or names any of these frameworks.
+description: Run a structured brainstorm with the user. Pick the framework that fits the situation - starbursting, question formulation (QFT), question burst, pre-mortem, assumption mapping, 5 whys, or six thinking hats. Use when the user wants to brainstorm, make or rank questions, scope research, test a plan, find risks or assumptions, get unstuck, find a root cause, or look at a decision from all sides. Also use when the user names one of these frameworks.
 ---
 
 # Brainstorm
@@ -11,43 +11,39 @@ TODO skill, 2026-09-27. Not built yet.
 
 ## 1. Pick the framework
 
-Match what the user is trying to do to a framework, then read its reference.
-Done when the framework is named to the user with one line on why it fits.
+Find what the user wants to do in the table. Then read the reference for that framework.
 
 | The user wants to | Framework | Reference |
 |---|---|---|
-| Map everything unknown about a goal before acting | Starbursting | [starbursting](references/starbursting.md) |
-| Cut a long list of questions down to the few that matter | QFT | [question-formulation-technique](references/question-formulation-technique.md) |
-| Get unstuck, reframe a problem that keeps circling | Question burst | [question-burst](references/question-burst.md) |
-| Find how a plan will fail before it starts | Pre-mortem | [pre-mortem](references/pre-mortem.md) |
-| Find which beliefs under a plan to test first | Assumption mapping | [assumption-mapping](references/assumption-mapping.md) |
+| Find all the unknowns about a goal before work starts | Starbursting | [starbursting](references/starbursting.md) |
+| Make a long list of questions shorter and keep the best | QFT | [question-formulation-technique](references/question-formulation-technique.md) |
+| Get unstuck, or see a problem in a new way | Question burst | [question-burst](references/question-burst.md) |
+| Find how a plan can fail before it starts | Pre-mortem | [pre-mortem](references/pre-mortem.md) |
+| Find which beliefs in a plan to test first | Assumption mapping | [assumption-mapping](references/assumption-mapping.md) |
 | Find the root cause of a problem or a habit | 5 whys | [five-whys](references/five-whys.md) |
-| Weigh a decision from every angle | Six thinking hats | [six-thinking-hats](references/six-thinking-hats.md) |
+| Look at a decision from all sides | Six thinking hats | [six-thinking-hats](references/six-thinking-hats.md) |
 
-For scoping research (the most common case: "what questions do we need to
-answer?"), chain three: **starbursting** to generate, then **pre-mortem** and
-**assumption mapping** to add the questions risk exposes, then **QFT** to
-prioritise.
+To scope research, use four frameworks in this sequence:
 
-## 2. Run it with the user
+1. Starbursting makes the first list of questions.
+2. Pre-mortem adds questions about how the work can fail.
+3. Assumption mapping adds questions about beliefs that have no proof.
+4. QFT ranks the questions and keeps the most important.
 
-Follow the reference's steps. The user brings judgment and context; the agent
-brings the structure, the pace, and the facts it can look up itself. Keep the
-generating phase free of answers: judging too early is what every one of these
-frameworks exists to prevent.
+Done when you tell the user the framework name and why it fits, in one sentence.
 
-Done when every step in the reference has produced its output.
+## 2. Do the brainstorm with the user
 
-## 3. Hand back
+Do the steps in the reference. The user gives judgment and context. You give the structure and the pace. You also find the facts that you can look up yourself.
 
-Give the user the result in the shape the framework produces (a question list,
-a ranked table, a cause chain), and offer to save it where the user wants it.
+Keep the first phase for ideas only. Give no answers and no opinions in that phase. Each framework exists to stop early judgment.
 
-## To research before building
+Done when each step in the reference has its output.
 
-- Whether one router skill triggers as reliably as seven separate ones, given
-  the long description.
-- How each framework adapts to one agent plus one user, since most were
-  designed for groups (see each reference's own research list).
-- Whether the research-scoping chain should be its own step rather than a
-  paragraph, since it is the main use.
+## 3. Give the result to the user
+
+Give the result in the form that the framework makes. This can be a list of questions, a ranked table, or a chain of causes.
+
+Then save it as a note in the vault, under a `brainstorm` folder. Name the file `brainstorm-<topic>.md`, where `<topic>` is a short dash-case name for what the brainstorm was about.
+
+If the brainstorm did not finish all its steps, name the file `brainstorm-<topic>-draft-<yy-mm-dd>.md` instead, using today's date. Move it to the plain `brainstorm-<topic>.md` name once the brainstorm is done.
