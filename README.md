@@ -11,6 +11,7 @@ they work on Claude Code, Codex, and anything else that speaks Agent Skills.
 
 | Skill | What it does |
 |---|---|
+| [`commit`](./skills/engineering/commit) | Groups the session's changes into focused commits with clear messages, shows the plan, and commits only after you approve. Adds no agent attribution. |
 | [`ticket-grooming`](./skills/engineering/ticket-grooming) | Challenges a ticket until a coding agent could build it with zero open questions. Verifies the ticket's claims against the real code, then writes ranked blocking questions plus a rewritten dev-ready ticket. |
 
 ### Productivity
