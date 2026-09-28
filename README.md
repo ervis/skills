@@ -168,7 +168,7 @@ back, delete the links (`rm ~/.claude/skills/<skill-name>`).
 skills/<bucket>/<skill-name>/SKILL.md
 ```
 
-Buckets are `engineering/`, `productivity/` and `research/` - see
+Buckets are `engineering/`, `productivity/`, `research/` and `incubator/` - see
 [`skills/README.md`](./skills/README.md) for what belongs where. They are for
 humans reading the repo and appear nowhere in how a skill is addressed: the
 skill name comes from its own directory.
