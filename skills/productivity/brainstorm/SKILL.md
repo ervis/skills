@@ -44,6 +44,6 @@ Done when each step in the reference has its output.
 
 Give the result in the form that the framework makes. This can be a list of questions, a ranked table, or a chain of causes.
 
-Then save it as a note in the vault, under a `brainstorm` folder. Name the file `brainstorm-<topic>.md`, where `<topic>` is a short dash-case name for what the brainstorm was about.
+Then save it as a note in the vault, under a `brainstorm` folder. The vault location is in `$AGENT_NOTES_DIR`. If that variable is unset, ask the user for the vault location first. Name the file `brainstorm-<topic>.md`, where `<topic>` is a short dash-case name for what the brainstorm was about.
 
 If the brainstorm did not finish all its steps, name the file `brainstorm-<topic>-draft-<yy-mm-dd>.md` instead, using today's date. Move it to the plain `brainstorm-<topic>.md` name once the brainstorm is done.
