@@ -1,6 +1,6 @@
 {
   "name": "@ervis/skills",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Ervis Zyka's agent skills - engineering, productivity and research. Runtime-neutral: Claude Code, Codex and any Agent Skills harness.",
   "repository": {
     "type": "git",
