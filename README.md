@@ -4,6 +4,8 @@ Agent skills I use day to day - engineering, productivity and research.
 
 Runtime-neutral: plain `SKILL.md` files with no harness-specific tool names, so
 they work on Claude Code, Codex, and anything else that speaks Agent Skills.
+The exception is the `incubator/` bucket: those skills require specific
+subagents and skills, and stop if one is missing (see [Incubator](#incubator)).
 
 ## Skills
 
@@ -25,6 +27,40 @@ they work on Claude Code, Codex, and anything else that speaks Agent Skills.
 ### Research
 
 Nothing here yet.
+
+### Incubator
+
+Skills being reworked. The QRSPI workflow lives here: seven skills, run one
+after the other on a task directory that holds all the files of one task.
+
+```
+task.md -> qrspi-question -> qrspi-research -> qrspi-research-resolve
+        -> qrspi-design -> qrspi-structure -> qrspi-plan -> qrspi-implement
+```
+
+The flow only moves forward. Each skill takes the task directory as its first
+argument, for example `qrspi-question ~/wiki/rate-limit`, and names the next
+skill when it is done. You write `task.md`; the skills write the rest.
+
+| Skill | What it does |
+|---|---|
+| [`qrspi-question`](./skills/incubator/qrspi-question) | Turns `task.md` into neutral research questions with the clean room method: it knows the goal, the researcher must not. Finds the affected areas and blind spots (same-shape features, producers and consumers, cascades), asks a fixed set of facets per area, and leak-tests the result. The number of questions comes from coverage, not a quota. |
+| [`qrspi-research`](./skills/incubator/qrspi-research) | Answers `questions.md` blind, with facts only: every finding cites `file:line` or a URL. Writes `research-draft.md`. You can add a missing question before it hands off. |
+| [`qrspi-research-resolve`](./skills/incubator/qrspi-research-resolve) | Grades each answer. Only when an answer is weak, contradictory or open does it interview you; you answer or skip each gap. Writes the final `research.md`. Research is done after this step. |
+| [`qrspi-design`](./skills/incubator/qrspi-design) | Interviews you on the design decisions with the research as evidence, and writes `design.md`. Prefers patterns the code already uses and marks each decision as existing (with the `file:line` that already does it) or new (with the reason). Groups the current state into invariants, assumptions, cascades, dependents and lifecycle. |
+| [`qrspi-structure`](./skills/incubator/qrspi-structure) | Breaks the design into vertical slices, each with its files, key signatures and a check, plus the invariants and dependents it touches. Writes `structure.md`. |
+| [`qrspi-plan`](./skills/incubator/qrspi-plan) | Expands each slice into exact changes, code snippets where they are not obvious, and checks with checkboxes. Writes `plan.md`, which an agent can work from alone. |
+| [`qrspi-implement`](./skills/incubator/qrspi-implement) | Works through `plan.md` one slice at a time: checks, ticked checkboxes, one commit per slice. Asks you only for the checks by hand. |
+
+These skills require:
+
+- `simple-english` from this package.
+- The subagents `codebase-locator`, `codebase-analyzer`, `codebase-pattern-finder`
+  and `web-search-researcher` from [`agents/`](./agents). They are Claude Code
+  only and are not in the npm package: install them with
+  `./scripts/link-skills.sh` (see [Local dev](#local-dev)).
+- `grilling` from [Matt Pocock's skills](#complementary-skills), for the
+  interviews in `qrspi-research-resolve` and `qrspi-design`.
 
 ## Install
 
