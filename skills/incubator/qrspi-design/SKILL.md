@@ -38,8 +38,9 @@ Done when you can say in two or three sentences what exists now and what must ch
 Run `grilling`, with these differences:
 
 1. **Evidence.** Base each recommendation on the facts in `research.md`. Give the `file:line` reference or the URL. If a recommendation goes against a fact, say so.
-2. **Facts.** Do not look up facts yourself, and do not send an agent. If a decision needs a fact that `research.md` does not have, ask the user for it. If the user is not sure, help the user. Tell what the decision loses without the fact. Suggest who can know it, for example a teammate or the owner of the product. Mark each such fact with "(from the user)" in `design.md`.
-3. **Output.** Write `design.md` (step 3).
+2. **Existing patterns first.** Recommend a pattern that the code already uses. There are two reasons. The code stays consistent. Also, the team approved these patterns, and they work in production. Recommend a new pattern only when no existing pattern fits. Then say clearly that it is new, and tell why no existing pattern fits.
+3. **Facts.** Do not look up facts yourself, and do not send an agent. If a decision needs a fact that `research.md` does not have, ask the user for it. If the user is not sure, help the user. Tell what the decision loses without the fact. Suggest who can know it, for example a teammate or the owner of the product. Mark each such fact with "(from the user)" in `design.md`.
+4. **Output.** Write `design.md` (step 3).
 
 Where `grilling` and this skill do not agree, this skill wins.
 
@@ -93,7 +94,8 @@ Put each fact in one group. If a group has no facts, write "None found".>
 
 ## Patterns to follow
 <Code patterns that the work must follow, with file:line references.
-Also the patterns that research found and that the work must not follow, and why.>
+Also the patterns that research found and that the work must not follow, and why.
+Mark each new pattern with "(new)", and tell why no existing pattern fits.>
 
 ## Decisions
 1. **<decision>**: <the choice> - <why>. Evidence: <file:line or URL>.
@@ -118,6 +120,7 @@ Tell the user: "Next: run the Structure step with `<task-dir>`."
 ## Rules
 
 - The user makes the decisions. You recommend, then you wait for the answer.
+- Prefer the patterns that the code already uses. Do not invent a pattern when an existing one fits.
 - Do not write `design.md` before the interview in step 2 is done.
 - Do not research in this step. Research happens only in `qrspi-research`.
 - Each pattern and each current-state fact has a `file:line` reference.
