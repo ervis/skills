@@ -119,7 +119,7 @@ Done when the user approves the design.
 
 ## 4. Hand off
 
-Tell the user: "Next: run the Structure step with `<task-dir>`."
+Tell the user: "Next: run `qrspi-structure` with `<task-dir>`."
 
 ## Rules
 
