@@ -23,7 +23,7 @@ The user starts the skill like this: `qrspi-design <task-dir>`. For example: `qr
 - **`<task-dir>`.** The first argument. This is the directory for all files of this task. If the user does not give it, ask for it.
 - **`<task-dir>/task.md`.** What the user wants.
 - **`<task-dir>/research.md`.** The final research facts from `qrspi-research-resolve`. Each fact has a `file:line` reference or a URL, or a note that the user gave it. The research is done. Do not ask for more research.
-- **`<task-dir>/question-sources.md`.** Why each research question exists. Use it to connect each fact to its concept, its area, and its facet. The facet gives the kind of the fact, for example invariant or assumption.
+- **`<task-dir>/question-sources.md`.** Why each research question exists. Use it to connect each fact to its concept, its area, and its facet. The facet tells the group of the fact in `design.md`, for example Invariants or Assumptions.
 
 If `research.md` does not exist, stop. Tell the user to run `qrspi-research-resolve` first.
 
@@ -62,11 +62,31 @@ Write `<task-dir>/design.md`:
 # Design
 
 ## Current state
-<What exists now, from research.md, with file:line references.
-Start each fact with its kind, for example:
-- (invariant) A report always has an owner. `app/models/report.rb:14`
-- (assumption) The code assumes that a member has one account. `app/models/member.rb:8`
-- (cascade) Reports are destroyed with the member. `app/models/member.rb:20`>
+<What exists now, from research.md. Each fact has a file:line reference.
+Put each fact in one group. If a group has no facts, write "None found".>
+
+### How it works
+- A report has the states draft and published. `app/models/report.rb:12`
+
+### Invariants
+<Rules that the code enforces. The work must keep them, or change them on purpose.>
+- A report always has an owner. `app/models/report.rb:14`
+
+### Assumptions
+<What the code takes as true without a check. If the work depends on one, it is a risk.>
+- The code assumes that a member has one account. `app/models/member.rb:8`
+
+### Cascades
+<Changes here that cause changes somewhere else.>
+- Reports are destroyed with the member. `app/models/member.rb:20`
+
+### Who depends on it
+<Callers, consumers of the same data, and owners. When the work changes something, this list shows what else can break.>
+- The dashboard reads the reports table. `app/dashboards/reports_widget.rb:30`
+
+### Lifecycle
+<The states and the moves between them. New code must handle each state.>
+- A report moves from draft to published when the owner shares it. `app/models/report.rb:40`
 
 ## Desired end state
 <What we build, and how we check that it is correct.>
