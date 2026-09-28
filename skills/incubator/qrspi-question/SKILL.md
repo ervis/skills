@@ -1,6 +1,6 @@
 ---
 name: qrspi-question
-description: First step of the QRSPI workflow. Turns a task into neutral research questions with the clean room method. You know the goal. The researcher must not know it. questions.md is the only thing that crosses the wall. The skill finds the areas of the code that the task affects. It asks a fixed set of facets for each area. It tests the questions for goal leaks. After research, it grades the answers and writes follow-up questions for weak answers, inside a round budget. It reads task.md from the task directory and writes questions.md for the qrspi-research step. Use it to start a QRSPI run, after qrspi-research, or when the user says "qrspi", "start qrspi", "qrspi question", "/qrspi-question", "make the research questions", "follow up on the research", or "turn this task into research questions".
+description: First step of the QRSPI workflow. Turns a task into neutral research questions with the clean room method. You know the goal. The researcher must not know it. questions.md is the only thing that crosses the wall. The skill finds the areas of the code that the task affects. It asks a fixed set of facets for each area. It tests the questions for goal leaks. It reads task.md from the task directory and writes questions.md for the qrspi-research step. Use it to start a QRSPI run, or when the user says "qrspi", "start qrspi", "qrspi question", "/qrspi-question", "make the research questions", or "turn this task into research questions".
 ---
 
 # QRSPI Question
@@ -25,23 +25,14 @@ In QRSPI:
 | The reviewer | The leak test. |
 | Clean team | The researcher. It never sees the goal. |
 
-Why: a researcher who knows the goal finds the facts that support the goal. That researcher misses the other facts. A researcher who does not know the goal cannot bend the facts. You must know the goal. Only the goal tells you which facts are necessary. Only the goal tells you which answers are strong enough.
+Why: a researcher who knows the goal finds the facts that support the goal. That researcher misses the other facts. A researcher who does not know the goal cannot bend the facts. You must know the goal. Only the goal tells you which facts are necessary.
 
 ## Input
 
-The user starts the skill like this: `qrspi-question <task-dir> [max-rounds]`. For example: `qrspi-question ~/wiki/rate-limit`.
+The user starts the skill like this: `qrspi-question <task-dir>`. For example: `qrspi-question ~/wiki/rate-limit`.
 
 - **`<task-dir>`.** The first argument. This is the directory for all files of this task. If the user does not give it, ask for it.
-- **`[max-rounds]`.** Optional. This is the maximum number of research rounds. The count includes the first round. The default is 3. This value comes from experience, not from a rule. If real runs show a better value, change it. This value is a safety limit on cost, not a target. Never go past it. If the answers are strong, stop earlier (F3).
 - **`<task-dir>/task.md`.** This file tells what the user wants. It can have any form: a few lines, a ticket, or a link to an issue. If it does not exist, tell the user to write it. Do not change it.
-- **`<task-dir>/research.md`.** This file has the answers from `qrspi-research`. It exists only after a research round.
-
-## Which round
-
-- **`research.md` does not exist.** Do the first round: steps 1 to 9.
-- **`research.md` exists.** Do a follow-up round. See "Follow-up round" below.
-
-# First round
 
 ## 1. Find the concepts
 
@@ -158,7 +149,7 @@ Write `<task-dir>/questions.md`. This file is the spec. It crosses the wall:
 ## Context
 <1-2 sentences: the areas to look at. Name areas only. "The request pipeline and shared storage" is correct. "Areas related to request throttling" is not correct.>
 
-## Round 1
+## Questions
 1. [code] <question>
 2. [web] <question>
 ```
@@ -168,11 +159,11 @@ Write `<task-dir>/question-sources.md`. This file stays on your side of the wall
 ```markdown
 # Question sources
 
-| Q | Round | Concept | Area | Facet | From |
-|---|-------|---------|------|-------|------|
-| Q1 | 1 | client identity | app/middleware/ | Flow | concept |
-| Q2 | 1 | shared storage | config/ | Data | concept |
-| Q3 | 1 | request logging | app/logging/ | Contracts | blind spot |
+| Q | Concept | Area | Facet | From |
+|---|---------|------|-------|------|
+| Q1 | client identity | app/middleware/ | Flow | concept |
+| Q2 | shared storage | config/ | Data | concept |
+| Q3 | request logging | app/logging/ | Contracts | blind spot |
 ```
 
 Show the user `questions.md` and the sources table. The table shows why the number of questions is what it is. Wait for approval.
@@ -183,79 +174,8 @@ Done when the user approves the questions.
 
 Tell the user: "Next: run `qrspi-research` with `<task-dir>`."
 
-# Follow-up round
-
-The research for the last round is done. Now you find out if the answers are strong enough. Where they are not strong enough, you ask again.
-
-## F1. Check the budget
-
-Count the rounds in `questions.md`. If the count is equal to `max-rounds`, do not write more questions. Go to F5.
-
-## F2. Grade each answer
-
-Read `research.md`. Give one grade to each answer of the last round:
-
-- **Strong.** It has `file:line` or URL evidence. The evidence proves the claim. It does not only mention the claim.
-- **Weak.** It is thin, only inferred, or has only one source.
-- **Contradictory.** It does not agree with another answer.
-- **Open.** The researcher could not answer it.
-
-You do the grading on this side of the wall. The reason: only you know what the task needs. An answer is strong enough when the task can use it to decide how to build.
-
-Also read the "also found" items. An item is important if the task or an invariant can depend on it.
-
-Done when each answer of the last round has a grade.
-
-## F3. Decide if you need another round
-
-Stop the research when both of these conditions are true:
-
-- No answer is weak, contradictory, or open. Answers that the task does not need are not included.
-- Each important "also found" item has an answer.
-
-Also stop when the new answers repeat the findings of earlier rounds. More rounds will not help.
-
-If you stop, go to F5.
-
-## F4. Write the follow-up questions
-
-Write one follow-up question for each of these:
-
-- Each weak, contradictory, or open answer.
-- Each important "also found" item.
-
-Use the follow-up type that fits:
-
-| Follow-up type | Question shape |
-|---|---|
-| Clarify | Which cases does this cover, exactly? |
-| Evidence | Which code makes this true? Show where the code enforces it, not only where the code mentions it. |
-| Assumption | What does the code do when this is not true? |
-| Contradiction | Answer A says X and answer B says Y. In which cases does each answer apply? |
-| Implication | If this is true, what must also be true in the code that uses it? |
-| Alternative | Do other paths in the code do the same thing? |
-
-Then do steps 4, 5, and 6 on the new questions. For the leak test, test all rounds together. Each round alone can look neutral, but the rounds together can show the goal.
-
-Add the new questions to `questions.md` under `## Round <n>`. Do not change the earlier rounds. Also add them to `question-sources.md`. In the "From" column, write the answer that each question follows up.
-
-Show the user the grades, the open items, and the new questions. Ask: "Run another round, or stop here?" If the user stops, go to F5. If the user approves, hand off as in step 9.
-
-## F5. Finish
-
-Tell the user:
-
-- How many rounds ran.
-- Why the research stopped: strong answers, repeated findings, or the budget.
-- Each answer that is still weak, contradictory, or open. Design must treat these answers as open risks.
-
-Write the same list at the end of `question-sources.md`, under `## Open`.
-
-Tell the user: "Next: run the Design step with `<task-dir>`."
-
 # Rules
 
 - Research reads only `questions.md`. Never give research `task.md` or `question-sources.md`.
-- Do not change a round after approval. Add a new round.
-- Never go past `max-rounds`. Tell the user what is still open.
+- Do not change `questions.md` after approval.
 - Sometimes you cannot ask a question without showing the goal. Then tell the user. Do not hide the problem with a vague question.

@@ -1,6 +1,6 @@
 ---
 name: qrspi-research
-description: Second step of the QRSPI workflow. Answers the research questions in questions.md with facts only. Each fact has a file:line reference or a URL. The answers contain no opinions. The researcher does not know what the team will build. The skill reads questions.md from the task directory and adds the answers to research-draft.md. The qrspi-research-resolve step then settles the gaps and writes the final research.md. Use it after qrspi-question, or when the user says "qrspi research", "/qrspi-research", or "research the questions".
+description: Second step of the QRSPI workflow. Answers the research questions in questions.md with facts only. Each fact has a file:line reference or a URL. The answers contain no opinions. The researcher does not know what the team will build. The skill reads questions.md from the task directory and writes the answers to research-draft.md. The qrspi-research-resolve step then settles the gaps and writes the final research.md. Use it after qrspi-question, or when the user says "qrspi research", "/qrspi-research", or "research the questions".
 ---
 
 # QRSPI Research
@@ -22,8 +22,7 @@ Why: a researcher who knows the goal finds the facts that support the goal. That
 The user starts the skill like this: `qrspi-research <task-dir>`. For example: `qrspi-research ~/wiki/rate-limit`.
 
 - **`<task-dir>`.** The first argument. This is the directory for all files of this task. If the user does not give it, ask for it.
-- **`<task-dir>/questions.md`.** This file is your only input. Answer only the questions of the newest `## Round <n>`.
-- **`<task-dir>/research-draft.md`.** This file has the answers of earlier rounds, if it exists. You add to it.
+- **`<task-dir>/questions.md`.** This file is your only input.
 
 Do not read `task.md`, `question-sources.md`, or other files in `<task-dir>`. Do not ask the user what the team will build.
 
@@ -31,11 +30,11 @@ Run this skill in a new session. If the session already knows the task, the rese
 
 ## 1. Read the questions
 
-Read all of `questions.md`. Find the newest round.
+Read all of `questions.md`.
 
 ## 2. Send the questions to agents
 
-Send the questions of the newest round to agents. Start the agents at the same time:
+Send the questions to agents. Start the agents at the same time:
 
 - **`[code]` questions:**
   - `codebase-locator` finds the locations of the files and components.
@@ -51,42 +50,40 @@ Wait until all agents are done.
 
 Connect the findings across the components. If two agents do not agree, read the code yourself. Find which agent is correct.
 
-Done when each question of the round has an answer or a clear "could not answer".
+Done when each question has an answer or a clear "could not answer".
 
 ## 4. Write the findings
 
-Add the round to `<task-dir>/research-draft.md`. Do not change earlier rounds. If the file does not exist, make it. Give it the title `# Research draft`.
+Write `<task-dir>/research-draft.md`.
 
 ```markdown
 # Research draft
 
-## Round <n>
+## Q1: <question text>
 
-### Q1: <question text>
-
-#### Findings
+### Findings
 - <fact, with `file:line` or URL>
 - <how the components connect>
 - <patterns that you see>
 
-#### Also found
+### Also found
 - <a related fact that the question did not ask for, with `file:line` or URL>
 
-### Q2: <question text>
+## Q2: <question text>
 ...
 
-### Across the questions
+## Across the questions
 <patterns, conventions, or architecture that two or more questions touch>
 
-### Open
+## Open
 <each question that you could not answer fully, and why>
 ```
 
-Keep each round short. Use `file:line` references, not long explanations.
+Keep it short. Use `file:line` references, not long explanations.
 
 ## 5. Show the summary
 
-Give the user a short summary of the round. Then ask:
+Give the user a short summary. Then ask:
 
 ```
 1. Add a question that is missing.
@@ -95,9 +92,9 @@ Give the user a short summary of the round. Then ask:
 
 If the user chooses 1:
 
-1. Add the question to the current round in `questions.md`. Give it the next number. Put the tag `[user]` next to its `[code]` or `[web]` tag.
+1. Add the question to `questions.md`. Give it the next number. Put the tag `[user]` next to its `[code]` or `[web]` tag.
 2. Research it as in steps 2 and 3.
-3. Add the answer to the round in `research-draft.md`.
+3. Add the answer to `research-draft.md`.
 4. Ask the two options again.
 
 If the user chooses 2, tell the user: "Next: run `qrspi-research-resolve` with `<task-dir>`."
@@ -109,7 +106,4 @@ If the user chooses 2, tell the user: "Next: run `qrspi-research-resolve` with `
 - Each finding has a `file:line` reference or a URL.
 - If you cannot answer a question, say so clearly. Do not guess.
 - "Also found" contains only facts. It does not contain opinions or ideas for changes.
-
-## When to go back
-
-Sometimes the questions are too vague, look at the wrong areas, or miss an obvious part of the codebase. Then tell the user. Suggest to run `qrspi-question` again. Do not write weak research.
+- If a question is too vague or looks at the wrong area, answer what you can. Write the problem under "Open". `qrspi-research-resolve` settles it with the user.
