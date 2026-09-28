@@ -104,7 +104,7 @@ Done when the user approves the structure.
 
 ## 7. Hand off
 
-Tell the user: "Next: run the Plan step with `<task-dir>`."
+Tell the user: "Next: run `qrspi-plan` with `<task-dir>`."
 
 ## Rules
 
