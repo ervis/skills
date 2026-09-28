@@ -101,7 +101,7 @@ Write `<task-dir>/plan.md`:
 
 Give the user a short summary of the plan. Tell each place where the plan does not follow `structure.md`, and why.
 
-Tell the user: "Next: run the Implement step with `<task-dir>`."
+Tell the user: "Next: run `qrspi-implement` with `<task-dir>`."
 
 ## Rules
 
