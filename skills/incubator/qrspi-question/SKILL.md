@@ -47,6 +47,8 @@ A concept does not stand alone. It connects to other things in many ways. For ex
 
 Some connections, for example producers, consumers, and cascades, are frequently not in the calls between the code. Thus a search that follows calls does not find them. Step 2 finds their code, and step 3 asks about the connections.
 
+Also name the shape of the work. The shape is the kind of work, without the name of the feature. For example, a register page and a contact form have the same shape: an untrusted user sends a form. Features with the same shape have the same needs, for example input checks, rate limits, and bot protection. Step 2 finds the features that have the same shape.
+
 If the task is too vague for this list, stop. Ask the user to make the task clearer. Do not guess.
 
 Done when each concept is a short noun phrase.
@@ -60,6 +62,7 @@ Each location that you find is an affected area. In this skill, "area" always me
 Then find the blind spots: related areas that no concept names. Use `codebase-locator` to search for:
 
 - **Neighbors.** Code next to each area.
+- **Same shape.** Other features with the same shape as the work, for example the contact form for a register page.
 - **Producers and consumers.** Code that uses the names of the data stores of each area. Data stores are, for example, tables, columns, files, caches, or queues.
 - **Cascades.** Foreign keys, triggers, callbacks, and event handlers that use the names of these data stores. Look in the schema, the migrations, and the model definitions.
 
@@ -89,7 +92,7 @@ For a code area:
 | Assumptions | What does the code accept as true without a check? For example: state, users, or input. |
 | Errors | What happens when it fails? What happens at the edge cases? |
 | Tests | Which tests check it now? |
-| Precedent | Is there a similar feature? How did the team build it? |
+| Precedent | Which other features have the same shape? How did the team build them? Which protections and checks do they have? |
 
 For a web area:
 
