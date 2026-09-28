@@ -38,7 +38,7 @@ Done when you can say in two or three sentences what exists now and what must ch
 Run `grilling`, with these differences:
 
 1. **Evidence.** Base each recommendation on the facts in `research.md`. Give the `file:line` reference or the URL. If a recommendation goes against a fact, say so.
-2. **Existing patterns first.** Recommend a pattern that the code already uses. There are two reasons. The code stays consistent. Also, the team approved these patterns, and they work in production. Recommend a new pattern only when no existing pattern fits. Then say clearly that it is new, and tell why no existing pattern fits.
+2. **Existing patterns first.** Recommend a pattern that the code already uses. There are two reasons. The code stays consistent. Also, the team approved these patterns, and they work in production. Recommend a new pattern only when no existing pattern fits. Then say clearly that it is new, and tell why no existing pattern fits. In `design.md`, each decision shows if it is existing or new.
 3. **Facts.** Do not look up facts yourself, and do not send an agent. If a decision needs a fact that `research.md` does not have, ask the user for it. If the user is not sure, help the user. Tell what the decision loses without the fact. Suggest who can know it, for example a teammate or the owner of the product. Mark each such fact with "(from the user)" in `design.md`.
 4. **Output.** Write `design.md` (step 3).
 
@@ -98,7 +98,11 @@ Also the patterns that research found and that the work must not follow, and why
 Mark each new pattern with "(new)", and tell why no existing pattern fits.>
 
 ## Decisions
-1. **<decision>**: <the choice> - <why>. Evidence: <file:line or URL>.
+<Mark each decision "existing" or "new".
+Existing: the codebase already does this. Give the file:line reference of the place that does it.
+New: the codebase does not do this yet. Tell why no existing way fits.>
+1. **<decision>** (existing): <the choice> - <why>. Done the same way in <file:line>.
+2. **<decision>** (new): <the choice> - <why>. No existing way fits, because <reason>.
 
 ## Not doing
 <What is out of scope. This stops the scope from growing in later steps.>
