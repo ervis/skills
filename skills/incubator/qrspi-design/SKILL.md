@@ -10,7 +10,7 @@ description: Design step of the QRSPI workflow. Interviews the user about the de
 - **`simple-english`** (required). Follow it for all text that you write for the user. You can find it in `skills/productivity/` of this repository. If it is not available, stop. Tell the user to install it.
 - **`mattpocock-skills/grilling`** (required). This skill does the interview in step 2. You can find it in the `mattpocock-skills` plugin of Matt Pocock. If it is not available, stop. Tell the user to install it.
 
-This is the design step of QRSPI: Question, Research, Design, Structure, Plan, Implement.
+This is the design step of QRSPI: Question, Research, Design, Structure, Plan, Test plan, Implement.
 
 In this step you decide where the work goes, before anyone plans how. A change of direction costs the least here. After this step, each change costs more.
 

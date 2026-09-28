@@ -9,7 +9,7 @@ description: Structure step of the QRSPI workflow. Breaks the approved design in
 
 - **`simple-english`** (required). Follow it for all text that you write for the user. You can find it in `skills/productivity/` of this repository. If it is not available, stop. Tell the user to install it.
 
-This is the structure step of QRSPI: Question, Research, Design, Structure, Plan, Implement.
+This is the structure step of QRSPI: Question, Research, Design, Structure, Plan, Test plan, Implement.
 
 The design tells where the work goes. In this step you tell how the work gets there, in slices. Each slice works end to end and has a check. You show the signatures, the types, and the slice boundaries. You do not write the implementation. Plan adds that detail.
 

@@ -30,12 +30,13 @@ Nothing here yet.
 
 ### Incubator
 
-Skills being reworked. The QRSPI workflow lives here: seven skills, run one
+Skills being reworked. The QRSPI workflow lives here: eight skills, run one
 after the other on a task directory that holds all the files of one task.
 
 ```
 task.md -> qrspi-question -> qrspi-research -> qrspi-research-resolve
-        -> qrspi-design -> qrspi-structure -> qrspi-plan -> qrspi-implement
+        -> qrspi-design -> qrspi-structure -> qrspi-plan -> qrspi-test-plan
+        -> qrspi-implement
 ```
 
 The flow only moves forward. Each skill takes the task directory as its first
@@ -50,7 +51,8 @@ skill when it is done. You write `task.md`; the skills write the rest.
 | [`qrspi-design`](./skills/incubator/qrspi-design) | Interviews you on the design decisions with the research as evidence, and writes `design.md`. Prefers patterns the code already uses and marks each decision as existing (with the `file:line` that already does it) or new (with the reason). Groups the current state into invariants, assumptions, cascades, dependents and lifecycle. |
 | [`qrspi-structure`](./skills/incubator/qrspi-structure) | Breaks the design into vertical slices, each with its files, key signatures and a check, plus the invariants and dependents it touches. Writes `structure.md`. |
 | [`qrspi-plan`](./skills/incubator/qrspi-plan) | Expands each slice into exact changes, code snippets where they are not obvious, and checks with checkboxes. Writes `plan.md`, which an agent can work from alone. |
-| [`qrspi-implement`](./skills/incubator/qrspi-implement) | Works through `plan.md` one slice at a time: checks, ticked checkboxes, one commit per slice. Asks you only for the checks by hand. |
+| [`qrspi-test-plan`](./skills/incubator/qrspi-test-plan) | Writes the black-box test cases, in plain words, that guard the scope and the design: one goal case per slice, and exhaustive Given / When / Then cases at each public interface (anything a client depends on, behavior and data). Reads the design and the slices, not `plan.md`, so the tests check the code independently. Lists the expected contract changes, so implement can tell an expected failure from a bug. Writes `test-plan.md`; implement writes the tests from it. |
+| [`qrspi-implement`](./skills/incubator/qrspi-implement) | Works through `plan.md` one slice at a time, and writes the code and the tests for the test cases of `test-plan.md`: a slice is done when its checks and its tests pass. Ticks checkboxes, makes one commit per slice, and changes an existing test only for a listed contract change. Asks you only for the checks by hand. |
 
 These skills require:
 

@@ -9,7 +9,7 @@ description: Plan step of the QRSPI workflow. Expands each slice of structure.md
 
 - **`simple-english`** (required). Follow it for all text that you write for the user. You can find it in `skills/productivity/` of this repository. If it is not available, stop. Tell the user to install it.
 
-This is the plan step of QRSPI: Question, Research, Design, Structure, Plan, Implement.
+This is the plan step of QRSPI: Question, Research, Design, Structure, Plan, Test plan, Implement.
 
 The plan is the working document of the implementor. It must contain all that the implementor needs, and nothing more. The user approved the design and the structure. The user only checks parts of the plan.
 
@@ -101,7 +101,7 @@ Write `<task-dir>/plan.md`:
 
 Give the user a short summary of the plan. Tell each place where the plan does not follow `structure.md`, and why.
 
-Tell the user: "Next: run `qrspi-implement` with `<task-dir>`."
+Tell the user: "Next: run `qrspi-test-plan` with `<task-dir>`."
 
 ## Rules
 
