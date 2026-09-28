@@ -10,7 +10,7 @@ description: First step of the QRSPI workflow. Turns a task into neutral researc
 - **`simple-english`** (required). Follow it for all text that you write for the user. You can find it in `skills/productivity/` of this repository. If it is not available, stop. Tell the user to install it.
 - **`codebase-locator`** (required). This agent does the scan in step 2. You can find it in the `agents/` directory of this repository. If it is not available, stop. Tell the user to install it.
 
-This is the first step of QRSPI: Question, Research, Design, Structure, Plan, Implement.
+This is the first step of QRSPI: Question, Research, Design, Structure, Plan, Test plan, Implement.
 
 ## The clean room
 
