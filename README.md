@@ -219,7 +219,18 @@ Subagents live beside `skills/` at `agents/<name>/AGENT.md`.
 ./scripts/list-skills.sh    # every SKILL.md in the repo
 ./scripts/check-skills.sh   # frontmatter and name/dir match
 ./scripts/link-skills.sh    # install locally as symlinks
+./scripts/setup-skills.sh    # install Matt's and these skills with npm
 ```
+
+`setup-skills.sh` installs Matt Pocock's published skills (with
+`npx skills add mattpocock/skills`) and the skills of this checkout (with
+`bin/install.js`, the `@ervis/skills` installer). `--agent=` picks where:
+`claude` (the default) installs into `~/.claude/skills`, `codex` (or
+`chatgpt`) into `~/.agents/skills`, and `--agent=claude,codex` does both. For
+`claude` it first uninstalls the `mattpocock-skills` Claude Code plugin, so the
+same skills do not load twice. Matt's skills that are already there are left alone. The
+`@ervis/skills` installer updates its own earlier copies and skips anything
+else. `--force` installs everything again over what is there.
 
 Run `check-skills.sh` before pushing. It catches the failures that are silent
 and annoying to debug later: a skill whose frontmatter `name` drifted from its
