@@ -1,6 +1,6 @@
 ---
 name: qrspi-lite-design
-description: Design step of the QRSPI lite workflow. Interviews the user about the design decisions, with the research facts as evidence, and writes design.md. The design has the current state, the desired end state, the patterns to follow, the decisions and their reasons, what is out of scope, and the open risks. Design is the lowest-cost point to change direction before planning. It reads task.md, the research/ files, research-resolved.md, and question-sources.md from the task directory. Use it after qrspi-lite-research-resolve, or when the user says "qrspi lite design", "/qrspi-lite-design", or "design this from the research".
+description: Design step of the QRSPI lite workflow. Interviews the user about the design decisions, with the research facts as evidence, and writes design.md. The design has the current state, the desired end state, the patterns to follow, the decisions and their reasons, what is out of scope, and the open risks. Design is the lowest-cost point to change direction before planning. It reads task.md, the research/ files, research-resolved.md, question-sources.md, and question-reasons.md from the task directory. Use it after qrspi-lite-research-resolve, or when the user says "qrspi lite design", "/qrspi-lite-design", or "design this from the research".
 ---
 
 # QRSPI Lite Design
@@ -25,6 +25,7 @@ The user starts the skill like this: `qrspi-lite-design <task-dir>`. For example
 - **`<task-dir>/research/*.md`.** The research answers, one file for each area. Each fact has a `file:line` reference or a URL.
 - **`<task-dir>/research-resolved.md`.** The grades and the resolutions from `qrspi-lite-research-resolve`. It tells which answers the user corrected, which facts the user added, and which questions the task does not need. The research is done. Do not ask for more research.
 - **`<task-dir>/question-sources.md`.** Why each research question exists. Use it to connect each fact to its concept, its area, and its facet. The facet tells the group of the fact in `design.md`, for example Invariants or Assumptions.
+- **`<task-dir>/question-reasons.md`.** Why the task needs each answer. Use it to find the decisions: each reason that names a decision needs a decision in `design.md`. If a decision has no fact behind it, the research has a gap. Ask the user, as in step 2. If the file does not exist, use `task.md` alone.
 
 If `research-resolved.md` does not exist, stop. Tell the user to run `qrspi-lite-research-resolve` first.
 
@@ -38,7 +39,7 @@ The facts for design are:
 
 If `design.md` exists and its first line under the title is `Status: interview in progress`, a session before this one stopped during the interview. Read `design.md`. Continue the interview at the first decision that it does not have. Do not ask again about the decisions that it has.
 
-Otherwise, read all of `task.md`, the files in `research/`, `research-resolved.md`, and `question-sources.md`. Know what the task wants and what exists now before you do more.
+Otherwise, read all of `task.md`, the files in `research/`, `research-resolved.md`, `question-sources.md`, and `question-reasons.md`. Know what the task wants and what exists now before you do more.
 
 Done when you can say in two or three sentences what exists now and what must change.
 

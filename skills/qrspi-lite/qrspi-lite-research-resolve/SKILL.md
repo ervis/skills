@@ -23,7 +23,8 @@ The user starts the skill like this: `qrspi-lite-research-resolve <task-dir>`. F
 - **`<task-dir>`.** The first argument. This is the directory for all files of this task. If the user does not give it, ask for it.
 - **`<task-dir>/task.md`.** What the user wants.
 - **`<task-dir>/questions.md`.** The research questions, by area.
-- **`<task-dir>/question-sources.md`.** Why each question exists.
+- **`<task-dir>/question-sources.md`.** The concept, area, and facet of each question.
+- **`<task-dir>/question-reasons.md`.** Why the task needs each answer. If it does not exist, use `task.md` alone.
 - **`<task-dir>/research/*.md`.** The answers, one file for each area.
 
 If `research/` does not exist, stop. Tell the user to run `qrspi-lite-research` first.
@@ -37,7 +38,7 @@ Read all input files. Give one grade to each answer:
 - **Contradictory.** It does not agree with another answer, in the same area or in a different area. Each researcher saw one area only, so two researchers can describe the same code in different ways.
 - **Open.** The researcher could not answer it.
 
-An answer is strong enough when the task can use it to decide how to build. An answer that the task does not need has no gap, whatever its grade.
+An answer is strong enough when the task can use it to decide how to build. Grade each answer against its reason in `question-reasons.md`: does the answer give what the reason needs? An answer with the reason "Coverage" has a gap only if the task or an invariant depends on it. An answer that the task does not need has no gap, whatever its grade.
 
 The tag `[user]` shows a question that the user added during research. Such a question did not go through the leak test. If its words showed the goal, its answer can lean toward the goal. Grade it with more care.
 
@@ -89,4 +90,4 @@ Tell the user: "Next: run `qrspi-lite-design` with `<task-dir>`, in a new sessio
 
 - Do not research in this step. The user resolves the gaps.
 - After this step, the research is done. Do not send new questions to research.
-- Never give research `task.md`, `question-sources.md`, or `research-resolved.md`.
+- Never give research `task.md`, `question-sources.md`, `question-reasons.md`, or `research-resolved.md`.

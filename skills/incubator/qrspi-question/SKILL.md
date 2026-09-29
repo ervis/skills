@@ -135,6 +135,8 @@ This test is the reviewer of the clean room. Nothing from the goal can cross the
 1. Read only `questions.md`, as the researcher will read it. Find the words that show what we will build or change. Write these words again.
 2. If you can start a sub-agent, give it only `questions.md`. Ask it to guess the task. The sub-agent does not know the goal, thus this test is stronger. If its guess is close, find the words that told it. Then write the questions again.
 
+Also use the reasons (step 8). Each reason says a part of the goal. Look for the words of each reason in the questions, and write them again.
+
 Done when the questions do not show what we will build.
 
 ## 7. Check the size
@@ -169,7 +171,21 @@ Write `<task-dir>/question-sources.md`. This file stays on your side of the wall
 | Q3 | request logging | app/logging/ | Contracts | blind spot |
 ```
 
-Show the user `questions.md` and the sources table. The table shows why the number of questions is what it is. Wait for approval.
+Write `<task-dir>/question-reasons.md`. This file also stays on your side of the wall. For each question, it tells why you need the answer: the decision or the risk of the task that the answer serves. The later steps that know the goal use it. Research never sees it.
+
+```markdown
+# Question reasons
+
+| Q | Why we need the answer |
+|---|---|
+| Q1 | Decides which request field identifies the client for the limit |
+| Q2 | Decides where the counters are kept, so that all servers share them |
+| Q3 | Coverage: Contracts |
+```
+
+Some questions come only from the facet checklist, and no decision of the task needs them yet. Write "Coverage: <facet>" for them. A weak reason is never a reason to remove a question. These questions find the facts that the goal did not make you think of.
+
+Show the user `questions.md`, the sources table, and the reasons. The table shows why the number of questions is what it is. The reasons show why each question matters. Check with the user that each reason is correct. Wait for approval.
 
 Done when the user approves the questions.
 
@@ -179,6 +195,6 @@ Tell the user: "Next: run `qrspi-research` with `<task-dir>`."
 
 # Rules
 
-- Research reads only `questions.md`. Never give research `task.md` or `question-sources.md`.
+- Research reads only `questions.md`. Never give research `task.md`, `question-sources.md`, or `question-reasons.md`.
 - Do not change `questions.md` after approval.
 - Sometimes you cannot ask a question without showing the goal. Then tell the user. Do not hide the problem with a vague question.

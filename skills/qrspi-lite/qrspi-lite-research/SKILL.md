@@ -27,7 +27,7 @@ The user starts the skill like this: `qrspi-lite-research <task-dir>`. For examp
 - **`<task-dir>`.** The first argument. This is the directory for all files of this task. If the user does not give it, ask for it.
 - **`<task-dir>/questions.md`.** This file is your only input.
 
-Do not read `task.md`, `question-sources.md`, or other files in `<task-dir>`. Do not ask the user what the team will build.
+Do not read `task.md`, `question-sources.md`, `question-reasons.md`, or other files in `<task-dir>`. Do not ask the user what the team will build.
 
 Run this skill in a new session. If the session already knows the task, the research is not blind.
 
