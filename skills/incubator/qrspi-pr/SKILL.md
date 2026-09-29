@@ -42,9 +42,9 @@ Done when all checkboxes are ticked, or the user tells you to continue, and no c
 
 ## 3. Write the description
 
-If the repository has a pull request template, for example `.github/pull_request_template.md`, follow it. The repository knows best what its reviewers need.
+Fill `pr-template.md`, next to this skill. Replace each comment with its content, as the comment tells.
 
-Otherwise, fill `pr-template.md`, next to this skill. Replace each comment with its content, as the comment tells.
+Use this template also when the repository has its own pull request template, for example `.github/pull_request_template.md`. Only this template has a place for each fact from the task files that the reviewer needs.
 
 Write a title of less than 70 characters. Put the details in the body.
 
