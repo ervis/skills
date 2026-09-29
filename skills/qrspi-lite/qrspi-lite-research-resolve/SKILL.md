@@ -10,7 +10,7 @@ description: Step of the QRSPI lite workflow between research and design. Grades
 - **`simple-english`** (required). Follow it for all text that you write for the user. You can find it in `skills/productivity/` of this repository. If it is not available, stop. Tell the user to install it.
 - **`mattpocock-skills/grilling`** (required). This skill does the interview in step 2. You can find it in the `mattpocock-skills` plugin of Matt Pocock. If it is not available, stop. Tell the user to install it.
 
-This step is between research and design in QRSPI lite: Question, Research, Design, Structure, Plan, Test plan, Implement.
+This step is between research and design in QRSPI lite: Question, Research, Design, Structure, Plan, Test plan, Implement, PR.
 
 Research writes its answers blind, one file for each area in `research/`. Some answers are strong. Others are weak, do not agree, or are missing. In this step you find these gaps. The user answers or skips each gap. After this step, the research is done. There are no more research questions.
 

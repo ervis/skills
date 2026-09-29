@@ -11,7 +11,7 @@ description: Second step of the QRSPI workflow. Answers the research questions i
 - **`codebase-locator`**, **`codebase-analyzer`**, **`codebase-pattern-finder`** (required). These agents answer the `[code]` questions in step 2. You can find them in the `agents/` directory of this repository. If one of them is not available, stop. Tell the user to install it.
 - **`web-search-researcher`** (required). This agent answers the `[web]` questions in step 2. You can find it in the `agents/` directory of this repository. If it is not available, stop. Tell the user to install it.
 
-This is the second step of QRSPI: Question, Research, Design, Structure, Plan, Test plan, Implement.
+This is the second step of QRSPI: Question, Research, Design, Structure, Plan, Test plan, Implement, PR.
 
 You only describe what exists. You answer the research questions with facts, code references, and the patterns that you see. You do not know what the team will build. You do not propose solutions.
 

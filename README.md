@@ -31,13 +31,13 @@ Nothing here yet.
 
 ### Incubator
 
-Skills being reworked. The QRSPI workflow lives here: eight skills, run one
+Skills being reworked. The QRSPI workflow lives here: nine skills, run one
 after the other on a task directory that holds all the files of one task.
 
 ```
 task.md -> qrspi-question -> qrspi-research -> qrspi-research-resolve
         -> qrspi-design -> qrspi-structure -> qrspi-plan -> qrspi-test-plan
-        -> qrspi-implement
+        -> qrspi-implement -> qrspi-pr
 ```
 
 The flow only moves forward. Each skill takes the task directory as its first
@@ -53,11 +53,13 @@ skill when it is done. You write `task.md`; the skills write the rest.
 | [`qrspi-structure`](./skills/incubator/qrspi-structure) | Breaks the design into vertical slices, each with its files, key signatures and a check, plus the invariants and dependents it touches. Writes `structure.md`. |
 | [`qrspi-plan`](./skills/incubator/qrspi-plan) | Expands each slice into exact changes, code snippets where they are not obvious, and checks with checkboxes. Writes `plan.md`, which an agent can work from alone. |
 | [`qrspi-test-plan`](./skills/incubator/qrspi-test-plan) | Writes the black-box test cases, in plain words, that guard the scope and the design: one goal case per slice, and exhaustive Given / When / Then cases at each public interface (anything a client depends on, behavior and data). Reads the design and the slices, not `plan.md`, so the tests check the code independently. Lists the expected contract changes, so implement can tell an expected failure from a bug. Writes `test-plan.md`; implement writes the tests from it. |
-| [`qrspi-implement`](./skills/incubator/qrspi-implement) | Works through `plan.md` one slice at a time, and writes the code and the tests for the test cases of `test-plan.md`: a slice is done when its checks and its tests pass. Ticks checkboxes, makes one commit per slice, and changes an existing test only for a listed contract change. Asks you only for the checks by hand. |
+| [`qrspi-implement`](./skills/incubator/qrspi-implement) | Works through `plan.md` one slice at a time, and writes the code and the tests for the test cases of `test-plan.md`: a slice is done when its checks and its tests pass. Ticks checkboxes, makes one commit per slice, and changes an existing test only for a listed contract change. Asks you only for the checks by hand. Works in a git worktree, and writes its path to `plan.md`, so a new session finds it. |
+| [`qrspi-pr`](./skills/incubator/qrspi-pr) | Pushes the branch of the worktree and opens a pull request, or updates the one that exists. The task directory is not in the repository, so the description carries the why, the rules to check, the decisions, a reading guide and the checks from `design.md`, `test-plan.md` and `plan.md`. |
 
 These skills require:
 
-- `simple-english` from this package.
+- `simple-english` and `git-worktree` from this package.
+- The GitHub CLI (`gh`), for `qrspi-pr`.
 - The subagents `codebase-locator`, `codebase-analyzer`, `codebase-pattern-finder`
   and `web-search-researcher` from [`agents/`](./agents). They are Claude Code
   only and are not in the npm package: install them with
@@ -73,7 +75,7 @@ questions, facets, approvals and files. It changes only how the work is done:
 ```
 task.md -> qrspi-lite-question -> qrspi-lite-research -> qrspi-lite-research-resolve
         -> qrspi-lite-design -> qrspi-lite-structure -> qrspi-lite-plan
-        -> qrspi-lite-test-plan -> qrspi-lite-implement
+        -> qrspi-lite-test-plan -> qrspi-lite-implement -> qrspi-lite-pr
 ```
 
 - Research sends each area to one `qrspi-researcher` agent, with all the

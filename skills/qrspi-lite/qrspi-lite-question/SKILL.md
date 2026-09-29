@@ -12,7 +12,7 @@ description: First step of the QRSPI lite workflow. Turns a task into neutral re
 
 The locator in step 2 and the guess agent in step 6 only search or guess. They need no judgment. If you can choose the model of a sub-agent, start them with Haiku. It costs less, and the result is the same.
 
-This is the first step of QRSPI lite: Question, Research, Design, Structure, Plan, Test plan, Implement.
+This is the first step of QRSPI lite: Question, Research, Design, Structure, Plan, Test plan, Implement, PR.
 
 ## The clean room
 

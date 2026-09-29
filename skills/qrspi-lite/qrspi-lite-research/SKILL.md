@@ -11,7 +11,7 @@ description: Second step of the QRSPI lite workflow. Answers the research questi
 - **`qrspi-researcher`** (required). This agent answers the questions of one `[code]` area and writes the answers to a file. You can find it in the `agents/` directory of this repository. If it is not available, stop. Tell the user to install it.
 - **`web-search-researcher`** (required). This agent answers the questions of one `[web]` area. You can find it in the `agents/` directory of this repository. If it is not available, stop. Tell the user to install it.
 
-This is the second step of QRSPI lite: Question, Research, Design, Structure, Plan, Test plan, Implement.
+This is the second step of QRSPI lite: Question, Research, Design, Structure, Plan, Test plan, Implement, PR.
 
 You send the research questions to researchers, one researcher for each area. You do not answer the questions yourself. You do not read the answers in full.
 

@@ -9,7 +9,7 @@ description: Test plan step of the QRSPI workflow. Writes the black-box test cas
 
 - **`simple-english`** (required). Follow it for all text that you write for the user. You can find it in `skills/productivity/` of this repository. If it is not available, stop. Tell the user to install it.
 
-This is the test plan step of QRSPI: Question, Research, Design, Structure, Plan, Test plan, Implement.
+This is the test plan step of QRSPI: Question, Research, Design, Structure, Plan, Test plan, Implement, PR.
 
 The test plan is a contract. Its test cases record the scope and the design. The implement step writes the code and the tests. When the code changes, the tests show if the scope or the design broke.
 
