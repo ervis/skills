@@ -306,17 +306,21 @@ npmjs.com. Agents and CI never run `npm login` or `npm publish`.
 
 ### Release a version
 
-1. Get on a clean, up-to-date branch with the changes merged.
+1. Merge the PRs for the release, then get on a clean `master` that matches
+   `origin/master`.
 2. Bump the version. npm refuses to republish a version, so every release needs
    a new one:
 
    ```bash
-   npm version patch --no-git-tag-version   # or minor / major
+   ./scripts/bump-version.sh           # patch; or --minor / --major / --set <version>
    ```
 
-   Commit the `package.json` change with a message that says what changed.
-   `CHANGELOG.md` is generated, so do not edit it by hand: the commit messages
-   and PR title are the release note.
+   It runs only on a clean `master` that matches `origin/master`: PRs are
+   squash-merged, so a tag on a feature branch would point at a commit that
+   never lands on `master`. It commits `package.json` as `Bump version to
+   <version>`, tags that commit `v<version>` and pushes `master` and the tag
+   together. `CHANGELOG.md` is generated, so do not edit it by hand: the commit
+   messages and PR title are the release note.
 3. Inspect what will ship:
 
    ```bash
@@ -357,7 +361,7 @@ two, so retry before assuming it failed.
 ### Publish a fix
 
 A published version is frozen. Fix the problem on a branch, merge it, bump the
-version again (`npm version patch --no-git-tag-version`), and run the release
+version again on `master` (`./scripts/bump-version.sh`), and run the release
 script. If a release is actively harmful, `npm deprecate @ervis/skills@<version>
 "<reason>"` warns everyone who installs it without removing it.
 
