@@ -1,6 +1,6 @@
 ---
 name: qrspi-lite-pr
-description: PR step of the QRSPI lite workflow. Pushes the branch of the worktree and opens a pull request. The description tells what the work does and why, from design.md, and how to check it, from plan.md. The task directory is outside the repository, so the description must be complete alone. If the branch already has a pull request, it updates that one. It reads design.md and plan.md from the task directory. Use it after qrspi-lite-implement, or when the user says "qrspi lite pr", "/qrspi-lite-pr", "open the PR", or "create the pull request".
+description: PR step of the QRSPI lite workflow. Pushes the branch of the worktree and opens a pull request, or updates the one that exists. It writes the description to pr.md: the rules that the change must meet with the tests that prove them, a code walkthrough told as a story with the invariants and assumptions at each stop, the rollout, and the checks. Reviewers see only the diff, the commits, and the description, so it is complete alone, and each claim has a permalink that the step checks. It reads design.md, plan.md, test-plan.md, and task.md from the task directory. Use it after qrspi-lite-implement, or when the user says "qrspi lite pr", "/qrspi-lite-pr", "open the PR", or "create the pull request".
 ---
 
 # QRSPI Lite PR
@@ -38,28 +38,53 @@ Done when all checkboxes are ticked, or the user tells you to continue, and no c
 
 1. Find the base branch: `git symbolic-ref refs/remotes/origin/HEAD`, without the `refs/remotes/origin/` prefix. If that fails, use `main` or `master`, whichever exists.
 2. Read `git diff <base>...HEAD`. The code is the truth. Also read `git log <base>..HEAD --stat`. The commit messages tell what each commit must do, but trust them only after you check them against the diff.
-3. Read `design.md`, `plan.md`, `test-plan.md`, and `task.md`. If the code does not do what a commit message or `plan.md` says, write the code as it is in the description. Tell the user about the difference.
+3. Read `design.md`, `plan.md`, `test-plan.md`, and `task.md`.
+4. Find the owner and the name of the repository, and the SHA of `HEAD`. The code links need them.
+
+Stop and ask the user before you continue, in these cases:
+
+- The code does not do what a commit message or `plan.md` says.
+- The diff changes an existing test, and `test-plan.md` has no expected contract change that explains it.
+
+Tell the user what you found. The user decides how to fix it. A description must not explain a problem away.
+
+Done when you know the facts, and the user resolved each case above.
 
 ## 3. Write the description
 
-Fill `pr-template.md`, next to this skill. Replace each comment with its content, as the comment tells.
+Fill `pr-template.md`, next to this skill, and write the result to `<task-dir>/pr.md`. Replace each comment with its content, as the comment tells. The task directory is outside the repository, so git does not see the file, and it keeps a record of the description.
 
 Use this template also when the repository has its own pull request template, for example `.github/pull_request_template.md`. Only this template has a place for each fact from the task files that the reviewer needs.
 
 Write a title of less than 70 characters. Put the details in the body.
 
-Write the body to a file outside the worktree. Then git does not see it as a change.
+## 4. Check the description
 
-## 4. Open the pull request
+A reviewer, and more so an agent reviewer, trusts each link and each claim. Check them before anyone sees them:
 
-1. Push the branch: `git push -u origin <branch>`.
-2. Look for a pull request of the branch: `gh pr view --json url`.
-   - It exists: update its body with `gh pr edit --body-file <file>`.
-   - It does not exist: `gh pr create --base <base> --title "<title>" --body-file <file>`.
-3. Tell the user the URL of the pull request.
+1. For each code link, read the file at `HEAD` at that line: `git show HEAD:<path>`. The line must show what the claim says.
+2. Each rule R has a test link or "Not tested" with a reason. Each rule appears in at least one stop, or its code is clear from the story.
+3. Each changed existing test in the diff is in "Existing tests that changed".
+4. No word of the task directory is in the description, for example slice, `plan.md`, or a test case ID.
+5. The description keeps the size limits of the template.
 
-Done when the user has the URL.
+Fix each problem, and check again.
 
-## 5. Hand off
+Done when each check passes.
+
+## 5. Open the pull request
+
+1. Push the branch: `git push -u origin <branch>`. The code links work after the push.
+2. Look for a pull request of the branch: `gh pr view --json number,url`.
+   - It exists: update its body with `gh pr edit <number> --body-file <task-dir>/pr.md`. On some repositories, `gh pr edit` fails with an error about Projects (classic). Then use the API: `gh api -X PATCH repos/<owner>/<repo>/pulls/<number> -F body=@<task-dir>/pr.md`.
+   - It does not exist: `gh pr create --base <base> --title "<title>" --body-file <task-dir>/pr.md`.
+3. Read the body back from GitHub, and compare it with `pr.md`.
+4. Tell the user the URL of the pull request.
+
+Done when the body on GitHub is the same as `pr.md`, and the user has the URL.
+
+When the branch gets new commits, run this skill again. It makes new code links for the new `HEAD`.
+
+## 6. Hand off
 
 Tell the user: "After the merge, run `git-worktree` to remove the worktree."
