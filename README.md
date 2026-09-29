@@ -4,7 +4,7 @@ Agent skills I use day to day - engineering, productivity and research.
 
 Runtime-neutral: plain `SKILL.md` files with no harness-specific tool names, so
 they work on Claude Code, Codex, and anything else that speaks Agent Skills.
-The exception is the `incubator/` bucket: those skills require specific
+The exceptions are the `incubator/` and `qrspi-lite/` buckets: those skills require specific
 subagents and skills, and stop if one is missing (see [Incubator](#incubator)).
 
 ## Skills
@@ -63,6 +63,34 @@ These skills require:
   `./scripts/link-skills.sh` (see [Local dev](#local-dev)).
 - `grilling` from [Matt Pocock's skills](#complementary-skills), for the
   interviews in `qrspi-research-resolve` and `qrspi-design`.
+
+### QRSPI lite
+
+A copy of the QRSPI workflow that uses fewer tokens. It has the same steps,
+questions, facets, approvals and files. It changes only how the work is done:
+
+```
+task.md -> qrspi-lite-question -> qrspi-lite-research -> qrspi-lite-research-resolve
+        -> qrspi-lite-design -> qrspi-lite-structure -> qrspi-lite-plan
+        -> qrspi-lite-test-plan -> qrspi-lite-implement
+```
+
+- Research sends each area to one `qrspi-researcher` agent, with all the
+  questions of the area. The agent writes its answers to `research/<area>.md`.
+  The main session does not read the code or merge the answers.
+- The leak test checks each area alone, because each researcher sees one area.
+- `qrspi-lite-research-resolve` writes only the grades and your answers, to
+  `research-resolved.md`. It does not copy the facts.
+- The current state of `design.md` is the one copy of the facts. Structure,
+  plan and test plan read `design.md`, not the research files.
+- Each step runs in a new session. The hand-off line names the Claude model
+  for the next step. The design interview writes each decision at once, so a
+  long interview can continue in a new session.
+- Search and guess agents run on Haiku, research on Sonnet, and each step
+  that needs judgment on Opus.
+
+It needs the same skills and subagents as the incubator QRSPI skills, plus the
+`qrspi-researcher` subagent from [`agents/`](./agents).
 
 ## Install
 
@@ -206,7 +234,7 @@ back, delete the links (`rm ~/.claude/skills/<skill-name>`).
 skills/<bucket>/<skill-name>/SKILL.md
 ```
 
-Buckets are `engineering/`, `productivity/`, `research/` and `incubator/` - see
+Buckets are `engineering/`, `productivity/`, `research/`, `incubator/` and `qrspi-lite/` - see
 [`skills/README.md`](./skills/README.md) for what belongs where. They are for
 humans reading the repo and appear nowhere in how a skill is addressed: the
 skill name comes from its own directory.
