@@ -8,8 +8,9 @@ description: Implement step of the QRSPI workflow. Does the work of plan.md one 
 ## Dependencies
 
 - **`simple-english`** (required). Follow it for all text that you write for the user. You can find it in `skills/productivity/` of this repository. If it is not available, stop. Tell the user to install it.
+- **`git-worktree`** (required). This skill opens the worktree in step 1. You can find it in `skills/engineering/` of this repository. If it is not available, stop. Tell the user to install it.
 
-This is the implement step of QRSPI: Question, Research, Design, Structure, Plan, Test plan, Implement.
+This is the implement step of QRSPI: Question, Research, Design, Structure, Plan, Test plan, Implement, PR.
 
 You do the work of the plan, one slice at a time. `plan.md` tells how to change the code. `test-plan.md` has the black-box test cases. You write the code and the tests. The work is done when each test case of `test-plan.md` has a test, and all tests pass.
 
@@ -27,13 +28,23 @@ If `plan.md` does not exist, stop. Tell the user to run `qrspi-plan` first.
 
 If `test-plan.md` does not exist, stop. Tell the user to run `qrspi-test-plan` first.
 
-## 1. Find where to start
+## 1. Open the worktree
+
+Do the work in a git worktree, not in the main checkout. Thus the main checkout stays free for the user, and one `git worktree remove` removes all the work.
+
+If the first line under the title of `plan.md` is `Worktree: <path> (branch <branch>)`, a session before this one opened the worktree. Run `git-worktree` with that branch and that path. It reuses the worktree.
+
+Otherwise, run `git-worktree`. The branch is the name of `<task-dir>`, for example `rate-limit` for `~/wiki/rate-limit`, unless the user gives a different branch. The location is the location that the user gives, or the default of `git-worktree`. Then add the line `Worktree: <path> (branch <branch>)` under the title of `plan.md`.
+
+Done when the working directory is the worktree, and `plan.md` has the `Worktree:` line.
+
+## 2. Find where to start
 
 Read all of `plan.md` and `test-plan.md`. Find the first slice that has a checkbox that is not ticked (`- [ ]`). Start there.
 
 The ticked checkboxes (`- [x]`) show work that is done. Trust this work, unless something looks wrong.
 
-## 2. Do one slice
+## 3. Do one slice
 
 1. Read each file that the slice changes, before you change it. Know the code that you change.
 2. Make the changes of the slice. Follow the intent of the plan. If the code is a little different from what the plan expects, adapt to it.
@@ -48,7 +59,7 @@ Do only the changes of the plan. Do not refactor, clean up, or improve other cod
 
 Use sub-agents only for a specific problem, for example to find the cause of an error in code that you do not know.
 
-## 3. Handle a problem in the plan
+## 4. Handle a problem in the plan
 
 Sometimes the code is very different from what the plan expects. For example, a dependency is missing, an API is wrong, or the plan has a wrong fact. Then stop, and tell the user:
 
@@ -63,7 +74,7 @@ How must I continue?
 
 Write the answer of the user in `plan.md`, in the slice, and mark it with "(from the user)". Then continue.
 
-## 4. Check the slice
+## 5. Check the slice
 
 1. Run the "By command" checks of the slice. If a check fails, use "Find the cause of a failing test" below. Then run the check again.
 2. When a check passes, tick its checkbox in `plan.md`: `- [ ]` becomes `- [x]`.
@@ -80,11 +91,18 @@ Done when each "By command" check of the slice passes. The tests for the goal ca
 - **You are not sure.** Stop and ask the user.
 - **The code needs a contract change that is not on the list.** Stop and ask the user. The design missed this change.
 
-## 5. Commit the slice
+## 6. Commit the slice
 
-Make one commit for the slice, after its "By command" checks pass. Use a message like "Slice <N>: <name of the slice>". One commit for each slice lets the user undo one slice alone.
+Make one commit for the slice, after its "By command" checks pass. One commit for each slice lets the user undo one slice alone.
 
-## 6. Ask for the checks by hand
+The reviewer sees only the diff, the commits, and the PR description. The task directory is hidden. Thus write the message for a reader who knows only the code and the domain:
+
+- **Subject.** What the change does, in the imperative mood, in less than 70 characters. For example: "Limit API requests per plan".
+- **Body.** Why the change exists, and each decision that the diff does not explain. Use 2 to 5 lines. Take them from the slice in `plan.md`.
+
+Use the words of the code and the domain. The words of the task directory, for example slice, `plan.md`, or `TC-1.1`, mean nothing to the reviewer.
+
+## 7. Ask for the checks by hand
 
 Ask the user only when it is necessary. If the slice has no "By hand" checks, go to the next slice.
 
@@ -104,11 +122,11 @@ Tell me when this is done. Then I start slice <N+1>.
 
 Tick a "By hand" checkbox only when the user confirms it. If the user told you to do more slices without a stop, continue, and collect the checks by hand for the end.
 
-## 7. Continue
+## 8. Continue
 
-Do steps 2 to 6 for each slice, in the order of the plan.
+Do steps 3 to 7 for each slice, in the order of the plan.
 
-When all slices are done, tell the user: "Next: run the PR step with `<task-dir>`."
+When all slices are done, tell the user the path and the branch of the worktree. Then tell the user: "Next: run `qrspi-pr` with `<task-dir>`, in a new session, with Sonnet."
 
 ## Rules
 

@@ -9,7 +9,7 @@ description: Plan step of the QRSPI lite workflow. Expands each slice of structu
 
 - **`simple-english`** (required). Follow it for all text that you write for the user. You can find it in `skills/productivity/` of this repository. If it is not available, stop. Tell the user to install it.
 
-This is the plan step of QRSPI lite: Question, Research, Design, Structure, Plan, Test plan, Implement.
+This is the plan step of QRSPI lite: Question, Research, Design, Structure, Plan, Test plan, Implement, PR.
 
 The plan is the working document of the implementor. It must contain all that the implementor needs, and nothing more. The user approved the design and the structure. The user only checks parts of the plan.
 

@@ -10,7 +10,7 @@ description: Step of the QRSPI workflow between research and design. Grades each
 - **`simple-english`** (required). Follow it for all text that you write for the user. You can find it in `skills/productivity/` of this repository. If it is not available, stop. Tell the user to install it.
 - **`mattpocock-skills/grilling`** (required). This skill does the interview in step 2. You can find it in the `mattpocock-skills` plugin of Matt Pocock. If it is not available, stop. Tell the user to install it.
 
-This step is between research and design in QRSPI: Question, Research, Design, Structure, Plan, Test plan, Implement.
+This step is between research and design in QRSPI: Question, Research, Design, Structure, Plan, Test plan, Implement, PR.
 
 Research writes its answers blind to `research-draft.md`. Some answers are strong. Others are weak, do not agree, or are missing. In this step you find these gaps. The user answers or skips each gap. Then you write `research.md`, the final facts that design uses. After this step, the research is done. There are no more research questions.
 
@@ -23,7 +23,8 @@ The user starts the skill like this: `qrspi-research-resolve <task-dir>`. For ex
 - **`<task-dir>`.** The first argument. This is the directory for all files of this task. If the user does not give it, ask for it.
 - **`<task-dir>/task.md`.** What the user wants.
 - **`<task-dir>/questions.md`.** The research questions.
-- **`<task-dir>/question-sources.md`.** Why each question exists.
+- **`<task-dir>/question-sources.md`.** The concept, area, and facet of each question.
+- **`<task-dir>/question-reasons.md`.** Why the task needs each answer. If it does not exist, use `task.md` alone.
 - **`<task-dir>/research-draft.md`.** The answers from `qrspi-research`.
 
 If `research-draft.md` does not exist, stop. Tell the user to run `qrspi-research` first.
@@ -37,7 +38,7 @@ Read all input files. Give one grade to each answer:
 - **Contradictory.** It does not agree with another answer.
 - **Open.** The researcher could not answer it.
 
-An answer is strong enough when the task can use it to decide how to build. An answer that the task does not need has no gap, whatever its grade.
+An answer is strong enough when the task can use it to decide how to build. Grade each answer against its reason in `question-reasons.md`: does the answer give what the reason needs? An answer with the reason "Coverage" has a gap only if the task or an invariant depends on it. An answer that the task does not need has no gap, whatever its grade.
 
 The tag `[user]` shows a question that the user added during research. Such a question did not go through the leak test. If its words showed the goal, its answer can lean toward the goal. Grade it with more care.
 
@@ -90,5 +91,5 @@ Tell the user: "Next: run `qrspi-design` with `<task-dir>`."
 
 - Do not research in this step. The user resolves the gaps.
 - After this step, the research is done. Do not send new questions to research.
-- Never give research `task.md`, `question-sources.md`, or `research.md`.
+- Never give research `task.md`, `question-sources.md`, `question-reasons.md`, or `research.md`.
 - The user resolves each gap with an answer or a skip. You recommend, then you wait for the user.

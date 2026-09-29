@@ -1,6 +1,6 @@
 ---
 name: qrspi-design
-description: Design step of the QRSPI workflow. Interviews the user about the design decisions, with the research facts as evidence, and writes design.md. The design has the current state, the desired end state, the patterns to follow, the decisions and their reasons, what is out of scope, and the open risks. Design is the lowest-cost point to change direction before planning. It reads task.md, research.md, and question-sources.md from the task directory. Use it after qrspi-research-resolve, or when the user says "qrspi design", "/qrspi-design", or "design this from the research".
+description: Design step of the QRSPI workflow. Interviews the user about the design decisions, with the research facts as evidence, and writes design.md. The design has the current state, the desired end state, the patterns to follow, the decisions and their reasons, what is out of scope, and the open risks. Design is the lowest-cost point to change direction before planning. It reads task.md, research.md, question-sources.md, and question-reasons.md from the task directory. Use it after qrspi-research-resolve, or when the user says "qrspi design", "/qrspi-design", or "design this from the research".
 ---
 
 # QRSPI Design
@@ -10,7 +10,7 @@ description: Design step of the QRSPI workflow. Interviews the user about the de
 - **`simple-english`** (required). Follow it for all text that you write for the user. You can find it in `skills/productivity/` of this repository. If it is not available, stop. Tell the user to install it.
 - **`mattpocock-skills/grilling`** (required). This skill does the interview in step 2. You can find it in the `mattpocock-skills` plugin of Matt Pocock. If it is not available, stop. Tell the user to install it.
 
-This is the design step of QRSPI: Question, Research, Design, Structure, Plan, Test plan, Implement.
+This is the design step of QRSPI: Question, Research, Design, Structure, Plan, Test plan, Implement, PR.
 
 In this step you decide where the work goes, before anyone plans how. A change of direction costs the least here. After this step, each change costs more.
 
@@ -24,12 +24,13 @@ The user starts the skill like this: `qrspi-design <task-dir>`. For example: `qr
 - **`<task-dir>/task.md`.** What the user wants.
 - **`<task-dir>/research.md`.** The final research facts from `qrspi-research-resolve`. Each fact has a `file:line` reference or a URL, or a note that the user gave it. The research is done. Do not ask for more research.
 - **`<task-dir>/question-sources.md`.** Why each research question exists. Use it to connect each fact to its concept, its area, and its facet. The facet tells the group of the fact in `design.md`, for example Invariants or Assumptions.
+- **`<task-dir>/question-reasons.md`.** Why the task needs each answer. Use it to find the decisions: each reason that names a decision needs a decision in `design.md`. If a decision has no fact behind it, the research has a gap. Ask the user, as in step 2. If the file does not exist, use `task.md` alone.
 
 If `research.md` does not exist, stop. Tell the user to run `qrspi-research-resolve` first.
 
 ## 1. Read the input
 
-Read all of `task.md`, `research.md`, and `question-sources.md`. Know what the task wants and what exists now before you do more.
+Read all of `task.md`, `research.md`, `question-sources.md`, and `question-reasons.md`. Know what the task wants and what exists now before you do more.
 
 Done when you can say in two or three sentences what exists now and what must change.
 

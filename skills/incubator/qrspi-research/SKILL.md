@@ -11,7 +11,7 @@ description: Second step of the QRSPI workflow. Answers the research questions i
 - **`codebase-locator`**, **`codebase-analyzer`**, **`codebase-pattern-finder`** (required). These agents answer the `[code]` questions in step 2. You can find them in the `agents/` directory of this repository. If one of them is not available, stop. Tell the user to install it.
 - **`web-search-researcher`** (required). This agent answers the `[web]` questions in step 2. You can find it in the `agents/` directory of this repository. If it is not available, stop. Tell the user to install it.
 
-This is the second step of QRSPI: Question, Research, Design, Structure, Plan, Test plan, Implement.
+This is the second step of QRSPI: Question, Research, Design, Structure, Plan, Test plan, Implement, PR.
 
 You only describe what exists. You answer the research questions with facts, code references, and the patterns that you see. You do not know what the team will build. You do not propose solutions.
 
@@ -24,7 +24,7 @@ The user starts the skill like this: `qrspi-research <task-dir>`. For example: `
 - **`<task-dir>`.** The first argument. This is the directory for all files of this task. If the user does not give it, ask for it.
 - **`<task-dir>/questions.md`.** This file is your only input.
 
-Do not read `task.md`, `question-sources.md`, or other files in `<task-dir>`. Do not ask the user what the team will build.
+Do not read `task.md`, `question-sources.md`, `question-reasons.md`, or other files in `<task-dir>`. Do not ask the user what the team will build.
 
 Run this skill in a new session. If the session already knows the task, the research is not blind.
 
