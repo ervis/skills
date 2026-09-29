@@ -26,27 +26,28 @@ One rule for each goal case of test-plan.md, numbered R1, R2, and so on, in Give
 Existing: give the file:line of the code that already does it, as the decision in design.md gives it. The reviewer can compare the two.
 New: tell why no existing way fits. -->
 
-## How to read the changes
+## Code walkthrough
 
-<!-- Guide the reviewer through the diff. A reviewer who reads the files in alphabetical order sees the parts before the whole.
+<!-- Tell the story of the change, so the reviewer understands the whole before the parts. A reviewer who reads the files in alphabetical order sees the parts before the whole.
 
-Build the guide from the diff. The code is the truth. The commit messages and plan.md tell what the code must do. Use them as hints, and check each hint against the diff.
+Build the story from the diff. The code is the truth. The commit messages and plan.md tell what the code must do. Use them as hints, and check each hint against the diff.
 
-Start with one line: the order to read in. Choose the order that makes the change easiest to understand, for example from the entry point along the calls or the data. The commit order is a good order only when the diff follows it.
+Tell the story as a journey through the code. Start where the action starts, for example the request, the job, or the command. Follow the calls or the data to the end, where a person or a system sees the result. The commit order is a good order only when the diff follows it.
 
-Group the change by intent: one part for each concept or problem that the change solves, not one part for each file. Put related files that change in the same way on one line, for example "12 locale files: the new error message".
+Each stop of the journey is one part of the change, grouped by intent: one concept or problem, not one file. At each stop, tell what happens there and why it is needed. Continue from where the last stop ended, so the reviewer always knows the way to this stop. Tell how the stop connects to the code around it: what calls it, what data goes through it, and what it replaces. Take this from "How it works" and "Who depends on it" of design.md. Give the file:line of each place, so the reviewer can follow along.
 
-Then write one entry for each part, in that order:
+Open with 1 or 2 sentences: the problem before the change, and the path that the story takes.
 
-### <N>. <name of the part>
-<What the part does, in 1 or 2 sentences.>
-- **Start here:** <the entry point of the part, as file:line, and what it does. For example the controller action or the public method.>
-- **Connects:** <in one sentence, how the part connects to the code around it: what calls it, what data goes through it, and what it replaces. Take them from "How it works" and "Who depends on it" of design.md.>
-- **Then:** <the other important files, in the order that the data or the calls go through them.>
-- **Look closely at:** <the places where a bug is most likely or most costly. Take them from "Invariants", "Cascades", "Lifecycle", and "Who depends on it" of design.md, and from the "Touches" of each slice. Write each place as a check with its file:line. For example: "Check that the new transfer keeps the rule that a report always has an owner (`app/models/report.rb:14`).">
-- **Skim:** <the files that need little attention, for example generated code, renames, config, fixtures, or tests that follow the test plan.>
+Then write one entry for each stop:
 
-If the change alters how components talk to each other, for example calls, events, or jobs, add a Mermaid sequence diagram of the new flow after the entry. If it adds or changes states, add a Mermaid state diagram. GitHub shows both as diagrams. -->
+### <N>. <name of the stop>
+<2 to 4 sentences of story, with file:line for each place.>
+
+**Check:** <the places where a bug is most likely or most costly. Take them from "Invariants", "Cascades", "Lifecycle", and "Who depends on it" of design.md, and from the "Touches" of each slice. Write each place as a check with its file:line. For example: "Check that the new transfer keeps the rule that a report always has an owner (`app/models/report.rb:14`).">
+
+End with one line, **Skim:**, for the files that need little attention. For example generated code, renames, config, fixtures, or tests that follow the test plan. Put related files that change in the same way together, for example "12 locale files: the new error message".
+
+If the change alters how components talk to each other, for example calls, events, or jobs, add a Mermaid sequence diagram of the new flow at the stop where it happens. If it adds or changes states, add a Mermaid state diagram. GitHub shows both as diagrams. -->
 
 ## Tests
 
