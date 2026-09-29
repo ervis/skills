@@ -43,7 +43,12 @@ Then write one entry for each stop:
 ### <N>. <name of the stop>
 <2 to 4 sentences of story, with file:line for each place.>
 
-**Check:** <the places where a bug is most likely or most costly. Take them from "Invariants", "Cascades", "Lifecycle", and "Who depends on it" of design.md, and from the "Touches" of each slice. Write each place as a check with its file:line. For example: "Check that the new transfer keeps the rule that a report always has an owner (`app/models/report.rb:14`).">
+Then add the lines that apply to this stop. Put each fact at the first stop where the code depends on it. A reviewer checks a rule best next to the code that must keep it.
+
+- **Invariant:** <a rule that the code must keep here, from "Invariants" or "Cascades" of design.md, with its file:line. Tell what to check. For example: "A report always has an owner (`app/models/report.rb:14`). Check that the new transfer keeps it.">
+- **Assumption:** <what the code here takes as true without a check, from "Assumptions" of design.md, with its file:line. Tell what breaks if it is false.>
+- **Fact from people:** <a fact of design.md marked "(from the user)" that this stop depends on. No code shows it, so the reviewer cannot check it in the diff. Tell who can confirm it, by role, for example the product owner.>
+- **Check:** <other places where a bug is most likely or most costly, from "Lifecycle" and "Who depends on it" of design.md and the "Touches" of each slice, as checks with file:line.>
 
 End with one line, **Skim:**, for the files that need little attention. For example generated code, renames, config, fixtures, or tests that follow the test plan. Put related files that change in the same way together, for example "12 locale files: the new error message".
 
@@ -59,10 +64,6 @@ Tell the known gaps from "Known gaps" of test-plan.md. -->
 
 <!-- The reviewer sees changed tests in the diff and asks why. For each existing test that the diff changes, tell the expected contract change of test-plan.md that explains it.
 Find the changed tests in the diff. If a changed test has no expected contract change, do not explain it away. Tell the user. -->
-
-## Facts from people
-
-<!-- The facts of design.md marked "(from the user)". No code shows them, so the reviewer cannot check them in the diff. List each one with the decision that depends on it. The reviewer can confirm them with the right person. -->
 
 ## How to check
 
