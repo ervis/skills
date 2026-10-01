@@ -27,7 +27,8 @@ Installs Matt Pocock's skills and the ervis skills with npm.
 
 Options:
   --agent=<agents>  Comma-separated list of agents (default: claude)
-                      claude           ~/.claude/skills (Claude Code)
+                      claude           ~/.claude/skills and ~/.claude/agents
+                                       (Claude Code)
                       codex, chatgpt   ~/.agents/skills (Codex)
   --force           Install again over skills that are already there
   -h, --help        Show this help
@@ -46,6 +47,7 @@ for arg in "$@"; do
 done
 
 # Each harness: "<skills CLI agent name> <skill directory>".
+# The ervis installer also installs its Claude Code subagents for claude.
 claude=false
 codex=false
 IFS=',' read -r -a agent_list <<< "$agents"
@@ -114,6 +116,7 @@ for harness in "${harnesses[@]}"; do
   # ervis skills. The installer skips skills it did not install, and updates
   # its own copies. --force also replaces the others.
   ervis_args=(--target "$dest")
+  [ "$agent" = claude-code ] && ervis_args+=(--agents-target "$HOME/.claude/agents")
   $force && ervis_args+=(--force)
   node "$REPO/bin/install.js" "${ervis_args[@]}"
 done

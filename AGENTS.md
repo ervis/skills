@@ -31,6 +31,10 @@ package with no manifest entry.
 **Agent**:
 A Claude Code subagent at `agents/<name>/AGENT.md`, next to `skills/`.
 `link-skills.sh` links each one into `~/.claude/agents/<name>.md`.
+The npm package ships and installs only the agents listed as `agents/<name>/`
+in `files` in `package.json`; to publish another, add its entry there. A
+published agent needs `name` frontmatter matching its directory, or Claude
+Code ignores it; `check-skills.sh` checks this.
 
 ## Runtime neutrality
 
