@@ -7,7 +7,7 @@ One directory per skill, grouped into buckets.
 | `engineering/` | Working on code and the artefacts around it: specs, tickets, reviews, debugging, design, tests. |
 | `productivity/` | Working on your own thinking and output: writing, planning, handoffs, learning, communication. |
 | `research/` | Finding things out and recording them: investigating sources, exploring unfamiliar codebases, capturing what was found. |
-| `incubator/` | Skills being reworked, such as the QRSPI workflow. Validated and published like any other bucket. |
+| `qrspi/` | The QRSPI workflow: question, research, design, structure, plan, test plan, implement and PR, run one after the other on a task directory. |
 | `qrspi-lite/` | A copy of the QRSPI workflow that uses fewer tokens: the same steps, with one researcher per area and one copy of the facts. |
 | `draft/` | Unfinished imports, not validated and not published. See `AGENTS.md` for how to graduate one. |
 
