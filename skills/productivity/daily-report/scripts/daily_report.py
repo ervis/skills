@@ -141,12 +141,10 @@ class Projects:
         """Fill names that were only resolvable after every session was seen."""
         for item in items:
             fallback = item.pop("fallback", None)
-            if item.get("project"):
-                continue
-            repo = item.get("repo")
-            item["project"] = (self.local_name_for_repo.get(repo)
-                               or (repo.split("/")[1] if repo else None)
-                               or fallback or "-")
+            if item.get("repo"):
+                item["project"] = self.name_for_repo(item["repo"])
+            elif not item.get("project"):
+                item["project"] = fallback or "-"
 
     def name_for_repo(self, repo):
         if repo not in self.local_name_for_repo and not self.learned:
@@ -281,7 +279,7 @@ def claude_root():
     return Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude") / "projects"
 
 
-def collect_claude(start, end, projects):
+def collect_claude(start, end, when, projects):
     root = claude_root()
     if not root.is_dir():
         return {"status": "unavailable", "reason": f"no Claude Code session directory at {tilde(root)}"}
@@ -291,7 +289,7 @@ def collect_claude(start, end, projects):
             s = claude_session(path, start, end)
             if s:
                 sessions.append(s)
-    return finish_sessions(sessions, projects)
+    return finish_sessions(sessions, when, projects)
 
 
 def codex_titles(home):
@@ -349,7 +347,7 @@ def codex_session(path, start, end, titles):
     return s if active else None
 
 
-def collect_codex(start, end, projects):
+def collect_codex(start, end, when, projects):
     home = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex")
     dirs = [d for d in (home / "sessions", home / "archived_sessions") if d.is_dir()]
     if not dirs:
@@ -362,15 +360,15 @@ def collect_codex(start, end, projects):
                 s = codex_session(path, start, end, titles)
                 if s:
                     sessions.append(s)
-    return finish_sessions(sessions, projects)
+    return finish_sessions(sessions, when, projects)
 
 
-def finish_sessions(sessions, projects):
+def finish_sessions(sessions, when, projects):
     for s in sessions:
         s.update(projects.resolve(s["cwd"]))
         s["cwd"] = tilde(s["cwd"]) if s["cwd"] else None
     if not sessions:
-        return {"status": "empty", "reason": "none found today", "items": []}
+        return {"status": "empty", "reason": f"none found {when}", "items": []}
     return {"status": "ok", "items": sessions}
 
 
@@ -388,7 +386,7 @@ def gh_search(query):
     return data.get("items", [])
 
 
-def collect_github(start, end, projects):
+def collect_github(start, end, when, projects):
     if not shutil.which("gh"):
         return {"status": "unavailable", "reason": "the GitHub CLI (gh) is not installed"}
     try:
@@ -424,10 +422,6 @@ def collect_github(start, end, projects):
     try:
         for issue in gh_search(f"author:{login} created:{window}"):
             add(repo_of(issue), issue["number"], "opened", issue)
-        for issue in gh_search(f"author:{login} is:pr merged:{window}"):
-            add(repo_of(issue), issue["number"], "merged", issue)
-        for issue in gh_search(f"author:{login} is:issue closed:{window}"):
-            add(repo_of(issue), issue["number"], "closed", issue)
         # search can only say "reviewed or commented at some point and updated
         # today", so each hit is checked for a review or comment made today
         for issue in gh_search(f"reviewed-by:{login} updated:{window}"):
@@ -443,9 +437,9 @@ def collect_github(start, end, projects):
             if any(c.get("user", {}).get("login") == login and in_window(c.get("created_at"))
                    for c in comments):
                 add(repo, issue["number"], "commented on", issue)
-        # the events feed catches what search misses: merging or closing
-        # someone else's PR or issue, and very fresh activity search has not
-        # indexed yet
+        # the events feed lists only the user's own actions, so merges and
+        # closes come from it alone; it also catches very fresh activity
+        # search has not indexed yet
         events = gh_json("api", f"users/{login}/events?per_page=100")
         for event in events:
             if not in_window(event.get("created_at")):
@@ -476,7 +470,7 @@ def collect_github(start, end, projects):
             item["actions"].remove("closed")
         item["project"] = projects.name_for_repo(item["repo"])
     if not items:
-        return {"status": "empty", "reason": "no PR or issue activity today", "items": [], "login": login}
+        return {"status": "empty", "reason": f"no PR or issue activity {when}", "items": [], "login": login}
     return {"status": "ok", "items": items, "login": login}
 
 
@@ -495,7 +489,7 @@ def birth_time(path):
         return None
 
 
-def collect_notes(start, end, vault):
+def collect_notes(start, end, when, vault):
     if not vault:
         return {"status": "unavailable", "reason": "$AGENT_NOTES_DIR is unset", "needs_vault_path": True}
     root = Path(vault).expanduser()
@@ -525,7 +519,7 @@ def collect_notes(start, end, vault):
         n["project"] = "-"
     notes.sort(key=lambda n: n["path"])
     if not notes:
-        return {"status": "empty", "reason": "no notes created or edited today", "items": [], "vault": tilde(root)}
+        return {"status": "empty", "reason": f"no notes created or edited {when}", "items": [], "vault": tilde(root)}
     return {"status": "ok", "items": notes, "vault": tilde(root)}
 
 
@@ -533,25 +527,19 @@ def collect_notes(start, end, vault):
 
 def cmd_collect(args):
     day, start, end = day_window(args.date)
+    when = "today" if day == dt.date.today() else "that day"
     projects = Projects()
-    wanted = set(args.only.split(",")) if args.only else {k for k, _, _ in SOURCES}
     vault = args.vault or os.environ.get("AGENT_NOTES_DIR")
+    sources = {"claude": collect_claude(start, end, when, projects),
+               "codex": collect_codex(start, end, when, projects),
+               "notes": collect_notes(start, end, when, vault)}
+    for key in ("claude", "codex"):
+        projects.finish(sources[key].get("items", []))
+    # last, so session checkouts name the repos
+    sources["github"] = collect_github(start, end, when, projects)
     out = {"date": day.isoformat(), "heading": f"# Daily report - {heading_date(day)}",
            "window": [start.isoformat(timespec="seconds"), end.isoformat(timespec="seconds")],
-           "sources": {}}
-    for key, _, _ in SOURCES:
-        if key not in wanted:
-            continue
-        if key == "claude":
-            out["sources"][key] = collect_claude(start, end, projects)
-        elif key == "codex":
-            out["sources"][key] = collect_codex(start, end, projects)
-        elif key == "notes":
-            out["sources"][key] = collect_notes(start, end, vault)
-    for key in ("claude", "codex"):
-        projects.finish(out["sources"].get(key, {}).get("items", []))
-    if "github" in wanted:   # last, so session checkouts name the repos
-        out["sources"]["github"] = collect_github(start, end, projects)
+           "when": when, "sources": sources}
     json.dump(out, sys.stdout, indent=1, ensure_ascii=False)
     print()
 
@@ -580,9 +568,9 @@ def cmd_render(args):
             sys.exit(f"row {i}: 'what' is empty")
         rows.append((row.get("project") or "-", row["what"], row["source"], "-", i))
     sources = collected["sources"]
-    for n, item in enumerate(sources.get("github", {}).get("items", [])):
+    for n, item in enumerate(sources["github"].get("items", [])):
         rows.append((item["project"], github_what(item), "GitHub", item["url"], n))
-    for n, note in enumerate(sources.get("notes", {}).get("items", [])):
+    for n, note in enumerate(sources["notes"].get("items", [])):
         verb = "Created" if note["created"] else "Edited"
         rows.append((note.get("project") or "-", f'{verb} note "{note["display"]}"', "Notes vault", note["wikilink"], n))
 
@@ -601,11 +589,9 @@ def cmd_render(args):
     used = {r[2] for r in rows}
     skipped = []
     for key, source, label in SOURCES:
-        info = sources.get(key)
-        if info is None:
-            skipped.append(f"{label} (not collected in this run)")
-        elif source not in used:
-            reason = info.get("reason") if info.get("status") != "ok" else "nothing worth reporting today"
+        info = sources[key]
+        if source not in used:
+            reason = info.get("reason") if info.get("status") != "ok" else f"nothing worth reporting {collected['when']}"
             skipped.append(f"{label} ({reason})")
     out += ["", "Skipped: " + ("; ".join(skipped) if skipped else "none")]
     print("\n".join(out))
@@ -617,7 +603,6 @@ def main():
     c = sub.add_parser("collect", help="gather one day of activity as JSON")
     c.add_argument("--date", help="local day as YYYY-MM-DD (default: today)")
     c.add_argument("--vault", help="notes vault path (default: $AGENT_NOTES_DIR)")
-    c.add_argument("--only", help="comma list of sources: claude,codex,github,notes")
     c.set_defaults(func=cmd_collect)
     r = sub.add_parser("render", help="print the report from collected JSON and session rows")
     r.add_argument("collected", help="file written by 'collect'")
