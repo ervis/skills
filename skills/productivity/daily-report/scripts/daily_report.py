@@ -386,6 +386,16 @@ def gh_search(query):
     return data.get("items", [])
 
 
+def user_events(login, start):
+    """The user's events, newest first, back to start or the 300 the API serves."""
+    for page in range(1, 4):
+        events = gh_json("api", f"users/{login}/events?per_page=100&page={page}")
+        yield from events
+        oldest = parse_ts(events[-1].get("created_at")) if events else None
+        if not oldest or oldest < start:
+            return
+
+
 def collect_github(start, end, when, projects):
     if not shutil.which("gh"):
         return {"status": "unavailable", "reason": "the GitHub CLI (gh) is not installed"}
@@ -440,8 +450,7 @@ def collect_github(start, end, when, projects):
         # the events feed lists only the user's own actions, so merges and
         # closes come from it alone; it also catches very fresh activity
         # search has not indexed yet
-        events = gh_json("api", f"users/{login}/events?per_page=100")
-        for event in events:
+        for event in user_events(login, start):
             if not in_window(event.get("created_at")):
                 continue
             payload, repo = event.get("payload") or {}, event["repo"]["name"]

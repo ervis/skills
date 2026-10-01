@@ -2,3 +2,5 @@ node_modules
 .DS_Store
 *-workspace/
 scratchpad/
+__pycache__/
+*.pyc
