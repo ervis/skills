@@ -5,6 +5,8 @@ set -euo pipefail
 #   - every SKILL.md has name + description frontmatter
 #   - the frontmatter name matches its directory name (harnesses key off the
 #     directory, so a mismatch installs a skill under a name nobody expects)
+#   - every subagent the installer publishes has name + description, with the
+#     name matching its directory (Claude Code ignores an agent without a name)
 
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$REPO"
@@ -29,7 +31,15 @@ while IFS= read -r skill_md; do
 done < <(find skills -name SKILL.md -not -path '*/node_modules/*' \
   -not -path 'skills/draft/*' | sort)
 
+# The installer checks the published subagents before it writes anything, so a
+# dry run into a throwaway directory is the check.
+scratch="$(mktemp -d)"
+if ! node bin/install.js --dry-run --target "$scratch" --agents-target "$scratch" >/dev/null; then
+  echo "FAIL published subagents (see the error above)"; fail=1
+fi
+rm -rf "$scratch"
+
 if [ "$fail" -eq 0 ]; then
-  echo "ok: all skills valid"
+  echo "ok: all skills and published subagents valid"
 fi
 exit "$fail"

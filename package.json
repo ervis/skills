@@ -19,6 +19,10 @@
   "files": [
     "bin/",
     "skills/",
+    "agents/codebase-locator/",
+    "agents/codebase-analyzer/",
+    "agents/codebase-pattern-finder/",
+    "agents/web-search-researcher/",
     "!skills/**/deprecated/",
     "!skills/**/in-progress/",
     "!skills/draft/",

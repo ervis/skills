@@ -62,8 +62,8 @@ These skills require:
 - The GitHub CLI (`gh`), for `qrspi-pr`.
 - The subagents `codebase-locator`, `codebase-analyzer`, `codebase-pattern-finder`
   and `web-search-researcher` from [`agents/`](./agents). They are Claude Code
-  only and are not in the npm package: install them with
-  `./scripts/link-skills.sh` (see [Local dev](#local-dev)).
+  only. The npm install puts them in `~/.claude/agents` (see
+  [Install](#install)).
 - `grilling` from [Matt Pocock's skills](#complementary-skills), for the
   interviews in `qrspi-research-resolve` and `qrspi-design`.
 
@@ -93,7 +93,9 @@ task.md -> qrspi-lite-question -> qrspi-lite-research -> qrspi-lite-research-res
   that needs judgment on Opus.
 
 It needs the same skills and subagents as the incubator QRSPI skills, plus the
-`qrspi-researcher` subagent from [`agents/`](./agents).
+`qrspi-researcher` subagent from [`agents/`](./agents). The npm package does not
+ship `qrspi-researcher` yet: install it with `./scripts/link-skills.sh` (see
+[Local dev](#local-dev)).
 
 ## Install
 
@@ -112,15 +114,20 @@ npx @ervis/skills@latest
 ```
 
 `@latest` makes npx fetch the newest release instead of reusing an old cached
-one. The installer copies every skill into two places:
+one. The installer copies every skill into two places, and the subagents the
+QRSPI skills need into a third:
 
-| Directory | Read by |
-|---|---|
-| `~/.claude/skills` | Claude Code |
-| `~/.agents/skills` | Codex and other Agent Skills harnesses |
+| Directory | What | Read by |
+|---|---|---|
+| `~/.claude/skills` | Skills | Claude Code |
+| `~/.agents/skills` | Skills | Codex and other Agent Skills harnesses |
+| `~/.claude/agents` | Subagents `codebase-locator`, `codebase-analyzer`, `codebase-pattern-finder`, `web-search-researcher` | Claude Code |
 
 Each skill lands as a plain directory named after the skill, for example
 `~/.claude/skills/ticket-grooming`, with a `.ervis-skills` marker file inside.
+Each subagent lands as one file, for example
+`~/.claude/agents/codebase-locator.md`, with the marker as a comment line in
+its frontmatter: `# Managed by @ervis/skills; re-run the installer to update.`
 The marker is how a later run knows the copy is its own.
 
 To see what it would do first, without touching anything:
@@ -149,30 +156,34 @@ them on. This writes them into your repo as plain files, the same way
 | Flag | Effect |
 |---|---|
 | `--dry-run` | Print what would be installed or updated, change nothing. |
-| `--target <dir>` | Install into `<dir>` instead of the two defaults. Repeatable. |
-| `--force` | Also replace a skill that was not installed by this tool. |
+| `--target <dir>` | Install skills into `<dir>` instead of the two defaults. Repeatable. Installs no subagents unless `--agents-target` is also given, so a trial run into a scratch directory never touches `~/.claude`. |
+| `--agents-target <dir>` | Install subagents into `<dir>` instead of `~/.claude/agents`. Repeatable. |
+| `--force` | Also replace a skill or subagent that was not installed by this tool. |
 | `-h`, `--help` | Show usage. |
 
 Overwrite behavior is deliberately conservative:
 
-- A skill this tool installed earlier (it has the marker) is replaced in place.
-  The new copy is built next to the old one and swapped in, so a failed update
-  leaves the old skill intact.
-- A skill directory or symlink that already exists without the marker - your own
-  skill of the same name, or a link from the local dev path below - is skipped,
-  with a message. Pass `--force` to replace it.
-- Other skills in the target directories are never touched.
+- A skill or subagent this tool installed earlier (it has the marker) is
+  replaced in place. The new copy is built next to the old one and swapped in,
+  so a failed update leaves the old one intact.
+- A skill directory, subagent file or symlink that already exists without the
+  marker - your own of the same name, or a link from the local dev path below -
+  is skipped, with a message. Pass `--force` to replace it.
+- Other skills and subagents in the target directories are never touched.
 
 ### Verify it worked
 
 ```bash
-ls ~/.claude/skills ~/.agents/skills
+ls ~/.claude/skills ~/.agents/skills ~/.claude/agents
 find ~/.claude/skills ~/.agents/skills -maxdepth 2 -name .ervis-skills
+grep -lx '# Managed by @ervis/skills; re-run the installer to update.' ~/.claude/agents/*.md
 ```
 
-The first lists the installed skills, the second lists the marker of every copy
-managed by this tool. Then start a new agent session: skills are read at session
-start, so an already-running session will not see them.
+The first lists the installed skills and subagents, the second lists the marker
+of every skill managed by this tool, and the third every managed subagent. Then
+start a new agent session: skills and subagents are read at session start, so an
+already-running session will not see them. In Claude Code, `/agents` lists the
+subagents it loaded.
 
 ### Update
 
@@ -187,24 +198,25 @@ Managed copies are reported as `updated`. Nothing updates in the background.
 ### Uninstall
 
 There is no uninstall flag. Remove the managed copies, which are exactly the
-directories that contain the marker:
+skill directories that contain the marker and the subagent files that carry it:
 
 ```bash
 find ~/.claude/skills ~/.agents/skills -maxdepth 2 -name .ervis-skills -exec dirname {} \; | while read -r d; do rm -r "$d"; done
+grep -lx '# Managed by @ervis/skills; re-run the installer to update.' ~/.claude/agents/*.md | while read -r f; do rm "$f"; done
 ```
 
-Run it without `rm -r "$d"` (use `echo "$d"`) first if you want to review the
-list. Skills you installed some other way have no marker and are left alone.
+Run them without `rm` (use `echo`) first if you want to review the list. Skills
+and subagents you installed some other way have no marker and are left alone.
 
 ### Troubleshooting
 
-- **A skill says `skipped ... not installed by ervis-skills`.** A directory or
-  symlink with that name already exists and was not put there by this tool.
-  Move it away, or re-run with `--force` to replace it.
+- **A skill or subagent says `skipped ... not installed by ervis-skills`.** A
+  directory, file or symlink with that name already exists and was not put
+  there by this tool. Move it away, or re-run with `--force` to replace it.
 - **Permission denied.** The target directory is not writable by your user.
-  Check ownership with `ls -ld ~/.claude/skills ~/.agents/skills`, fix it, or
-  install somewhere you own with `--target`. Do not use `sudo`: it would leave
-  root-owned files in your home directory.
+  Check ownership with `ls -ld ~/.claude/skills ~/.agents/skills ~/.claude/agents`,
+  fix it, or install somewhere you own with `--target` and `--agents-target`.
+  Do not use `sudo`: it would leave root-owned files in your home directory.
 - **You keep getting an old version.** npx caches packages. Always use
   `@latest`; if it still looks stale, clear the cache with
   `npm cache clean --force` and run again.
@@ -226,10 +238,11 @@ it takes to stay current:
 
 It links every skill into `~/.claude/skills` and `~/.agents/skills`, and every
 subagent (`agents/<name>/AGENT.md`) into `~/.claude/agents/<name>.md`. Agents
-are Claude Code only and are not part of the npm package. Do not
-combine it with the npm install for the same skills: the installer skips the
-links unless you pass `--force`, and `--force` replaces them with copies. To go
-back, delete the links (`rm ~/.claude/skills/<skill-name>`).
+are Claude Code only, and the npm package ships only the four the QRSPI skills
+need. Do not combine it with the npm install for the same skills or subagents:
+the installer skips the links unless you pass `--force`, and `--force` replaces
+them with copies. To go back, delete the links
+(`rm ~/.claude/skills/<skill-name>`, `rm ~/.claude/agents/<name>.md`).
 
 ## Layout
 
@@ -256,16 +269,19 @@ Subagents live beside `skills/` at `agents/<name>/AGENT.md`.
 `setup-skills.sh` installs Matt Pocock's published skills (with
 `npx skills add mattpocock/skills`) and the skills of this checkout (with
 `bin/install.js`, the `@ervis/skills` installer). `--agent=` picks where:
-`claude` (the default) installs into `~/.claude/skills`, `codex` (or
-`chatgpt`) into `~/.agents/skills`, and `--agent=claude,codex` does both. For
+`claude` (the default) installs into `~/.claude/skills` and the subagents into
+`~/.claude/agents`, `codex` (or `chatgpt`) into `~/.agents/skills`, and
+`--agent=claude,codex` does both. For
 `claude` it first uninstalls the `mattpocock-skills` Claude Code plugin, so the
 same skills do not load twice. Matt's skills that are already there are left alone. The
 `@ervis/skills` installer updates its own earlier copies and skips anything
 else. `--force` installs everything again over what is there.
 
 Run `check-skills.sh` before pushing. It catches the failures that are silent
-and annoying to debug later: a skill whose frontmatter `name` drifted from its
-directory, or a skill with missing frontmatter.
+and annoying to debug later: a skill or published subagent whose frontmatter
+`name` drifted from its directory, or one with missing frontmatter. Claude Code
+ignores a subagent file without a `name`, so a missing one installs an agent
+nobody can call.
 
 ### Adding a skill to the package
 
@@ -329,7 +345,8 @@ npmjs.com. Agents and CI never run `npm login` or `npm publish`.
    ```
 
    It should hold only `bin/`, `skills/` (no `deprecated/`, `in-progress/` or `draft/`),
-   `package.json`, `README.md` and `LICENSE`. Delete the `.tgz` afterwards.
+   the four published subagents under `agents/`, `package.json`, `README.md`
+   and `LICENSE`. Delete the `.tgz` afterwards.
 4. Try the tarball the way a new laptop would, in a throwaway home:
 
    ```bash
