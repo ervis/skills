@@ -52,7 +52,7 @@ esac
 branch="$(git symbolic-ref --quiet --short HEAD || true)"
 [ "$branch" = "master" ] \
   || { echo "error: bump only on master (on ${branch:-a detached HEAD}); merge your PR first" >&2; exit 1; }
-git diff --quiet && git diff --cached --quiet \
+{ git diff --quiet && git diff --cached --quiet; } \
   || { echo "error: uncommitted changes to tracked files; commit or stash them first" >&2; exit 1; }
 git fetch -q origin master \
   || { echo "error: could not fetch master from origin" >&2; exit 1; }

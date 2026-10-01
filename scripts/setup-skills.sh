@@ -27,7 +27,8 @@ Installs Matt Pocock's skills and the ervis skills with npm.
 
 Options:
   --agent=<agents>  Comma-separated list of agents (default: claude)
-                      claude           ~/.claude/skills (Claude Code)
+                      claude           ~/.claude/skills and ~/.claude/agents
+                                       (Claude Code)
                       codex, chatgpt   ~/.agents/skills (Codex)
   --force           Install again over skills that are already there
   -h, --help        Show this help
