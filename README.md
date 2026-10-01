@@ -4,8 +4,8 @@ Agent skills I use day to day - engineering, productivity and research.
 
 Runtime-neutral: plain `SKILL.md` files with no harness-specific tool names, so
 they work on Claude Code, Codex, and anything else that speaks Agent Skills.
-The exceptions are the `incubator/` and `qrspi-lite/` buckets: those skills require specific
-subagents and skills, and stop if one is missing (see [Incubator](#incubator)).
+The exceptions are the `qrspi/` and `qrspi-lite/` buckets: those skills require specific
+subagents and skills, and stop if one is missing (see [QRSPI](#qrspi)).
 
 ## Skills
 
@@ -29,10 +29,10 @@ subagents and skills, and stop if one is missing (see [Incubator](#incubator)).
 
 Nothing here yet.
 
-### Incubator
+### QRSPI
 
-Skills being reworked. The QRSPI workflow lives here: nine skills, run one
-after the other on a task directory that holds all the files of one task.
+The QRSPI workflow: nine skills, run one after the other on a task directory
+that holds all the files of one task.
 
 ```
 task.md -> qrspi-question -> qrspi-research -> qrspi-research-resolve
@@ -46,15 +46,15 @@ skill when it is done. You write `task.md`; the skills write the rest.
 
 | Skill | What it does |
 |---|---|
-| [`qrspi-question`](./skills/incubator/qrspi-question) | Turns `task.md` into neutral research questions with the clean room method: it knows the goal, the researcher must not. Finds the affected areas and blind spots (same-shape features, producers and consumers, cascades), asks a fixed set of facets per area, and leak-tests the result. The number of questions comes from coverage, not a quota. |
-| [`qrspi-research`](./skills/incubator/qrspi-research) | Answers `questions.md` blind, with facts only: every finding cites `file:line` or a URL. Writes `research-draft.md`. You can add a missing question before it hands off. |
-| [`qrspi-research-resolve`](./skills/incubator/qrspi-research-resolve) | Grades each answer. Only when an answer is weak, contradictory or open does it interview you; you answer or skip each gap. Writes the final `research.md`. Research is done after this step. |
-| [`qrspi-design`](./skills/incubator/qrspi-design) | Interviews you on the design decisions with the research as evidence, and writes `design.md`. Prefers patterns the code already uses and marks each decision as existing (with the `file:line` that already does it) or new (with the reason). Groups the current state into invariants, assumptions, cascades, dependents and lifecycle. |
-| [`qrspi-structure`](./skills/incubator/qrspi-structure) | Breaks the design into vertical slices, each with its files, key signatures and a check, plus the invariants and dependents it touches. Writes `structure.md`. |
-| [`qrspi-plan`](./skills/incubator/qrspi-plan) | Expands each slice into exact changes, code snippets where they are not obvious, and checks with checkboxes. Writes `plan.md`, which an agent can work from alone. |
-| [`qrspi-test-plan`](./skills/incubator/qrspi-test-plan) | Writes the black-box test cases, in plain words, that guard the scope and the design: one goal case per slice, and exhaustive Given / When / Then cases at each public interface (anything a client depends on, behavior and data). Reads the design and the slices, not `plan.md`, so the tests check the code independently. Lists the expected contract changes, so implement can tell an expected failure from a bug. Writes `test-plan.md`; implement writes the tests from it. |
-| [`qrspi-implement`](./skills/incubator/qrspi-implement) | Works through `plan.md` one slice at a time, and writes the code and the tests for the test cases of `test-plan.md`: a slice is done when its checks and its tests pass. Ticks checkboxes, makes one commit per slice, and changes an existing test only for a listed contract change. Asks you only for the checks by hand. Works in a git worktree, and writes its path to `plan.md`, so a new session finds it. |
-| [`qrspi-pr`](./skills/incubator/qrspi-pr) | Pushes the branch of the worktree and opens a pull request, or updates the one that exists. The task directory is not in the repository, so the description in `pr.md` carries the rules with the tests that prove them, a code walkthrough with the invariants and assumptions at each stop, the rollout and the checks. It checks each permalink before the push. |
+| [`qrspi-question`](./skills/qrspi/qrspi-question) | Turns `task.md` into neutral research questions with the clean room method: it knows the goal, the researcher must not. Finds the affected areas and blind spots (same-shape features, producers and consumers, cascades), asks a fixed set of facets per area, and leak-tests the result. The number of questions comes from coverage, not a quota. |
+| [`qrspi-research`](./skills/qrspi/qrspi-research) | Answers `questions.md` blind, with facts only: every finding cites `file:line` or a URL. Writes `research-draft.md`. You can add a missing question before it hands off. |
+| [`qrspi-research-resolve`](./skills/qrspi/qrspi-research-resolve) | Grades each answer. Only when an answer is weak, contradictory or open does it interview you; you answer or skip each gap. Writes the final `research.md`. Research is done after this step. |
+| [`qrspi-design`](./skills/qrspi/qrspi-design) | Interviews you on the design decisions with the research as evidence, and writes `design.md`. Prefers patterns the code already uses and marks each decision as existing (with the `file:line` that already does it) or new (with the reason). Groups the current state into invariants, assumptions, cascades, dependents and lifecycle. |
+| [`qrspi-structure`](./skills/qrspi/qrspi-structure) | Breaks the design into vertical slices, each with its files, key signatures and a check, plus the invariants and dependents it touches. Writes `structure.md`. |
+| [`qrspi-plan`](./skills/qrspi/qrspi-plan) | Expands each slice into exact changes, code snippets where they are not obvious, and checks with checkboxes. Writes `plan.md`, which an agent can work from alone. |
+| [`qrspi-test-plan`](./skills/qrspi/qrspi-test-plan) | Writes the black-box test cases, in plain words, that guard the scope and the design: one goal case per slice, and exhaustive Given / When / Then cases at each public interface (anything a client depends on, behavior and data). Reads the design and the slices, not `plan.md`, so the tests check the code independently. Lists the expected contract changes, so implement can tell an expected failure from a bug. Writes `test-plan.md`; implement writes the tests from it. |
+| [`qrspi-implement`](./skills/qrspi/qrspi-implement) | Works through `plan.md` one slice at a time, and writes the code and the tests for the test cases of `test-plan.md`: a slice is done when its checks and its tests pass. Ticks checkboxes, makes one commit per slice, and changes an existing test only for a listed contract change. Asks you only for the checks by hand. Works in a git worktree, and writes its path to `plan.md`, so a new session finds it. |
+| [`qrspi-pr`](./skills/qrspi/qrspi-pr) | Pushes the branch of the worktree and opens a pull request, or updates the one that exists. The task directory is not in the repository, so the description in `pr.md` carries the rules with the tests that prove them, a code walkthrough with the invariants and assumptions at each stop, the rollout and the checks. It checks each permalink before the push. |
 
 These skills require:
 
@@ -92,7 +92,7 @@ task.md -> qrspi-lite-question -> qrspi-lite-research -> qrspi-lite-research-res
 - Search and guess agents run on Haiku, research on Sonnet, and each step
   that needs judgment on Opus.
 
-It needs the same skills and subagents as the incubator QRSPI skills, plus the
+It needs the same skills and subagents as the QRSPI skills, plus the
 `qrspi-researcher` subagent from [`agents/`](./agents). The npm package does not
 ship `qrspi-researcher` yet: install it with `./scripts/link-skills.sh` (see
 [Local dev](#local-dev)).
@@ -250,7 +250,7 @@ them with copies. To go back, delete the links
 skills/<bucket>/<skill-name>/SKILL.md
 ```
 
-Buckets are `engineering/`, `productivity/`, `research/`, `incubator/` and `qrspi-lite/` - see
+Buckets are `engineering/`, `productivity/`, `research/`, `qrspi/` and `qrspi-lite/` - see
 [`skills/README.md`](./skills/README.md) for what belongs where. They are for
 humans reading the repo and appear nowhere in how a skill is addressed: the
 skill name comes from its own directory.
