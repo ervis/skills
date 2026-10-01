@@ -26,7 +26,8 @@
     "!skills/**/deprecated/",
     "!skills/**/in-progress/",
     "!skills/draft/",
-    "!skills/**/node_modules/"
+    "!skills/**/node_modules/",
+    "!skills/**/__pycache__/"
   ],
   "engines": {
     "node": ">=18"
