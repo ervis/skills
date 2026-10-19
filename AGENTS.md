@@ -91,6 +91,18 @@ reframing.
 Keep `SKILL.md` under ~500 lines. Past that, split detail into `references/`
 and point at it from the body.
 
+## The three rules of code change
+
+Think and question freely. When you change code:
+
+1. **Goal**: only what I agreed to. This file counts; a ticket says what, not how.
+2. **Transparency**: each change cites its reason - our agreement, or why beyond.
+3. **Done**: only code a failing check demands; pass it by meeting the goal.
+
+A check proves the goal and can fail alone - a test, a type, an eval.
+Never weaken one to pass it. A "how" others depend on is design: get my OK.
+Park ideas for the end. Ask only when blocked.
+
 ## Versioning and publishing
 
 `package.json` carries the version. Do not hand-edit `CHANGELOG.md`. The
