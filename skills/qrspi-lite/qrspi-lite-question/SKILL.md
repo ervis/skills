@@ -5,174 +5,97 @@ description: First step of the QRSPI lite workflow. Turns a task into neutral re
 
 # QRSPI Lite Question
 
-## Dependencies
+If the `simple-english` skill is available, follow it for everything you write for the user.
 
-- **`simple-english`** (required). Follow it for all text that you write for the user. You can find it in `skills/productivity/` of this repository. If it is not available, stop. Tell the user to install it.
-- **`codebase-locator`** (required). This agent does the scan in step 2. You can find it in the `agents/` directory of this repository. If it is not available, stop. Tell the user to install it.
-
-The locator in step 2 and the guess agent in step 6 only search or guess. They need no judgment. If you can choose the model of a sub-agent, start them with Haiku. It costs less, and the result is the same.
-
-This is the first step of QRSPI lite: Question, Research, Design, Structure, Plan, Test plan, Implement, PR.
-
-## The clean room
-
-This step uses the clean room method. Companies used this method to copy a product legally. A dirty team studies the original product and writes a spec. A clean team never sees the original product. The clean team builds only from the spec. A reviewer makes sure that the spec contains nothing from the original product.
-
-In QRSPI:
-
-| Clean room | QRSPI |
-|---|---|
-| Dirty team | You. You know the goal. |
-| The spec | `questions.md`. It is the only thing that crosses the wall. |
-| The reviewer | The leak test. |
-| Clean team | The researcher. It never sees the goal. |
-
-Why: a researcher who knows the goal finds the facts that support the goal. That researcher misses the other facts. A researcher who does not know the goal cannot bend the facts. You must know the goal. Only the goal tells you which facts are necessary.
+This step turns a task into neutral research questions. You know the goal. The researcher must not. A researcher who knows the goal finds the facts that support the goal and misses the other facts. A researcher who does not know the goal cannot bend the facts. You must know the goal, because only the goal tells you which facts are necessary. `questions.md` is the only file that crosses the wall to the researcher.
 
 ## Input
 
-The user starts the skill like this: `qrspi-lite-question <task-dir>`. For example: `qrspi-lite-question ~/wiki/rate-limit`.
+The user gives a task directory: `qrspi-lite-question <task-dir>`.
 
-- **`<task-dir>`.** The first argument. This is the directory for all files of this task. If the user does not give it, ask for it.
-- **`<task-dir>/task.md`.** This file tells what the user wants. It can have any form: a few lines, a ticket, or a link to an issue. If it does not exist, tell the user to write it. Do not change it.
+- **`<task-dir>`** holds all files of this task. If the user does not give it, ask for it.
+- **`<task-dir>/task.md`** tells what the user wants, in any form. If it does not exist, tell the user to write it. Do not change it.
 
 ## 1. Find the concepts
 
-Make a list of the concepts that the task names or needs. For example, take the task "rate limit the public API per plan". Its concepts are: public API requests, client identity, plans, shared storage, and how other systems limit rates.
+List the concepts that the task names or needs. For the task "rate limit the public API per plan", the concepts are: public API requests, client identity, plans, shared storage, and how other systems limit rates.
 
-A concept does not stand alone. It connects to other things in many ways. For example:
-
-- **Lifecycle.** It changes state over time.
-- **Ownership.** Other records own it or depend on it. For example, a saved report belongs to a member. When the member is suspended or deleted, something happens to the report.
-- **Producer and consumer.** It writes data that other code reads, or it reads data that other code writes. For example, the new feature writes to the table of concept A. Concept B reads that table, but no code in A calls B.
-- **Cascade.** A change to it causes a change somewhere else. For example, a foreign key with `ON DELETE CASCADE` deletes the rows of B when a row of A is deleted. Triggers, callbacks, and events can also cause cascades.
-
-Some connections, for example producers, consumers, and cascades, are frequently not in the calls between the code. Thus a search that follows calls does not find them. Step 2 finds their code, and step 3 asks about the connections.
-
-Also name the shape of the work. The shape is the kind of work, without the name of the feature. For example, a register page and a contact form have the same shape: an untrusted user sends a form. Features with the same shape have the same needs, for example input checks, rate limits, and bot protection. Step 2 finds the features that have the same shape.
+Also name the shape of the work: the kind of work, without the name of the feature. A register page and a contact form have the same shape - an untrusted user sends a form. Features with the same shape have the same needs, for example input checks, rate limits, and bot protection.
 
 If the task is too vague for this list, stop. Ask the user to make the task clearer. Do not guess.
 
-Done when each concept is a short noun phrase.
+Done when each concept is a short noun phrase and the shape of the work is named.
 
 ## 2. Find the affected areas
 
-For each concept, find its location in the code. Use `codebase-locator`. Get only paths and names. Do not read the code to learn how it works. That work is research.
+For each concept, find where it lives in the code. Use a search that returns only paths and names - a locator sub-agent if this session has one, otherwise file and symbol search. Do not read the code to learn how it works. That work is research.
 
-Each location that you find is an affected area. In this skill, "area" always means an affected area. Some concepts are not in the code, for example how other systems do something. Such a concept is a web area.
+Each location is an affected area. In this skill, "area" always means an affected area. A concept that is not in the code, for example how other systems do something, is a web area.
 
-Then find the blind spots: related areas that no concept names. Use `codebase-locator` to search for:
+Then find the blind spots: related areas that no concept names. A search that follows calls misses the connections that are not calls - the data links that the facets Producers and consumers, Cascades, Ownership, and Lifecycle (step 4) describe. So search by data instead: look for code that uses the names of each area's data stores (tables, columns, files, caches, or queues), and for cascades on these stores in the schema, the migrations, and the model definitions. Also search for neighbors of each area and for features with the same shape as the work. Add each hit as an area. Mark it as a blind spot.
 
-- **Neighbors.** Code next to each area.
-- **Same shape.** Other features with the same shape as the work, for example the contact form for a register page.
-- **Producers and consumers.** Code that uses the names of the data stores of each area. Data stores are, for example, tables, columns, files, caches, or queues.
-- **Cascades.** Foreign keys, triggers, callbacks, and event handlers that use the names of these data stores. Look in the schema, the migrations, and the model definitions.
+Done when each concept has at least one area and each blind spot is marked.
 
-Add each blind spot as an area. Mark it as a blind spot.
+## 3. Check the size
 
-Done when each concept has one or more areas.
+- More than approximately 10 areas: tell the user. The task can be too large. Offer to split it.
+- Only one area: tell the user. QRSPI can be too much for this task.
 
-## 3. Ask the facets for each area
+Done when the area count is in this range, or the user chose to continue.
 
-For each area, write the questions from this checklist. Do not ask only the questions that the goal makes you think of.
+## 4. Ask the facets for each area
+
+For each area, write a question for every facet. The checklist has two reasons: it finds the facts that the goal did not make you think of, and it gives every area the same facets, so the researcher cannot see which facet matters to you.
 
 For a code area:
 
-| Facet | Question shape |
-|---|---|
-| Flow | How does control get to it? Where does control go next? |
-| Contracts | What calls it? What does it call? |
-| Data | Which data does it read or write? Where does it keep the data? |
-| Data relationships | How does its data relate to other data? For example: foreign keys, associations, join tables, or copies of the same data in other places. |
-| Producers and consumers | Which other code writes the data that it reads? Which other code reads the data that it writes? |
-| Lifecycle | Which states can it have? What moves it from one state to the next state? What runs at each change, for example callbacks, jobs, events, or emails? |
-| Ownership | Which records own it? Which records depend on it? What happens to it when these records change state? For example, the records are suspended, deleted, merged, or moved to another plan. |
-| Cascades | What else changes when it changes or is deleted? For example: database cascades, triggers, callbacks, or events. |
-| Invariants | What must always be true here? Which code makes sure of it? For example: soft delete, audit trails, or records that must not change. |
-| Config | Which settings or environment values change what it does? |
-| Limits | Which limits apply? For example: sizes, rates, timeouts, or dependencies on other services. |
-| Assumptions | What does the code accept as true without a check? For example: state, users, or input. |
-| Errors | What happens when it fails? What happens at the edge cases? |
-| Tests | Which tests check it now? |
-| Precedent | Which other features have the same shape? How did the team build them? Which protections and checks do they have? |
+- **Flow, Contracts, Data, Data relationships, Config, Limits, Errors, Tests.** The names say what to ask.
+- **Lifecycle.** Which states can it have, what moves it between them, and what runs at each change - callbacks, jobs, events, emails?
+- **Producers and consumers.** Which other code writes the data that it reads? Which other code reads the data that it writes?
+- **Ownership.** Which records own it or depend on it? What happens to it when these records change state - suspended, deleted, merged, or moved to another plan?
+- **Cascades.** What else changes when it changes or is deleted - database cascades, triggers, callbacks, or events?
+- **Invariants.** What must always be true, and which code makes sure of it - soft delete, audit trails, or records that must not change?
+- **Assumptions.** What does the code accept as true without a check - state, users, or input?
+- **Precedent.** Which other features have the same shape as the work, and how did the team build them?
 
-For a web area:
+For a web area: **Options** (which approaches or tools exist), **Trade-offs**, **Standards**, and **Use** (which known systems use which option).
 
-| Facet | Question shape |
-|---|---|
-| Options | Which approaches or tools exist? |
-| Trade-offs | What do their docs say about the costs and limits of each option? |
-| Standards | Which specs or standards apply? |
-| Use | Which known systems use which option? |
+Merge or split questions as you see fit. The count is a result, not a target.
 
-Skip a facet only when it clearly does not apply to the area. All facets are necessary for two reasons:
-
-- You get the facts that the goal did not make you think of.
-- Each area gets the same facets. Thus the researcher cannot see which facet is important to you.
-
-Done when each area has a question for each facet that applies.
-
-## 4. Merge and split
-
-- **Merge** two questions when they send the researcher to the same code.
-- **Split** a question when it asks about two things that are not related.
-
-Do not merge or split to get a specific number. The number of questions is a result, not a target.
-
-Done when no two questions overlap and each question asks about one thing.
+Done when each area has a question for each facet, or a one-line reason to skip it. You show the skip reasons to the user in step 8.
 
 ## 5. Write each question neutrally
 
-- **Describe. Do not propose.** "How does X work?" is correct. "How should we change X?" is not correct.
-- **Ask about all the options.** "What shared storage does the app use?" is correct. "Can we use Redis?" is not correct.
-- **Do not put an assumed fact in the question.** "Where does the app check API keys?" assumes that the app checks API keys. "How does the app find out who sent a request?" does not assume this.
-- **Trace a flow.** Do not ask a yes-or-no question.
+- **Describe. Do not propose.** "How does X work?" is correct. "How should we change X?" is not.
+- **Ask about all the options.** "What shared storage does the app use?" is correct. "Can we use Redis?" is not.
+- **Do not put an assumed fact in the question.** "Where does the app check API keys?" assumes that the app checks API keys. "How does the app find out who sent a request?" does not.
+- **Trace a flow. Do not ask a yes-or-no question.**
 
-Tag each area, not each question: `[code]` or `[web]`. All questions of an area have the tag of the area.
+Done when every question passes all four rules.
 
-## 6. Test for leaks
+## 6. Write the files
 
-This test is the reviewer of the clean room. Nothing from the goal can cross the wall.
+Write three files. `questions.md` crosses the wall. The other two stay on your side, for the later steps that know the goal.
 
-Research gives each researcher only one area: the header of `questions.md` and one area section. No researcher sees the full list of areas. Thus test each area alone. The full list of areas can show the goal. That is expected, because no researcher sees it.
-
-For each area:
-
-1. Read only the header and this area section, as its researcher will read them. Find the words that show what we will build or change. Write these words again.
-2. If you can start a sub-agent, give it only the header and this area section. Ask it to guess the task. The sub-agent does not know the goal, thus this test is stronger. If its guess is close, find the words that told it. Then write the questions again.
-
-Also use the reasons (step 8). Each reason says a part of the goal. Look for the words of each reason in the questions, and write them again.
-
-Done when no area section shows what we will build.
-
-## 7. Check the size
-
-- **More than approximately 10 areas.** Tell the user. The task can be too large. Offer to split it.
-- **Only one area.** Tell the user. QRSPI can be too much for this task.
-
-## 8. Write the files
-
-Write `<task-dir>/questions.md`. This file is the spec. It crosses the wall.
-
-Put the questions of each area in one section. Research sends each section to one researcher. Give each area its paths from step 2, so that the researcher does not search for them again. Number the questions across the file, so that each question has one ID.
+**`<task-dir>/questions.md`.** One section per area. Research sends each section to one researcher. Give each area its paths from step 2, so that the researcher does not search for them again. Tag each area, not each question: `[code]` or `[web]`. All questions of an area have the tag of the area. Number the questions across the file, so that each question has one ID.
 
 ```markdown
 # Research questions
 
 Repository: <name>. Paths are relative to the repository root.
 
-## A1 [code] <area name>
+## A1 [code] Request pipeline
 Paths: `app/middleware/`, `app/models/api_key.rb`
 - Q1 <question>
 - Q2 <question>
 
-## A2 [web] <area name>
+## A2 [web] Rate limiting approaches
 - Q3 <question>
 ```
 
-Name each area by what it is. "Request pipeline" is correct. "Request throttling" is not correct, if nothing in the code throttles requests now.
+Name each area by what it is. "Request pipeline" is correct. "Request throttling" is not, if nothing in the code throttles requests now.
 
-Write `<task-dir>/question-sources.md`. This file stays on your side of the wall. Design reads it to know why each question exists:
+**`<task-dir>/question-sources.md`.** Where each question came from: its concept, its area, its facet, and whether the area was a concept or a blind spot. Design reads it to connect each fact to its concept, area, and facet.
 
 ```markdown
 # Question sources
@@ -180,11 +103,11 @@ Write `<task-dir>/question-sources.md`. This file stays on your side of the wall
 | Q | Concept | Area | Facet | From |
 |---|---------|------|-------|------|
 | Q1 | client identity | A1 app/middleware/ | Flow | concept |
-| Q2 | shared storage | A3 config/ | Data | concept |
-| Q3 | request logging | A4 app/logging/ | Contracts | blind spot |
+| Q2 | client identity | A1 app/middleware/ | Assumptions | concept |
+| Q3 | how other systems limit rates | A2 web | Options | concept |
 ```
 
-Write `<task-dir>/question-reasons.md`. This file also stays on your side of the wall. For each question, it tells why you need the answer: the decision or the risk of the task that the answer serves. The later steps that know the goal use it. Research never sees it.
+**`<task-dir>/question-reasons.md`.** Why you need each answer: the decision or the risk of the task that the answer serves. For a question that comes only from the facet checklist, write "Coverage: <facet>". A weak reason is never a reason to remove a question. These questions find the facts that the goal did not make you think of.
 
 ```markdown
 # Question reasons
@@ -192,22 +115,36 @@ Write `<task-dir>/question-reasons.md`. This file also stays on your side of the
 | Q | Why we need the answer |
 |---|---|
 | Q1 | Decides which request field identifies the client for the limit |
-| Q2 | Decides where the counters are kept, so that all servers share them |
-| Q3 | Coverage: Contracts |
+| Q2 | Coverage: Assumptions |
+| Q3 | Decides which approach the design follows |
 ```
 
-Some questions come only from the facet checklist, and no decision of the task needs them yet. Write "Coverage: <facet>" for them. A weak reason is never a reason to remove a question. These questions find the facts that the goal did not make you think of.
+Done when every question has a row in both tables.
 
-Show the user `questions.md`, the sources table, and the reasons. The table shows why the number of questions is what it is. The reasons show why each question matters. Check with the user that each reason is correct. Wait for approval.
+## 7. Test for leaks
+
+Nothing from the goal can cross the wall. Research gives each researcher only the header of `questions.md` and one area section, so test each area alone. The full list of areas can show the goal. That is expected, because no researcher sees the full list.
+
+For each area:
+
+1. Read only the header and this area section, as its researcher will read them. Find the words that show what we will build or change. Reword them.
+2. If you can start a sub-agent, give it only the header and this area section. Ask it to guess the task. It does not know the goal, so this test is stronger than your own reading. If its guess is close, find the words that told it, and reword the questions.
+3. Look for the words of each reason in `question-reasons.md` in the area's questions. Each reason says a part of the goal. Reword the questions that carry these words.
+
+Done when no area section shows what we will build.
+
+## 8. Get approval
+
+Show the user `questions.md`, the sources table, the reasons, and the skip reasons from step 4. The sources show why the number of questions is what it is. The reasons show why each question matters. Check with the user that each reason is correct.
 
 Done when the user approves the questions.
 
 ## 9. Hand off
 
-Tell the user: "Next: run `qrspi-lite-research` with `<task-dir>`, in a new session, with Sonnet." Research only sends out work, so it needs no larger model. A new session does not know the goal.
+Tell the user: "Next: run `qrspi-lite-research` with `<task-dir>`, in a new session." A new session does not know the goal.
 
 # Rules
 
 - Research reads only `questions.md`. Never give research `task.md`, `question-sources.md`, or `question-reasons.md`.
-- Do not change `questions.md` after approval.
+- After approval, this step does not change `questions.md`. Only the research step adds to it, when the user asks a new question there; those questions carry the `[user]` tag.
 - Sometimes you cannot ask a question without showing the goal. Then tell the user. Do not hide the problem with a vague question.
