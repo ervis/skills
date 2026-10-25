@@ -4,3 +4,5 @@ node_modules
 scratchpad/
 __pycache__/
 *.pyc
+.scratchpad
+.notes
