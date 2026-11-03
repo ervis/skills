@@ -24,6 +24,7 @@ subagents and skills, and stop if one is missing (see [QRSPI](#qrspi)).
 | [`brainstorm`](./skills/productivity/brainstorm) | Runs a structured brainstorm with a framework picked to fit: starbursting, QFT, question burst, pre-mortem, assumption mapping, 5 whys or six thinking hats. For scoping research it chains starbursting, pre-mortem and assumption mapping, then QFT. Saves the result to the vault under `brainstorm/`. |
 | [`caveman`](./skills/productivity/caveman) | Ultra-terse reply mode that cuts about 75% of tokens by dropping filler while keeping full technical accuracy. Stays on until you say "stop caveman" or "normal mode". |
 | [`daily-report`](./skills/productivity/daily-report) | Reports what you worked on today as one table: your Claude Code and Codex sessions grouped by project, notes created or edited in the vault, and your GitHub PRs and issues, with links. Sources it cannot read are listed as skipped. Read-only, and the same format in any session. |
+| [`pair-thinking`](./skills/productivity/pair-thinking) | Explores a problem or an idea with you as a peer, before anything gets built. Reads your intent, researches as it goes, brings its own ideas and pushes back, and makes abstract points concrete with real cases. Ends with the mental model, the questions ready for grilling, and the open threads. |
 | [`simple-english`](./skills/productivity/simple-english) | Writes responses in ASD-STE100 Simplified Technical English: short sentences, active voice, one idea per sentence, simple words. |
 
 ### Research
@@ -142,15 +143,24 @@ npx @ervis/skills@latest --dry-run
 [Matt Pocock's skills](https://github.com/mattpocock/skills) cover engineering
 workflows this package does not - TDD, diagnosing bugs, resolving merge
 conflicts, domain modelling - and are worth installing alongside this package
-rather than instead of it:
+rather than instead of it. [pstack](https://github.com/cursor/plugins/tree/main/pstack)
+by poteto adds design and review workflows such as `architect` and `arena`.
+
+In Claude Code, install both as plugins:
 
 ```bash
-npx skills@latest add mattpocock/skills
+claude plugin install mattpocock-skills@claude-plugins-official
+claude plugin marketplace add cursor/plugins
+claude plugin install pstack@cursor-plugins
 ```
 
-The installer lets you pick which skills to take and which agents to install
-them on. This writes them into your repo as plain files, the same way
-`@ervis/skills` does, so both sets stay editable and neither manages the other.
+Plugins prefix their skills (`mattpocock-skills:tdd`, `pstack:tdd`), so the
+skills that both sets have, such as `tdd` and `teach`, do not clash. pstack
+also needs its plugin layout: its skills read a shared adapter doc and call
+pstack subagents, so it does not work as loose skill files.
+
+Codex has no plugins. There, install Matt's skills with npm
+(`npx skills@latest add mattpocock/skills`). pstack ships only for Claude Code.
 
 ### Flags
 
@@ -264,19 +274,26 @@ Subagents live beside `skills/` at `agents/<name>/AGENT.md`.
 ./scripts/list-skills.sh    # every SKILL.md in the repo
 ./scripts/check-skills.sh   # frontmatter and name/dir match
 ./scripts/link-skills.sh    # install locally as symlinks
-./scripts/setup-skills.sh    # install Matt's and these skills with npm
+./scripts/setup-skills.sh   # install Matt's skills, pstack, and these skills
 ```
 
-`setup-skills.sh` installs Matt Pocock's published skills (with
-`npx skills add mattpocock/skills`) and the skills of this checkout (with
-`bin/install.js`, the `@ervis/skills` installer). `--agent=` picks where:
-`claude` (the default) installs into `~/.claude/skills` and the subagents into
-`~/.claude/agents`, `codex` (or `chatgpt`) into `~/.agents/skills`, and
-`--agent=claude,codex` does both. For
-`claude` it first uninstalls the `mattpocock-skills` Claude Code plugin, so the
-same skills do not load twice. Matt's skills that are already there are left alone. The
-`@ervis/skills` installer updates its own earlier copies and skips anything
-else. `--force` installs everything again over what is there.
+`setup-skills.sh` installs Matt Pocock's skills, pstack, and the skills of
+this checkout (with `bin/install.js`, the `@ervis/skills` installer).
+`--agent=` picks where:
+
+- `claude` (the default) installs Matt's skills and pstack as Claude Code
+  plugins (see [Complementary skills](#complementary-skills)), and this
+  checkout's skills into `~/.claude/skills` and the subagents into
+  `~/.claude/agents`. It first removes the npm copies of Matt's skills from
+  `~/.claude/skills`, only the ones the skills lock file says came from
+  `mattpocock/skills`, so the same skills do not load twice.
+- `codex` (or `chatgpt`) installs Matt's skills with npm and this checkout's
+  skills into `~/.agents/skills`. pstack is skipped.
+- `--agent=claude,codex` does both.
+
+Plugins and skills that are already there are left alone. The `@ervis/skills`
+installer updates its own earlier copies and skips anything else. `--force`
+updates the plugins and installs the skills again over what is there.
 
 Run `check-skills.sh` before pushing. It catches the failures that are silent
 and annoying to debug later: a skill or published subagent whose frontmatter
