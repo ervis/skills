@@ -101,7 +101,29 @@ ship `qrspi-researcher` yet: install it with `./scripts/link-skills.sh` (see
 
 ## Install
 
-For a new laptop. One command, no clone, no npm account.
+### Claude Code plugin
+
+This repo is also a Claude Code plugin marketplace, `ervis`. Its
+`skills` plugin has a hand-picked set of skills: `pair-thinking` and
+`simple-english`. To install it:
+
+```bash
+claude plugin marketplace add ervis/skills
+claude plugin install skills@ervis
+```
+
+In a session, `/plugin marketplace add ervis/skills` and
+`/plugin install skills@ervis` do the same. The skills load with the
+plugin prefix, for example `skills:pair-thinking`.
+
+To add or remove a skill, edit the `skills` list of the plugin in
+[`.claude-plugin/marketplace.json`](./.claude-plugin/marketplace.json). Only
+the listed skill directories load. Then run `claude plugin validate .`.
+
+### npm
+
+For a new laptop. One command, no clone, no npm account. It installs every
+skill, for Claude Code and for Codex.
 
 ### Prerequisites
 

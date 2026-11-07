@@ -1,0 +1,29 @@
+{
+  "name": "ervis",
+  "owner": {
+    "name": "Ervis Zyka",
+    "email": "erviszyka@gmail.com"
+  },
+  "description": "Hand-picked agent skills by Ervis Zyka.",
+  "plugins": [
+    {
+      "name": "skills",
+      "source": "./",
+      "description": "Thinking and writing skills: pair-thinking explores an idea with you as a peer, simple-english writes in ASD-STE100 Simplified Technical English.",
+      "category": "productivity",
+      "keywords": [
+        "skills",
+        "thinking",
+        "writing",
+        "simple-english",
+        "plain-english"
+      ],
+      "license": "MIT",
+      "repository": "https://github.com/ervis/skills",
+      "skills": [
+        "./skills/productivity/pair-thinking",
+        "./skills/productivity/simple-english"
+      ]
+    }
+  ]
+}
