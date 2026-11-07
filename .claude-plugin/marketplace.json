@@ -7,7 +7,7 @@
   "description": "Hand-picked agent skills by Ervis Zyka.",
   "plugins": [
     {
-      "name": "skills",
+      "name": "ervis-skills",
       "source": "./",
       "description": "Thinking and writing skills: pair-thinking explores an idea with you as a peer, simple-english writes in ASD-STE100 Simplified Technical English.",
       "category": "productivity",
