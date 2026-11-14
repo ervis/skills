@@ -27,6 +27,7 @@ subagents and skills, and stop if one is missing (see [QRSPI](#qrspi)).
 | [`pair-thinking`](./skills/productivity/pair-thinking) | Explores a problem or an idea with you as a peer, before anything gets built. Reads your intent, researches as it goes, brings its own ideas and pushes back, and makes abstract points concrete with real cases. Ends with the mental model, the questions ready for grilling, and the open threads. |
 | [`setup`](./skills/productivity/setup) | Writes the settings file that the other skills read, creates the folders where they keep their config and data, and lets the agent write there with no permission prompts in Claude Code or Codex. |
 | [`simple-english`](./skills/productivity/simple-english) | Writes responses in ASD-STE100 Simplified Technical English: short sentences, active voice, one idea per sentence, simple words. |
+| [`youtube-transcript`](./skills/productivity/youtube-transcript) | Downloads the transcript of a YouTube video with `yt-dlp`, keeps it in its data folder from the settings file, and answers your questions about it. Each claim links to the timestamp in the video. Says so when the video does not answer the question. |
 
 ### Research
 
