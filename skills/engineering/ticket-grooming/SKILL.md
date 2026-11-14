@@ -7,6 +7,8 @@ description: Groom a JIRA/GitHub ticket, issue, user story, or spec until a codi
 
 If the `simple-english` skill is available, follow it for everything you write for the user.
 
+Read `~/.config/ervis-skills/settings.toml` at the start, unless you read it already in this session. If it is not there, go on without it. In this skill, `<section.key>` is a value from that file: for example, `<paths.data>` is the `data` key of `[paths]`.
+
 A ticket is ready when a competent coding agent could implement it end to end without asking anyone a question. That is the only test, and it is harsher than it sounds: a well-written ticket that leaves one real decision open fails it, and a scrappy one that closes them all passes.
 
 Your job is to find the decisions nobody has made, settle what you can, and ask about what is left.

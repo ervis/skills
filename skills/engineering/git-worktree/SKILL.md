@@ -7,6 +7,8 @@ description: Opens a git worktree for a branch, so the work happens in a separat
 
 If the `simple-english` skill is available, follow it for everything you write for the user.
 
+Read `~/.config/ervis-skills/settings.toml` at the start, unless you read it already in this session. If it is not there, go on without it. In this skill, `<section.key>` is a value from that file: for example, `<paths.data>` is the `data` key of `[paths]`.
+
 A worktree is a second checkout of the same repository, on its own branch. The work in the worktree does not touch the main checkout. Thus the user can continue to work in the main checkout, and many tasks can run at the same time.
 
 Make the worktree with `git worktree` itself. Then it is always in the location of this skill, and the same on each harness.

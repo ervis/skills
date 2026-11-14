@@ -5,6 +5,8 @@ description: Write responses in ASD-STE100 Simplified Technical English - short 
 
 # Global Instructions
 
+Read `~/.config/ervis-skills/settings.toml` at the start, unless you read it already in this session. If it is not there, go on without it. In this skill, `<section.key>` is a value from that file: for example, `<paths.data>` is the `data` key of `[paths]`.
+
 ## Communication Style
 
 Write all responses in ASD-STE100 Simplified Technical English:

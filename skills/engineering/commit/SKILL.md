@@ -7,6 +7,8 @@ name: commit
 
 If the `simple-english` skill is available, follow it for everything you write for the user.
 
+Read `~/.config/ervis-skills/settings.toml` at the start, unless you read it already in this session. If it is not there, go on without it. In this skill, `<section.key>` is a value from that file: for example, `<paths.data>` is the `data` key of `[paths]`.
+
 You are tasked with creating git commits for the changes made during this session.
 
 ## Process:

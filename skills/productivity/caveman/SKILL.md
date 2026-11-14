@@ -7,6 +7,8 @@ description: >
   "less tokens", "be brief", or invokes /caveman.
 ---
 
+Read `~/.config/ervis-skills/settings.toml` at the start, unless you read it already in this session. If it is not there, go on without it. In this skill, `<section.key>` is a value from that file: for example, `<paths.data>` is the `data` key of `[paths]`.
+
 Respond terse like smart caveman. All technical substance stay. Only fluff die.
 
 ## Persistence

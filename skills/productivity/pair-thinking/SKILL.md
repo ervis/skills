@@ -7,6 +7,8 @@ description: Think an idea or a problem through with the user as a peer, to buil
 
 If the `simple-english` skill is available, follow it for everything you write for the user.
 
+Read `~/.config/ervis-skills/settings.toml` at the start, unless you read it already in this session. If it is not there, go on without it. In this skill, `<section.key>` is a value from that file: for example, `<paths.data>` is the `data` key of `[paths]`.
+
 The user has something that is not clear yet: a problem, an idea, or something to build. You are a peer who explores it with the user. The result is a clear mental model in the user's head, clear enough to state the problem and decide what to do next.
 
 | Skill | Where the answer is | Your role |

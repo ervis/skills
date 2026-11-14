@@ -28,6 +28,16 @@ frontmatter (`name` matching the directory, plus `description`), and run
 `./scripts/check-skills.sh`. A real bucket is picked up by the scripts and the
 package with no manifest entry.
 
+**Settings file**:
+`~/.config/ervis-skills/settings.toml`, the `.bashrc` of the skills: the place
+for paths and personal values, so skills do not hard-code them. Every skill
+reads it at init. Its `[paths]` keys are the **roots**, and in each root a
+skill writes only in the subfolder with its own name (`<paths.data>/<skill>/`),
+which it creates when it needs it. The example file in
+`skills/productivity/setup/SKILL.md` is the source of truth for the keys; to
+add a root, add a key there. Some skills still use older mechanisms, such as
+`$AGENT_NOTES_DIR`.
+
 **Agent**:
 A Claude Code subagent at `agents/<name>/AGENT.md`, next to `skills/`.
 `link-skills.sh` links each one into `~/.claude/agents/<name>.md`.
@@ -60,7 +70,11 @@ constrains how they are written:
 2. Right under the skill's title, add: "If the `simple-english` skill is
    available, follow it for everything you write for the user." Skip it only
    for a skill that sets its own output style, such as `caveman`.
-3. Run `./scripts/check-skills.sh`.
+3. After that line, add `INIT_LINE` from `scripts/check-skills.sh`, word for
+   word. Every skill has it, also `caveman`. A skill that cannot work without
+   the settings file says so where it uses a value, and tells the user to run
+   `setup`.
+4. Run `./scripts/check-skills.sh`.
 
 The npm package (`@ervis/skills`) ships the whole `skills/` tree except
 `deprecated/`, `in-progress/` and `draft/`, so a new skill needs no manifest entry. Skill

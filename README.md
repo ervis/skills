@@ -25,6 +25,7 @@ subagents and skills, and stop if one is missing (see [QRSPI](#qrspi)).
 | [`caveman`](./skills/productivity/caveman) | Ultra-terse reply mode that cuts about 75% of tokens by dropping filler while keeping full technical accuracy. Stays on until you say "stop caveman" or "normal mode". |
 | [`daily-report`](./skills/productivity/daily-report) | Reports what you worked on today as one table: your Claude Code and Codex sessions grouped by project, notes created or edited in the vault, and your GitHub PRs and issues, with links. Sources it cannot read are listed as skipped. Read-only, and the same format in any session. |
 | [`pair-thinking`](./skills/productivity/pair-thinking) | Explores a problem or an idea with you as a peer, before anything gets built. Reads your intent, researches as it goes, brings its own ideas and pushes back, and makes abstract points concrete with real cases. Ends with the mental model, the questions ready for grilling, and the open threads. |
+| [`setup`](./skills/productivity/setup) | Writes the settings file that the other skills read, creates the folders where they keep their config and data, and lets the agent write there with no permission prompts in Claude Code or Codex. |
 | [`simple-english`](./skills/productivity/simple-english) | Writes responses in ASD-STE100 Simplified Technical English: short sentences, active voice, one idea per sentence, simple words. |
 
 ### Research
@@ -153,6 +154,10 @@ Each subagent lands as one file, for example
 `~/.claude/agents/codebase-locator.md`, with the marker as a comment line in
 its frontmatter: `# Managed by @ervis/skills; re-run the installer to update.`
 The marker is how a later run knows the copy is its own.
+
+After the install, run the `setup` skill one time in an agent session. It
+writes `~/.config/ervis-skills/settings.toml`, which the skills read at init,
+and lets the agent write to the folders that it names.
 
 To see what it would do first, without touching anything:
 
