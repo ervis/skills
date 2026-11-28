@@ -105,7 +105,9 @@ def main():
     if meta.get("_type") == "playlist":
         sys.exit("This URL is a playlist. Give the URL of one video.")
 
-    video_dir = os.path.join(opts.out_dir, meta["id"])
+    # The data root in the init file is written with ~, and a quoted "~/..."
+    # reaches us unexpanded.
+    video_dir = os.path.join(os.path.expanduser(opts.out_dir), meta["id"])
     target = os.path.join(video_dir, "transcript.md")
     if os.path.exists(target):
         print(target)
