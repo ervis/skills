@@ -25,7 +25,9 @@ subagents and skills, and stop if one is missing (see [QRSPI](#qrspi)).
 | [`caveman`](./skills/productivity/caveman) | Ultra-terse reply mode that cuts about 75% of tokens by dropping filler while keeping full technical accuracy. Stays on until you say "stop caveman" or "normal mode". |
 | [`daily-report`](./skills/productivity/daily-report) | Reports what you worked on today as one table: your Claude Code and Codex sessions grouped by project, notes created or edited in the vault, and your GitHub PRs and issues, with links. Sources it cannot read are listed as skipped. Read-only, and the same format in any session. |
 | [`pair-thinking`](./skills/productivity/pair-thinking) | Explores a problem or an idea with you as a peer, before anything gets built. Reads your intent, researches as it goes, brings its own ideas and pushes back, and makes abstract points concrete with real cases. Ends with the mental model, the questions ready for grilling, and the open threads. |
+| [`setup`](./skills/productivity/setup) | Asks for your global settings and writes them to the init file `~/.ezskills/config/init.md`, adds a one-line rule so every session reads it, creates the folders, and lets the agent write there with no permission prompts in Claude Code or Codex. |
 | [`simple-english`](./skills/productivity/simple-english) | Writes responses in ASD-STE100 Simplified Technical English: short sentences, active voice, one idea per sentence, simple words. |
+| [`youtube-transcript`](./skills/productivity/youtube-transcript) | Downloads the transcript of a YouTube video with `yt-dlp`, keeps it in its data folder from the init file, and answers your questions about it. Each claim links to the timestamp in the video. Says so when the video does not answer the question. |
 
 ### Research
 
@@ -103,18 +105,22 @@ ship `qrspi-researcher` yet: install it with `./scripts/link-skills.sh` (see
 
 ### Claude Code plugin
 
-This repo is also a Claude Code plugin marketplace, `ervis`. Its
-`ervis-skills` plugin has a hand-picked set of skills: `pair-thinking` and
+This repo is also a Claude Code plugin marketplace, `ervis`. Its `ez`
+plugin has a hand-picked set of skills: `pair-thinking`, `setup` and
 `simple-english`. To install it:
 
 ```bash
 claude plugin marketplace add ervis/skills
-claude plugin install ervis-skills@ervis
+claude plugin install ez@ervis
 ```
 
 In a session, `/plugin marketplace add ervis/skills` and
-`/plugin install ervis-skills@ervis` do the same. The skills load with the
-plugin prefix, for example `ervis-skills:pair-thinking`.
+`/plugin install ez@ervis` do the same. The skills load with the plugin
+prefix, for example `/ez:pair-thinking`. Then run `/ez:setup` once, and start
+a new session.
+
+The plugin was called `ervis-skills` before. If you have that one, run
+`claude plugin uninstall ervis-skills@ervis` and install `ez@ervis`.
 
 To add or remove a skill, edit the `skills` list of the plugin in
 [`.claude-plugin/marketplace.json`](./.claude-plugin/marketplace.json). Only
@@ -153,6 +159,13 @@ Each subagent lands as one file, for example
 `~/.claude/agents/codebase-locator.md`, with the marker as a comment line in
 its frontmatter: `# Managed by @ervis/skills; re-run the installer to update.`
 The marker is how a later run knows the copy is its own.
+
+After the install, run the `setup` skill one time in an agent session. It
+asks for your global settings, writes them to the init file
+`~/.ezskills/config/init.md`, adds a one-line rule to the harness so that every
+session reads that file, and lets the agent write to the folders the skills
+own in `~/.ezskills/` (`data/`, `state/`, `cache/`). Edit the init file at any time: the next
+session reads the new values.
 
 To see what it would do first, without touching anything:
 

@@ -28,6 +28,31 @@ frontmatter (`name` matching the directory, plus `description`), and run
 `./scripts/check-skills.sh`. A real bucket is picked up by the scripts and the
 package with no manifest entry.
 
+**Init file**:
+`~/.ezskills/config/init.md`: one file the user owns, with their paths and
+personal values, so skills do not hard-code them. The `setup` skill writes it
+and adds a one-line rule to the harness (`~/.claude/rules/ezskills.md`, a
+block in `~/.codex/AGENTS.md`) that tells the agent to read it before it uses
+a skill. The rule points to the file and does not copy it, so an edit takes
+effect with no new setup run. Skills do not read the file themselves.
+
+`## global` holds the **roots**. `data`, `state` and `cache` are the folders
+the skills own, in `~/.ezskills/` with the XDG Base Directory kinds as
+subfolders, so each can move to its XDG folder later by a change of its value
+only. `vault` (the user's notes vault) holds results the user keeps and reads,
+and `worktrees` holds git worktrees. A skill uses a root only through its key
+(`<data>`), never a fixed path, and writes only in the subfolder with its own
+name (`<data>/<skill>/`), which it creates when it needs it. Logs are the
+exception: they belong to a run, in `<state>/logs/<time>_<agent>_<session id>/`.
+
+Settings of one skill go under `## skills`, in a `### <skill>` section of
+`- key: value` lines, and a skill refers to one as `<skill.key>`. No skill has
+one yet, so the template has no `## skills` section; add it with the first.
+
+The example file in `skills/productivity/setup/SKILL.md` is the source of
+truth for the global keys; to add one, add it there. Some skills still use
+older mechanisms, such as `$AGENT_NOTES_DIR`.
+
 **Agent**:
 A Claude Code subagent at `agents/<name>/AGENT.md`, next to `skills/`.
 `link-skills.sh` links each one into `~/.claude/agents/<name>.md`.
@@ -60,7 +85,12 @@ constrains how they are written:
 2. Right under the skill's title, add: "If the `simple-english` skill is
    available, follow it for everything you write for the user." Skip it only
    for a skill that sets its own output style, such as `caveman`.
-3. Run `./scripts/check-skills.sh`.
+3. Where the skill uses a setting from the init file, name it and its
+   default in the same place, for example: "`<data>` is the `data` setting of
+   `~/.ezskills/config/init.md`, or `~/.ezskills/data` if it is not set." The
+   skill then works when `setup` never ran. A setting with no safe default,
+   such as a notes vault, says to ask the user and to suggest `setup`.
+4. Run `./scripts/check-skills.sh`.
 
 The npm package (`@ervis/skills`) ships the whole `skills/` tree except
 `deprecated/`, `in-progress/` and `draft/`, so a new skill needs no manifest entry. Skill

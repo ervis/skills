@@ -5,10 +5,14 @@ set -euo pipefail
 #   - every SKILL.md has name + description frontmatter
 #   - the frontmatter name matches its directory name (harnesses key off the
 #     directory, so a mismatch installs a skill under a name nobody expects)
+#   - no SKILL.md still has OLD_INIT_LINE: skills get their settings from the
+#     init file through the rule that setup writes (see "Init file" in AGENTS.md)
 #   - every subagent the installer publishes has name + description, with the
 #     name matching its directory (Claude Code ignores an agent without a name)
 
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
+OLD_INIT_LINE='Read `~/.config/ervis-skills/settings.toml` at the start'
+
 cd "$REPO"
 fail=0
 
@@ -27,6 +31,9 @@ while IFS= read -r skill_md; do
   [ -n "$name" ] || { echo "FAIL $skill_md: missing 'name'"; fail=1; }
   [ -n "$desc" ] || { echo "FAIL $skill_md: missing 'description'"; fail=1; }
   [ "$name" = "$base" ] || { echo "FAIL $skill_md: name '$name' != directory '$base'"; fail=1; }
+  if grep -qF "$OLD_INIT_LINE" "$skill_md"; then
+    echo "FAIL $skill_md: has the old settings.toml init line, remove it (see \"Init file\" in AGENTS.md)"; fail=1
+  fi
 
 done < <(find skills -name SKILL.md -not -path '*/node_modules/*' \
   -not -path 'skills/draft/*' | sort)
