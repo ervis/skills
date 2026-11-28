@@ -7,8 +7,6 @@ description: Report what the user worked on today, as one flat table built from 
 
 If the `simple-english` skill is available, follow it for everything you write for the user.
 
-Read `~/.config/ervis-skills/settings.toml` at the start, unless you read it already in this session. If it is not there, go on without it. In this skill, `<section.key>` is a value from that file: for example, `<paths.data>` is the `data` key of `[paths]`.
-
 The report is a fixed format: one heading, one table, one `Skipped:` line. The
 user reads it in more than one place - a plain agent session in any directory,
 or a supervisor session whose own instructions add a way to address the user

@@ -7,8 +7,6 @@ description: Teach or explain an idea so the user can run it as a model in their
 
 If the `simple-english` skill is available, follow it for everything you write for the user.
 
-Read `~/.config/ervis-skills/settings.toml` at the start, unless you read it already in this session. If it is not there, go on without it. In this skill, `<section.key>` is a value from that file: for example, `<paths.data>` is the `data` key of `[paths]`.
-
 **Goal:** the user can rebuild the idea alone, also a month later.
 
 ## A model you can run

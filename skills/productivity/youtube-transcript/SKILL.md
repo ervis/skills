@@ -7,19 +7,17 @@ description: Download the transcript of a YouTube video and answer questions abo
 
 If the `simple-english` skill is available, follow it for everything you write for the user.
 
-Read `~/.config/ervis-skills/settings.toml` at the start, unless you read it already in this session. If it is not there, go on without it. In this skill, `<section.key>` is a value from that file: for example, `<paths.data>` is the `data` key of `[paths]`.
-
 You get the transcript of a YouTube video. Then you answer the questions of the user from that transcript. The transcript is the source of truth. You did not watch the video, so each answer comes from what the speakers say in it.
 
 ## 1. Get the transcript
 
-Run the bundled script with the video URL:
+`<data>` is the `data` setting of `~/.ezskills/config/init.md`, or `~/.ezskills/data` if it is not set. Run the bundled script with the video URL:
 
 ```sh
-python3 -I <skill dir>/scripts/fetch_transcript.py "<url>" --out-dir "<paths.data>/youtube-transcript"
+python3 -I <skill dir>/scripts/fetch_transcript.py "<url>" --out-dir "<data>/youtube-transcript"
 ```
 
-- The script saves the transcript in `<paths.data>/youtube-transcript/<video id>/transcript.md`. Other skills can find the transcripts there. If the settings file does not exist, or the agent cannot write to that folder, tell the user to run the `setup` skill, and stop.
+- The script saves the transcript in `<data>/youtube-transcript/<video id>/transcript.md`. Other skills can find the transcripts there. If the agent cannot write to that folder, tell the user to run the `setup` skill, and stop.
 - The script prints the path of `transcript.md`. If that file exists from an earlier run, the script downloads nothing.
 - By default, the script takes the captions in the spoken language of the video. Captions that a person wrote come first, automatic captions second. Use `--lang <code>` only when the user asks for a different language.
 

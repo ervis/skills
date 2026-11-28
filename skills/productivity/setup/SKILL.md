@@ -1,60 +1,99 @@
 ---
 name: setup
-description: Set up the skills home - the settings file `~/.config/ervis-skills/settings.toml` that every ervis-skills skill reads at init, and the folders that it names - and give the agent write access to the folders with no permission prompts. Use when the user says "setup", "set up ervis-skills", or "set up the skills home", when a skill cannot find the settings file or cannot write to its folder, or when the user changes a path in the settings file.
+description: Set up ezskills - ask the user for the global settings, write them to the init file `~/.ezskills/config/init.md`, add a rule that makes every session read that file, create the folders that it names, and give the agent write access to the folders that the skills own, with no permission prompts. Use when the user says "setup", "set up ezskills", or "set up the skills", or when a skill cannot write to one of its folders.
 ---
 
 # Setup
 
 If the `simple-english` skill is available, follow it for everything you write for the user.
 
-Read `~/.config/ervis-skills/settings.toml` at the start, unless you read it already in this session. If it is not there, go on without it. In this skill, `<section.key>` is a value from that file: for example, `<paths.data>` is the `data` key of `[paths]`.
-
-The settings file works like a `.bashrc` for the skills of ervis-skills. Every skill reads it at init, so the skills do not hard-code paths or personal values. Its own path is the only fixed path.
-
-## The settings file
-
-```toml
-# Read by every ervis-skills skill at init. Run the setup skill after you change [paths].
-
-[paths]
-# Settings that the user picks. This file stays in ~/.config/ervis-skills/
-# even if you change this path.
-config = "/home/<user>/.config/ervis-skills"
-# Files that a skill makes and keeps, for example transcripts.
-data = "/home/<user>/.local/share/ervis-skills"
-```
-
-Each value of `[paths]` is a **root**: an absolute path to a folder where skills keep their files, each skill in a subfolder with its name. The user can change a root, or add other sections and keys.
+The init file `~/.ezskills/config/init.md` holds the settings of the user for all ezskills skills. A one-line rule in the harness tells the agent to read it before it uses one of the skills. The rule points to the file and does not copy it, so a change to the file takes effect with no new run of this skill. Each skill has its own default for each setting that it uses, so the file needs only the values that the user wants.
 
 Safe to run again.
 
-## 1. Write the settings file and create the roots
+## The home folder
 
-If the settings file does not exist, write it from the example above, with the real home folder in place of `/home/<user>`. If it exists, keep all its values and keys, and add only the keys of the example that are missing.
+All files of ezskills are in `~/.ezskills/`. Its subfolders follow the XDG Base Directory kinds, so that each kind can move to its own XDG folder later with no change to the skills:
 
-Then create each root.
+| Folder | Kind | XDG folder for a later move |
+|---|---|---|
+| `config/` | The init file. The user edits it and can keep it in dotfiles. | `~/.config/ezskills/` |
+| `data/` | Files that the skills keep and can make again. | `~/.local/share/ezskills/` |
+| `state/` | Files that belong to this machine only, such as history and logs. | `~/.local/state/ezskills/` |
+| `cache/` | Files that are safe to delete at any time. | `~/.cache/ezskills/` |
 
-Done when the file has each key of the example and each root exists.
+## The init file
 
-## 2. Give write access
+```markdown
+# ezskills init
+
+Settings for the ezskills skills. Change them at any time.
+A skill uses its own default for a setting that is not here.
+
+## global
+
+- data: ~/.ezskills/data
+- state: ~/.ezskills/state
+- cache: ~/.ezskills/cache
+- vault: ~/vaults/ervis
+- worktrees: ~/wt
+```
+
+`## global` holds the **roots**: folders that the skills share. In each root, a skill writes only in the subfolder with its own name, for example `<data>/<skill>/`. A skill uses a root only through its key, such as `<data>`, and never through a fixed path.
+
+Logs are the exception, because a log belongs to one run and not to one skill. A run writes its logs in `<state>/logs/<time>_<agent>_<session id>/`, for example `<state>/logs/2026-11-28T10-15_claude_<session id>/`. The time comes first, so the folders sort in time order. The first run that writes a log creates the folder.
+
+- `data`, `state`, `cache`: the folders that the skills own, of the kinds in the table above.
+- `vault`: the notes vault of the user, for results that the user keeps and reads.
+- `worktrees`: the git worktrees that skills open.
+
+`## skills` holds the settings of a single skill, in a `### <skill>` section of `- key: value` lines. A skill refers to a setting as `<skill.key>`, and gives its default where it uses it. The example has no `## skills` section. Do not add one: the user adds it when a skill has a setting.
+
+Paths start with `~`, so the same file works on each operating system. Where a config file needs an absolute path, expand `~` to the home folder of the user.
+
+## The rule
+
+```markdown
+Before you use any ezskills skill, read `~/.ezskills/config/init.md` in full, unless you read it already in this session. It has the user's settings for those skills.
+```
+
+## 1. Write the init file
+
+Ask the user for the `## global` values. If the session has a tool for questions with options, use it. Otherwise ask in plain text.
+
+1. Show each `## global` key with its value: the value in the init file if the file exists, else the default from the example. Then ask one question, with the options "Use these values" and "Change some".
+2. If the user picks "Change some", ask for each key in turn. Offer the shown value as the first option, so that the user can keep it, and let the user type a new path. A path starts with `~/` or `/`. A path that does not exist is correct: step 1 creates it.
+
+Then write the init file. If it does not exist, write it from the example, with the values of the user. If it exists, change only the `## global` lines that the user changed, and keep all other content. The file belongs to the user.
+
+Then create each root that does not exist, also when no skill has files there yet. Do not change a root that exists: it can hold files of the user.
+
+Done when the init file has the values of the user and each root exists.
+
+## 2. Add the rule and the write access
 
 Find the harness that you run in. Then follow its reference file:
 
 - Claude Code: [references/claude-code.md](references/claude-code.md)
 - Codex: [references/codex.md](references/codex.md)
 
-Each reference file changes a config file of the user. Read the file first, keep all its other content, and add only the entries that are missing.
+Each reference file says where the rule goes and how to give the agent write access to the **owned roots**: `data`, `state`, and `cache`. The other roots belong to the user, so the agent asks before it writes there. Each reference file changes config files of the user. Read each file first, keep all its other content, and change only the parts that the reference file names.
 
-Ask the user before you do a change that the reference files do not cover: config for a different harness (find in its docs how to let the agent write to a folder outside the project), or removal of the entries for a root that the user moved.
+Ask the user before you do a change that the reference files do not cover: a different harness (find in its docs which file it loads into every session, and how to let the agent write to a folder outside the project), or removal of the entries for an owned root that the user moved.
 
-Done when the config of the harness lets the agent write to each root with no prompt.
+Done when the harness has the rule, word for word, and its config lets the agent write to each owned root with no prompt.
 
 ## 3. Check
 
-Write the file `.setup-check` in each root with the file-write capability of this session. Then, in one shell command with absolute paths, write and delete `.setup-check` in each root again.
+Write the file `.setup-check` in each owned root with the file-write capability of this session. Then, in one shell command with absolute paths, write and delete `.setup-check` in each owned root again.
 
 Done when all writes succeed with no permission prompt. If a prompt still shows, tell the user to start a new session and run the check again. Some harnesses read their config only at the start of a session.
 
 ## 4. Report
 
-Tell the user the path of the settings file, the roots, the config lines that you added, and the result of the check.
+Tell the user:
+
+- the path of the init file, and each root,
+- where you added the rule, and the config lines that you added,
+- the result of the check,
+- that the rule loads in new sessions, so start a new one.

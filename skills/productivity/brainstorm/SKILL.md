@@ -7,8 +7,6 @@ description: Run a structured brainstorm with the user. Pick the framework that 
 
 If the `simple-english` skill is available, follow it for everything you write for the user.
 
-Read `~/.config/ervis-skills/settings.toml` at the start, unless you read it already in this session. If it is not there, go on without it. In this skill, `<section.key>` is a value from that file: for example, `<paths.data>` is the `data` key of `[paths]`.
-
 TODO skill, 2026-09-27. Not built yet.
 
 ## 1. Pick the framework

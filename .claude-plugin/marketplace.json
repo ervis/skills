@@ -7,9 +7,9 @@
   "description": "Hand-picked agent skills by Ervis Zyka.",
   "plugins": [
     {
-      "name": "ervis-skills",
+      "name": "ez",
       "source": "./",
-      "description": "Thinking and writing skills: pair-thinking explores an idea with you as a peer, simple-english writes in ASD-STE100 Simplified Technical English.",
+      "description": "ezskills: thinking and writing skills. pair-thinking explores an idea with you as a peer, simple-english writes in ASD-STE100 Simplified Technical English. Run /ez:setup first.",
       "category": "productivity",
       "keywords": [
         "skills",
@@ -22,6 +22,7 @@
       "repository": "https://github.com/ervis/skills",
       "skills": [
         "./skills/productivity/pair-thinking",
+        "./skills/productivity/setup",
         "./skills/productivity/simple-english"
       ]
     }
