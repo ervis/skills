@@ -13,10 +13,6 @@ Get the worktree from [treehouse](https://github.com/kunchenguid/treehouse). Tre
 
 One agent works on one branch at a time. Git enforces this: a branch can be checked out in only one worktree. Thus the branch identifies the worktree, and you do not need to remember a path or a lease ID. Treehouse records each lease on disk, so any session that knows the branch can find the worktree again.
 
-## Requirements
-
-Treehouse version 3 or later. Run `treehouse --version`. If the command is not found, tell the user to install treehouse from https://github.com/kunchenguid/treehouse#install, and stop. If the version is earlier than 3, tell the user to run `treehouse update`, and stop. Do not install or update it yourself: it is a tool of the user.
-
 ## Input
 
 - **Branch.** The branch for the work. The user or the calling skill gives it. If no one gives it, make a short name from the task, for example `rate-limit`.
