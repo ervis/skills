@@ -49,7 +49,7 @@ Settings of one skill go under `## skills`, in a `### <skill>` section of
 `- key: value` lines, and a skill refers to one as `<skill.key>`. No skill has
 one yet, so the template has no `## skills` section; add it with the first.
 
-The example file in `skills/productivity/setup/SKILL.md` is the source of
+The example file in `skills/core/setup/SKILL.md` is the source of
 truth for the global keys; to add one, add it there. Some skills still use
 older mechanisms, such as `$AGENT_NOTES_DIR`.
 

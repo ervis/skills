@@ -22,7 +22,7 @@
       "repository": "https://github.com/ervis/skills",
       "skills": [
         "./skills/productivity/pair-thinking",
-        "./skills/productivity/setup",
+        "./skills/core/setup",
         "./skills/productivity/simple-english"
       ]
     }

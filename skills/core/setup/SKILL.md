@@ -1,6 +1,6 @@
 ---
 name: setup
-description: Set up ezskills - ask the user for the global settings, write them to the init file `~/.ezskills/config/init.md`, add a rule that makes every session read that file, create the folders that it names, and give the agent write access to the folders that the skills own, with no permission prompts. Use when the user says "setup", "set up ezskills", or "set up the skills", or when a skill cannot write to one of its folders.
+description: Set up ezskills - ask the user for the global settings, write them to the init file `~/.ezskills/config/init.md`, add a rule that makes every session read that file, create the folders that it names, give the agent write access to the folders that the skills own, with no permission prompts, and check that the tools the skills need are installed. Use when the user says "setup", "set up ezskills", "set up the skills", or "healthcheck", or when a skill cannot write to one of its folders.
 ---
 
 # Setup
@@ -89,11 +89,20 @@ Write the file `.setup-check` in each owned root with the file-write capability 
 
 Done when all writes succeed with no permission prompt. If a prompt still shows, tell the user to start a new session and run the check again. Some harnesses read their config only at the start of a session.
 
+Then check the tools that the skills need:
+
+```sh
+python3 -I <skill dir>/scripts/healthcheck.py
+```
+
+It prints one line for each tool, `ok` or `FAIL`, and exits with code 1 if a tool is missing. Each `FAIL` line says how to install the tool. Do not install or update a tool yourself: the tools belong to the user, and the user decides how to install them. Setup is still complete when a tool is missing. Only the skills that need that tool do not work until the user installs it.
+
 ## 4. Report
 
 Tell the user:
 
 - the path of the init file, and each root,
 - where you added the rule, and the config lines that you added,
-- the result of the check,
+- the result of the write check,
+- each line of the tool check, word for word, so that the user sees each missing tool and how to install it,
 - that the rule loads in new sessions, so start a new one.

@@ -4,6 +4,7 @@ One directory per skill, grouped into buckets.
 
 | Bucket | What belongs here |
 |---|---|
+| `core/` | The skills that the other skills depend on, such as `setup`, which configures all of them. |
 | `engineering/` | Working on code and the artefacts around it: specs, tickets, reviews, debugging, design, tests. |
 | `productivity/` | Working on your own thinking and output: writing, planning, handoffs, learning, communication. |
 | `research/` | Finding things out and recording them: investigating sources, exploring unfamiliar codebases, capturing what was found. |

@@ -17,6 +17,12 @@ subagents and skills, and stop if one is missing (see [QRSPI](#qrspi)).
 | [`git-worktree`](./skills/engineering/git-worktree) | Gets a worktree for a branch from the [treehouse](https://github.com/kunchenguid/treehouse) pool, with a lease so no other agent takes it, and runs the project setup there. Reuses the worktree if the branch has one. Returns it to the pool only when you ask. Needs treehouse 3 or later. |
 | [`ticket-grooming`](./skills/engineering/ticket-grooming) | Challenges a ticket until a coding agent could build it with zero open questions. Verifies the ticket's claims against the real code, then writes ranked blocking questions plus a rewritten dev-ready ticket. |
 
+### Core
+
+| Skill | What it does |
+|---|---|
+| [`setup`](./skills/core/setup) | Asks for your global settings and writes them to the init file `~/.ezskills/config/init.md`, adds a one-line rule so every session reads it, creates the folders, lets the agent write there with no permission prompts in Claude Code or Codex, and reports each tool the skills need that is missing, with how to install it. |
+
 ### Productivity
 
 | Skill | What it does |
@@ -25,7 +31,6 @@ subagents and skills, and stop if one is missing (see [QRSPI](#qrspi)).
 | [`caveman`](./skills/productivity/caveman) | Ultra-terse reply mode that cuts about 75% of tokens by dropping filler while keeping full technical accuracy. Stays on until you say "stop caveman" or "normal mode". |
 | [`daily-report`](./skills/productivity/daily-report) | Reports what you worked on today as one table: your Claude Code and Codex sessions grouped by project, notes created or edited in the vault, and your GitHub PRs and issues, with links. Sources it cannot read are listed as skipped. Read-only, and the same format in any session. |
 | [`pair-thinking`](./skills/productivity/pair-thinking) | Explores a problem or an idea with you as a peer, before anything gets built. Reads your intent, researches as it goes, brings its own ideas and pushes back, and makes abstract points concrete with real cases. Ends with the mental model, the questions ready for grilling, and the open threads. |
-| [`setup`](./skills/productivity/setup) | Asks for your global settings and writes them to the init file `~/.ezskills/config/init.md`, adds a one-line rule so every session reads it, creates the folders, and lets the agent write there with no permission prompts in Claude Code or Codex. |
 | [`simple-english`](./skills/productivity/simple-english) | Writes responses in ASD-STE100 Simplified Technical English: short sentences, active voice, one idea per sentence, simple words. |
 | [`youtube-transcript`](./skills/productivity/youtube-transcript) | Downloads the transcript of a YouTube video with `yt-dlp`, keeps it in its data folder from the init file, and answers your questions about it. Each claim links to the timestamp in the video. Says so when the video does not answer the question. |
 
