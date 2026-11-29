@@ -14,7 +14,7 @@ subagents and skills, and stop if one is missing (see [QRSPI](#qrspi)).
 | Skill | What it does |
 |---|---|
 | [`commit`](./skills/engineering/commit) | Groups the session's changes into focused commits with clear messages, shows the plan, and commits only after you approve. Adds no agent attribution. |
-| [`git-worktree`](./skills/engineering/git-worktree) | Opens a git worktree for a branch, at `~/wt/<repo>/<branch>` unless you give a location, and runs the project setup there. Reuses the worktree if the branch has one. Removes it only when you ask. |
+| [`git-worktree`](./skills/engineering/git-worktree) | Gets a worktree for a branch from the [treehouse](https://github.com/kunchenguid/treehouse) pool, with a lease so no other agent takes it, and runs the project setup there. Reuses the worktree if the branch has one. Returns it to the pool only when you ask. Needs treehouse 3 or later. |
 | [`ticket-grooming`](./skills/engineering/ticket-grooming) | Challenges a ticket until a coding agent could build it with zero open questions. Verifies the ticket's claims against the real code, then writes ranked blocking questions plus a rewritten dev-ready ticket. |
 
 ### Productivity
