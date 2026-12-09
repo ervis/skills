@@ -49,6 +49,12 @@ Settings of one skill go under `## skills`, in a `### <skill>` section of
 `- key: value` lines, and a skill refers to one as `<skill.key>`. No skill has
 one yet, so the template has no `## skills` section; add it with the first.
 
+`## models` maps a skill to the model for the subagents that it starts, in
+`- <skill>: <model>` lines. A skill with no line uses the model of the session.
+The section explains itself in the init file, so a skill does not repeat the
+rule. A skill that names a model for a subagent gives it as a default, and the
+line of the user wins.
+
 The example file in `skills/productivity/setup/SKILL.md` is the source of
 truth for the global keys; to add one, add it there. Some skills still use
 older mechanisms, such as `$AGENT_NOTES_DIR`.
