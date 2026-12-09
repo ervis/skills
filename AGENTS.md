@@ -98,7 +98,7 @@ names must be unique across buckets: the installer refuses duplicates.
 
 ## Implementer template
 
-`skills/engineering/implement-ruby/template.md` is a template for implementer
+`skills/draft/implement-ruby/template.md` is a template for implementer
 agents: agents that take a finished design and write code in the house style.
 It is groundwork for a Senior Ruby Engineer agent and an `/implement-ruby`
 skill, neither of which exists yet, so `implement-ruby/` has no `SKILL.md`.
