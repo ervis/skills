@@ -4,7 +4,7 @@ Agent skills I use day to day - engineering, productivity and research.
 
 Runtime-neutral: plain `SKILL.md` files with no harness-specific tool names, so
 they work on Claude Code, Codex, and anything else that speaks Agent Skills.
-The exceptions are the `qrspi/` and `qrspi-lite/` buckets: those skills require specific
+The exceptions are the QRSPI skills, which are drafts: those skills require specific
 subagents and skills, and stop if one is missing (see [QRSPI](#qrspi)).
 
 ## Skills
@@ -13,9 +13,8 @@ subagents and skills, and stop if one is missing (see [QRSPI](#qrspi)).
 
 | Skill | What it does |
 |---|---|
-| [`commit`](./skills/engineering/commit) | Groups the session's changes into focused commits with clear messages, shows the plan, and commits only after you approve. Adds no agent attribution. |
+| [`git-commits`](./skills/engineering/git-commits) | Uses git branches and commits for your own benefit, from the first edit to clean, checked commits on a branch: a savepoint commit after each step that passes its checks, atomic commits, a secret check and the project's checks before each commit, and messages that say why. Never commits or pushes to `main` or `master`, and pushes only after you agree. Also covers branches, worktrees, conflicts, and debugging with git. Adds no agent attribution. |
 | [`git-worktree`](./skills/engineering/git-worktree) | Opens a git worktree for a branch, at `~/wt/<repo>/<branch>` unless you give a location, and runs the project setup there. Reuses the worktree if the branch has one. Removes it only when you ask. |
-| [`ticket-grooming`](./skills/engineering/ticket-grooming) | Challenges a ticket until a coding agent could build it with zero open questions. Verifies the ticket's claims against the real code, then writes ranked blocking questions plus a rewritten dev-ready ticket. |
 
 ### Productivity
 
@@ -23,11 +22,9 @@ subagents and skills, and stop if one is missing (see [QRSPI](#qrspi)).
 |---|---|
 | [`brainstorm`](./skills/productivity/brainstorm) | Runs a structured brainstorm with a framework picked to fit: starbursting, QFT, question burst, pre-mortem, assumption mapping, 5 whys or six thinking hats. For scoping research it chains starbursting, pre-mortem and assumption mapping, then QFT. Saves the result to the vault under `brainstorm/`. |
 | [`caveman`](./skills/productivity/caveman) | Ultra-terse reply mode that cuts about 75% of tokens by dropping filler while keeping full technical accuracy. Stays on until you say "stop caveman" or "normal mode". |
-| [`daily-report`](./skills/productivity/daily-report) | Reports what you worked on today as one table: your Claude Code and Codex sessions grouped by project, notes created or edited in the vault, and your GitHub PRs and issues, with links. Sources it cannot read are listed as skipped. Read-only, and the same format in any session. |
 | [`pair-thinking`](./skills/productivity/pair-thinking) | Explores a problem or an idea with you as a peer, before anything gets built. Reads your intent, researches as it goes, brings its own ideas and pushes back, and makes abstract points concrete with real cases. Ends with the mental model, the questions ready for grilling, and the open threads. |
 | [`setup`](./skills/productivity/setup) | Asks for your global settings and writes them to the init file `~/.ezskills/config/init.md`, adds a one-line rule so every session reads it, creates the folders, and lets the agent write there with no permission prompts in Claude Code or Codex. |
 | [`simple-english`](./skills/productivity/simple-english) | Writes responses in ASD-STE100 Simplified Technical English: short sentences, active voice, one idea per sentence, simple words. |
-| [`youtube-transcript`](./skills/productivity/youtube-transcript) | Downloads the transcript of a YouTube video with `yt-dlp`, keeps it in its data folder from the init file, and answers your questions about it. Each claim links to the timestamp in the video. Says so when the video does not answer the question. |
 
 ### Research
 
@@ -37,6 +34,9 @@ Nothing here yet.
 
 The QRSPI workflow: nine skills, run one after the other on a task directory
 that holds all the files of one task.
+
+These skills are drafts, in [`skills/draft/qrspi`](./skills/draft/qrspi). The
+npm package and `link-skills.sh` do not install them.
 
 ```
 task.md -> qrspi-question -> qrspi-research -> qrspi-research-resolve
@@ -50,15 +50,15 @@ skill when it is done. You write `task.md`; the skills write the rest.
 
 | Skill | What it does |
 |---|---|
-| [`qrspi-question`](./skills/qrspi/qrspi-question) | Turns `task.md` into neutral research questions with the clean room method: it knows the goal, the researcher must not. Finds the affected areas and blind spots (same-shape features, producers and consumers, cascades), asks a fixed set of facets per area, and leak-tests the result. The number of questions comes from coverage, not a quota. |
-| [`qrspi-research`](./skills/qrspi/qrspi-research) | Answers `questions.md` blind, with facts only: every finding cites `file:line` or a URL. Writes `research-draft.md`. You can add a missing question before it hands off. |
-| [`qrspi-research-resolve`](./skills/qrspi/qrspi-research-resolve) | Grades each answer. Only when an answer is weak, contradictory or open does it interview you; you answer or skip each gap. Writes the final `research.md`. Research is done after this step. |
-| [`qrspi-design`](./skills/qrspi/qrspi-design) | Interviews you on the design decisions with the research as evidence, and writes `design.md`. Prefers patterns the code already uses and marks each decision as existing (with the `file:line` that already does it) or new (with the reason). Groups the current state into invariants, assumptions, cascades, dependents and lifecycle. |
-| [`qrspi-structure`](./skills/qrspi/qrspi-structure) | Breaks the design into vertical slices, each with its files, key signatures and a check, plus the invariants and dependents it touches. Writes `structure.md`. |
-| [`qrspi-plan`](./skills/qrspi/qrspi-plan) | Expands each slice into exact changes, code snippets where they are not obvious, and checks with checkboxes. Writes `plan.md`, which an agent can work from alone. |
-| [`qrspi-test-plan`](./skills/qrspi/qrspi-test-plan) | Writes the black-box test cases, in plain words, that guard the scope and the design: one goal case per slice, and exhaustive Given / When / Then cases at each public interface (anything a client depends on, behavior and data). Reads the design and the slices, not `plan.md`, so the tests check the code independently. Lists the expected contract changes, so implement can tell an expected failure from a bug. Writes `test-plan.md`; implement writes the tests from it. |
-| [`qrspi-implement`](./skills/qrspi/qrspi-implement) | Works through `plan.md` one slice at a time, and writes the code and the tests for the test cases of `test-plan.md`: a slice is done when its checks and its tests pass. Ticks checkboxes, makes one commit per slice, and changes an existing test only for a listed contract change. Asks you only for the checks by hand. Works in a git worktree, and writes its path to `plan.md`, so a new session finds it. |
-| [`qrspi-pr`](./skills/qrspi/qrspi-pr) | Pushes the branch of the worktree and opens a pull request, or updates the one that exists. The task directory is not in the repository, so the description in `pr.md` carries the rules with the tests that prove them, a code walkthrough with the invariants and assumptions at each stop, the rollout and the checks. It checks each permalink before the push. |
+| [`qrspi-question`](./skills/draft/qrspi/qrspi-question) | Turns `task.md` into neutral research questions with the clean room method: it knows the goal, the researcher must not. Finds the affected areas and blind spots (same-shape features, producers and consumers, cascades), asks a fixed set of facets per area, and leak-tests the result. The number of questions comes from coverage, not a quota. |
+| [`qrspi-research`](./skills/draft/qrspi/qrspi-research) | Answers `questions.md` blind, with facts only: every finding cites `file:line` or a URL. Writes `research-draft.md`. You can add a missing question before it hands off. |
+| [`qrspi-research-resolve`](./skills/draft/qrspi/qrspi-research-resolve) | Grades each answer. Only when an answer is weak, contradictory or open does it interview you; you answer or skip each gap. Writes the final `research.md`. Research is done after this step. |
+| [`qrspi-design`](./skills/draft/qrspi/qrspi-design) | Interviews you on the design decisions with the research as evidence, and writes `design.md`. Prefers patterns the code already uses and marks each decision as existing (with the `file:line` that already does it) or new (with the reason). Groups the current state into invariants, assumptions, cascades, dependents and lifecycle. |
+| [`qrspi-structure`](./skills/draft/qrspi/qrspi-structure) | Breaks the design into vertical slices, each with its files, key signatures and a check, plus the invariants and dependents it touches. Writes `structure.md`. |
+| [`qrspi-plan`](./skills/draft/qrspi/qrspi-plan) | Expands each slice into exact changes, code snippets where they are not obvious, and checks with checkboxes. Writes `plan.md`, which an agent can work from alone. |
+| [`qrspi-test-plan`](./skills/draft/qrspi/qrspi-test-plan) | Writes the black-box test cases, in plain words, that guard the scope and the design: one goal case per slice, and exhaustive Given / When / Then cases at each public interface (anything a client depends on, behavior and data). Reads the design and the slices, not `plan.md`, so the tests check the code independently. Lists the expected contract changes, so implement can tell an expected failure from a bug. Writes `test-plan.md`; implement writes the tests from it. |
+| [`qrspi-implement`](./skills/draft/qrspi/qrspi-implement) | Works through `plan.md` one slice at a time, and writes the code and the tests for the test cases of `test-plan.md`: a slice is done when its checks and its tests pass. Ticks checkboxes, makes one commit per slice, and changes an existing test only for a listed contract change. Asks you only for the checks by hand. Works in a git worktree, and writes its path to `plan.md`, so a new session finds it. |
+| [`qrspi-pr`](./skills/draft/qrspi/qrspi-pr) | Pushes the branch of the worktree and opens a pull request, or updates the one that exists. The task directory is not in the repository, so the description in `pr.md` carries the rules with the tests that prove them, a code walkthrough with the invariants and assumptions at each stop, the rollout and the checks. It checks each permalink before the push. |
 
 These skills require:
 
@@ -74,7 +74,9 @@ These skills require:
 ### QRSPI lite
 
 A copy of the QRSPI workflow that uses fewer tokens. It has the same steps,
-questions, facets, approvals and files. It changes only how the work is done:
+questions, facets, approvals and files. These skills are also drafts, in
+[`skills/draft/qrspi-lite`](./skills/draft/qrspi-lite). It changes only how the
+work is done:
 
 ```
 task.md -> qrspi-lite-question -> qrspi-lite-research -> qrspi-lite-research-resolve
@@ -154,7 +156,7 @@ QRSPI skills need into a third:
 | `~/.claude/agents` | Subagents `codebase-locator`, `codebase-analyzer`, `codebase-pattern-finder`, `web-search-researcher` | Claude Code |
 
 Each skill lands as a plain directory named after the skill, for example
-`~/.claude/skills/ticket-grooming`, with a `.ervis-skills` marker file inside.
+`~/.claude/skills/git-commits`, with a `.ervis-skills` marker file inside.
 Each subagent lands as one file, for example
 `~/.claude/agents/codebase-locator.md`, with the marker as a comment line in
 its frontmatter: `# Managed by @ervis/skills; re-run the installer to update.`
@@ -296,7 +298,7 @@ them with copies. To go back, delete the links
 skills/<bucket>/<skill-name>/SKILL.md
 ```
 
-Buckets are `engineering/`, `productivity/`, `research/`, `qrspi/` and `qrspi-lite/` - see
+Buckets are `engineering/`, `productivity/`, `research/` and `draft/` - see
 [`skills/README.md`](./skills/README.md) for what belongs where. They are for
 humans reading the repo and appear nowhere in how a skill is addressed: the
 skill name comes from its own directory.
