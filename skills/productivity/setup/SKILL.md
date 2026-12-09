@@ -37,6 +37,11 @@ A skill uses its own default for a setting that is not here.
 - cache: ~/.ezskills/cache
 - vault: ~/vaults/ervis
 - worktrees: ~/wt
+
+## models
+
+The model for the subagents that a skill starts, one line for each skill:
+`- <skill>: <model>`. A skill with no line here uses the model of the session.
 ```
 
 `## global` holds the **roots**: folders that the skills share. In each root, a skill writes only in the subfolder with its own name, for example `<data>/<skill>/`. A skill uses a root only through its key, such as `<data>`, and never through a fixed path.
@@ -48,6 +53,21 @@ Logs are the exception, because a log belongs to one run and not to one skill. A
 - `worktrees`: the git worktrees that skills open.
 
 `## skills` holds the settings of a single skill, in a `### <skill>` section of `- key: value` lines. A skill refers to a setting as `<skill.key>`, and gives its default where it uses it. The example has no `## skills` section. Do not add one: the user adds it when a skill has a setting.
+
+`## models` maps a skill to a model, in `- <skill>: <model>` lines. For example:
+
+```markdown
+- qrspi-lite-research: sonnet
+- qrspi-lite-design: opus high
+```
+
+- `<skill>` is the name of the skill, as in its frontmatter.
+- `<model>` is a model name that the harness accepts, such as `sonnet` or `opus` in Claude Code. An effort level can follow the name, such as `opus high`.
+- The model applies to the subagents that the skill starts. The session itself stays on its model, because a skill cannot change the model of a session that runs.
+- A skill with no line uses the model of the session: its subagents get no model, so they inherit it. The same applies when the section is missing, and when the harness cannot give a model to a subagent.
+- The line of the user is stronger than a model that the skill names in its own text.
+
+The example has the section with no lines, so each skill uses the model of the session until the user adds a line. The two sentences below the heading are part of the init file: they tell the agent what to do with the lines, so no skill has to say it again.
 
 Paths start with `~`, so the same file works on each operating system. Where a config file needs an absolute path, expand `~` to the home folder of the user.
 
@@ -66,9 +86,11 @@ Ask the user for the `## global` values. If the session has a tool for questions
 
 Then write the init file. If it does not exist, write it from the example, with the values of the user. If it exists, change only the `## global` lines that the user changed, and keep all other content. The file belongs to the user.
 
+If the file has no `## models` section, add the section from the example at the end of the file, with no lines. Do not ask the user for models, and do not change a line that is there. Tell the user that a `- <skill>: <model>` line in that section sets the model of a skill, and that a skill with no line uses the model of the session.
+
 Then create each root that does not exist, also when no skill has files there yet. Do not change a root that exists: it can hold files of the user.
 
-Done when the init file has the values of the user and each root exists.
+Done when the init file has the values of the user and a `## models` section, and each root exists.
 
 ## 2. Add the rule and the write access
 
