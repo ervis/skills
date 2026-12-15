@@ -4,8 +4,6 @@ Agent skills I use day to day - engineering, productivity and research.
 
 Runtime-neutral: plain `SKILL.md` files with no harness-specific tool names, so
 they work on Claude Code, Codex, and anything else that speaks Agent Skills.
-The exceptions are the QRSPI skills, which are drafts: those skills require specific
-subagents and skills, and stop if one is missing (see [QRSPI](#qrspi)).
 
 ## Skills
 
@@ -15,6 +13,7 @@ subagents and skills, and stop if one is missing (see [QRSPI](#qrspi)).
 |---|---|
 | [`git-commits`](./skills/engineering/git-commits) | Uses git branches and commits for your own benefit, from the first edit to clean, checked commits on a branch: a savepoint commit after each step that passes its checks, atomic commits, a secret check and the project's checks before each commit, and messages that say why. Never commits or pushes to `main` or `master`, and pushes only after you agree. Also covers branches, worktrees, conflicts, and debugging with git. Adds no agent attribution. |
 | [`git-worktree`](./skills/engineering/git-worktree) | Opens a git worktree for a branch, at `~/wt/<repo>/<branch>` unless you give a location, and runs the project setup there. Reuses the worktree if the branch has one. Removes it only when you ask. |
+| [`ticket-grooming`](./skills/engineering/ticket-grooming) | Grooms a ticket, an issue, a user story or a spec until a coding agent can build it with no open questions. Plans the work to find the decisions that nobody made, checks what the ticket says against the real code, and says when the repository has no work of the same shape, so new work gets a spike first. Asks only the questions where a wrong answer changes the code, in the language of the ticket's author. Writes a document that starts with the verdict (ready, needs a spike, or not ready) and keeps the business decisions apart from the code. |
 | [`to-use-cases`](./skills/engineering/to-use-cases) | Finds the use cases of a goal or a ticket and writes them to `use-cases.md`: who uses the system, and what each one is promised in each situation, in the language of the domain. A checklist finds what a ticket leaves out. It checks its assumptions and interviews you about each open question. |
 
 ### Productivity
@@ -31,79 +30,6 @@ subagents and skills, and stop if one is missing (see [QRSPI](#qrspi)).
 ### Research
 
 Nothing here yet.
-
-### QRSPI
-
-The QRSPI workflow: nine skills, run one after the other on a task directory
-that holds all the files of one task.
-
-These skills are drafts, in [`skills/draft/qrspi`](./skills/draft/qrspi). The
-npm package and `link-skills.sh` do not install them.
-
-```
-task.md -> qrspi-question -> qrspi-research -> qrspi-research-resolve
-        -> qrspi-design -> qrspi-structure -> qrspi-plan -> qrspi-test-plan
-        -> qrspi-implement -> qrspi-pr
-```
-
-The flow only moves forward. Each skill takes the task directory as its first
-argument, for example `qrspi-question ~/wiki/rate-limit`, and names the next
-skill when it is done. You write `task.md`; the skills write the rest.
-
-| Skill | What it does |
-|---|---|
-| [`qrspi-question`](./skills/draft/qrspi/qrspi-question) | Turns `task.md` into neutral research questions with the clean room method: it knows the goal, the researcher must not. Finds the affected areas and blind spots (same-shape features, producers and consumers, cascades), asks a fixed set of facets per area, and leak-tests the result. The number of questions comes from coverage, not a quota. |
-| [`qrspi-research`](./skills/draft/qrspi/qrspi-research) | Answers `questions.md` blind, with facts only: every finding cites `file:line` or a URL. Writes `research-draft.md`. You can add a missing question before it hands off. |
-| [`qrspi-research-resolve`](./skills/draft/qrspi/qrspi-research-resolve) | Grades each answer. Only when an answer is weak, contradictory or open does it interview you; you answer or skip each gap. Writes the final `research.md`. Research is done after this step. |
-| [`qrspi-design`](./skills/draft/qrspi/qrspi-design) | Interviews you on the design decisions with the research as evidence, and writes `design.md`. Prefers patterns the code already uses and marks each decision as existing (with the `file:line` that already does it) or new (with the reason). Groups the current state into invariants, assumptions, cascades, dependents and lifecycle. |
-| [`qrspi-structure`](./skills/draft/qrspi/qrspi-structure) | Breaks the design into vertical slices, each with its files, key signatures and a check, plus the invariants and dependents it touches. Writes `structure.md`. |
-| [`qrspi-plan`](./skills/draft/qrspi/qrspi-plan) | Expands each slice into exact changes, code snippets where they are not obvious, and checks with checkboxes. Writes `plan.md`, which an agent can work from alone. |
-| [`qrspi-test-plan`](./skills/draft/qrspi/qrspi-test-plan) | Writes the black-box test cases, in plain words, that guard the scope and the design: one goal case per slice, and exhaustive Given / When / Then cases at each public interface (anything a client depends on, behavior and data). Reads the design and the slices, not `plan.md`, so the tests check the code independently. Lists the expected contract changes, so implement can tell an expected failure from a bug. Writes `test-plan.md`; implement writes the tests from it. |
-| [`qrspi-implement`](./skills/draft/qrspi/qrspi-implement) | Works through `plan.md` one slice at a time, and writes the code and the tests for the test cases of `test-plan.md`: a slice is done when its checks and its tests pass. Ticks checkboxes, makes one commit per slice, and changes an existing test only for a listed contract change. Asks you only for the checks by hand. Works in a git worktree, and writes its path to `plan.md`, so a new session finds it. |
-| [`qrspi-pr`](./skills/draft/qrspi/qrspi-pr) | Pushes the branch of the worktree and opens a pull request, or updates the one that exists. The task directory is not in the repository, so the description in `pr.md` carries the rules with the tests that prove them, a code walkthrough with the invariants and assumptions at each stop, the rollout and the checks. It checks each permalink before the push. |
-
-These skills require:
-
-- `simple-english` and `git-worktree` from this package.
-- The GitHub CLI (`gh`), for `qrspi-pr`.
-- The subagents `codebase-locator`, `codebase-analyzer`, `codebase-pattern-finder`
-  and `web-search-researcher` from [`agents/`](./agents). They are Claude Code
-  only. The npm install puts them in `~/.claude/agents` (see
-  [Install](#install)).
-- `grilling` from [Matt Pocock's skills](#complementary-skills), for the
-  interviews in `qrspi-research-resolve` and `qrspi-design`.
-
-### QRSPI lite
-
-A copy of the QRSPI workflow that uses fewer tokens. It has the same steps,
-questions, facets, approvals and files. These skills are also drafts, in
-[`skills/draft/qrspi-lite`](./skills/draft/qrspi-lite). It changes only how the
-work is done:
-
-```
-task.md -> qrspi-lite-question -> qrspi-lite-research -> qrspi-lite-research-resolve
-        -> qrspi-lite-design -> qrspi-lite-structure -> qrspi-lite-plan
-        -> qrspi-lite-test-plan -> qrspi-lite-implement -> qrspi-lite-pr
-```
-
-- Research sends each area to one `qrspi-researcher` agent, with all the
-  questions of the area. The agent writes its answers to `research/<area>.md`.
-  The main session does not read the code or merge the answers.
-- The leak test checks each area alone, because each researcher sees one area.
-- `qrspi-lite-research-resolve` writes only the grades and your answers, to
-  `research-resolved.md`. It does not copy the facts.
-- The current state of `design.md` is the one copy of the facts. Structure,
-  plan and test plan read `design.md`, not the research files.
-- Each step runs in a new session. The hand-off line names the Claude model
-  for the next step. The design interview writes each decision at once, so a
-  long interview can continue in a new session.
-- Search and guess agents run on Haiku, research on Sonnet, and each step
-  that needs judgment on Opus.
-
-It needs the same skills and subagents as the QRSPI skills, plus the
-`qrspi-researcher` subagent from [`agents/`](./agents). The npm package does not
-ship `qrspi-researcher` yet: install it with `./scripts/link-skills.sh` (see
-[Local dev](#local-dev)).
 
 ## Install
 
@@ -148,8 +74,8 @@ npx @ervis/skills@latest
 ```
 
 `@latest` makes npx fetch the newest release instead of reusing an old cached
-one. The installer copies every skill into two places, and the subagents the
-QRSPI skills need into a third:
+one. The installer copies every skill into two places, and four subagents
+into a third:
 
 | Directory | What | Read by |
 |---|---|---|
@@ -288,8 +214,7 @@ it takes to stay current:
 
 It links every skill into `~/.claude/skills` and `~/.agents/skills`, and every
 subagent (`agents/<name>/AGENT.md`) into `~/.claude/agents/<name>.md`. Agents
-are Claude Code only, and the npm package ships only the four the QRSPI skills
-need. Do not combine it with the npm install for the same skills or subagents:
+are Claude Code only, and the npm package ships only four of them. Do not combine it with the npm install for the same skills or subagents:
 the installer skips the links unless you pass `--force`, and `--force` replaces
 them with copies. To go back, delete the links
 (`rm ~/.claude/skills/<skill-name>`, `rm ~/.claude/agents/<name>.md`).
