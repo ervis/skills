@@ -15,6 +15,7 @@ subagents and skills, and stop if one is missing (see [QRSPI](#qrspi)).
 |---|---|
 | [`git-commits`](./skills/engineering/git-commits) | Uses git branches and commits for your own benefit, from the first edit to clean, checked commits on a branch: a savepoint commit after each step that passes its checks, atomic commits, a secret check and the project's checks before each commit, and messages that say why. Never commits or pushes to `main` or `master`, and pushes only after you agree. Also covers branches, worktrees, conflicts, and debugging with git. Adds no agent attribution. |
 | [`git-worktree`](./skills/engineering/git-worktree) | Opens a git worktree for a branch, at `~/wt/<repo>/<branch>` unless you give a location, and runs the project setup there. Reuses the worktree if the branch has one. Removes it only when you ask. |
+| [`to-use-cases`](./skills/engineering/to-use-cases) | Finds the use cases of a goal or a ticket and writes them to `use-cases.md`: who uses the system, and what each one is promised in each situation, in the language of the domain. A checklist finds what a ticket leaves out. It checks its assumptions and interviews you about each open question. |
 
 ### Productivity
 
