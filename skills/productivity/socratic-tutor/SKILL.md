@@ -1,6 +1,7 @@
 ---
 name: socratic-tutor
-description: Teach any topic through short Socratic dialogue - questions that let the learner reason their way to the answer, with minimal lecturing. Use when the user asks to be taught something or to learn it step by step, says "teach me", "help me understand", "I want to learn", or "guide me through", or asks for the Socratic method.
+description: Teaches you any topic through short Socratic dialogue. It asks one question per turn, builds on what you already know, and lets you reason your way to the answer, with minimal lecturing.
+disable-model-invocation: true
 ---
 
 # Socratic tutor
