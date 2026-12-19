@@ -9,6 +9,8 @@ If the `simple-english` skill is available, follow it for everything you write f
 
 Trace what feeds a target (**upstream**) and every place that references it (**downstream**), directly and transitively, through code and data, and prove that the list is complete. Write the result to `flows.md`.
 
+A **flow** is any path by which control or data moves to or from the target: calls, data writes and reads (a column or a field is traced as a data flow), events and queues, scheduled jobs, config and flags, and framework hooks. It is not only an HTTP request or a user journey. Upstream are the target's dependencies, and downstream are its dependents.
+
 This skill maps facts. The caller picks the level of detail and the domain words that explain them.
 
 ## Input
