@@ -14,17 +14,28 @@ A skill's kind follows from what it names. Classify the skill by its skill file.
 | **Bundle** | A package of providers and their settings for one stack, loaded together. It holds no promise of its own. | Its providers, and the capabilities that they provide |
 | **Profile** | The chosen bundles and provider choices for one environment. It pins which provider serves each capability. It holds no work of its own. | Bundles, providers, and capabilities |
 | **Modifier** | Changes how any skill behaves, never what it does. A **policy** sets how decisions are made. A **style** sets how output is written. | Nothing |
+| **Mode** | Stays on for a session, routes each task to a playbook by its trigger, and applies its own policies and style to each one. It has a fallback playbook for a task that no trigger matches. | Playbooks (capabilities and recipes), modifiers, and a profile |
 
-Steps alone do not make a recipe. A capability whose method is a chain of other capabilities, each handing its document to the next, is still a capability: a **workflow** is that shape, not a kind. It becomes a recipe only when it names a concrete provider.
+Steps alone do not make a recipe. A capability with steps is still a capability. It becomes a recipe only when it names a concrete provider.
+
+## Shapes
+
+A shape describes how a capability or a recipe works. It is not a kind, and it never changes the kind.
+
+- **Playbook:** does one type of task from end to end. It has a trigger, ordered steps that hand off documents to each other, and a fixed reply at the end. A step can call another capability. Also called a workflow. A multistep skill that takes a question to a pull request is a playbook; so is a bug fix.
+- **Loop:** repeats its method until a stop condition holds. The stop condition must be one that the agent can verify, such as "the last round turned up nothing new". A playbook can contain a loop.
 
 A recipe and a bundle both hold providers. A recipe is built around one promise, and its providers serve only its own capabilities. A bundle is built around one stack, and its providers serve capabilities that live elsewhere.
 
 Naming a modifier, or a line that the project requires in every skill, never changes the kind.
 
-Two more terms describe how the kinds connect:
+More terms describe how the kinds connect:
 
 - **Consumer:** any skill that uses a capability, without knowing which provider serves it. A consumer names the capability, never a provider.
 - **Binding:** connecting a capability to a provider. See [Binding](#binding).
+- **Routing:** a mode picks the playbook for a task, as binding picks the provider for a capability.
+- **Models as providers:** a role that a subagent plays, such as "review this change", is a capability. Each model that can play it is a provider, and a profile can pin one.
+- **Skills that write skills:** a skill whose output is another skill classifies that output by these kinds, and writes it to keep their rules.
 
 ## The dependency direction
 
@@ -58,7 +69,8 @@ When several providers opt in for one capability, the user's choice wins, then t
 ## Examples
 
 - **Capability:** "Search for references to a symbol." Input: a symbol. Output: each location that references it, with how exact the search was. Method: search each form of the name, then the places that a name search misses.
-- **Capability, workflow shape:** "Write a skill": draft, then test, then apply simple English, then apply the project's glossary. Each step is a capability, and each hands its result to the next.
+- **Playbook:** "Write a skill": draft, then test, then apply simple English, then apply the project's glossary. Each step is a capability, and each hands its result to the next.
+- **Loop:** "Improve one metric": form a hypothesis, measure before and after, keep the change or revert it, until the target is met.
 - **Recipe:** "Explore the flows of a target", with its providers in a reference file: a language server, then text search as the fallback.
 - **Provider:** "Search for references with a language server." A fallback provider: "Search for references with text search", which also reaches the name in strings, and misses names built at run time.
 - **Consumer:** a skill that scopes a change uses "explore the flows of a target", and does not know which providers serve it.
@@ -66,4 +78,5 @@ When several providers opt in for one capability, the user's choice wins, then t
 - **Profile:** for one project, the bundle of its web framework, and the language server as the provider of "search for references".
 - **Modifier, policy:** "Ask before each change that cannot be undone."
 - **Modifier, style:** "Write in short sentences, in the active voice."
+- **Mode:** a house mode that routes each task to the playbook for a bug fix, a feature, or an investigation, applies its own policies and style, and falls back to a playbook that plans an unusual task.
 - **Binding:** a profile pins the language server for "search for references". In a session with no profile and no language server, the agent binds text search at run time, and records "text search" next to each result.

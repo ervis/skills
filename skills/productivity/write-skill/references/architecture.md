@@ -30,14 +30,18 @@ The result: the same skill works in a project with a language server and in a pr
    (providers for one stack)         |
                                      |
    recipe = the capability + the providers that it names
+   mode   = routes each task to a playbook, with its own policies and style
 ```
 
-- **Capability:** the promise and its contract: what is done, the inputs, the outputs, and the guarantees. Its method names no tool. A **workflow** is a capability whose method is a chain of other capabilities, with the hand-off between each pair. It is a shape of a capability, not a kind of its own.
+Two **shapes** describe how a capability or a recipe works, and never change its kind. A **playbook** does one type of task from end to end: a trigger, ordered steps that hand off documents, and a fixed reply. It is also called a workflow. A **loop** repeats its method until a stop condition that the agent can verify.
+
+- **Capability:** the promise and its contract: what is done, the inputs, the outputs, and the guarantees. Its method names no tool.
 - **Recipe:** a capability that also names the providers that carry it out, usually as reference files in its own folder.
 - **Provider:** does the work of one capability in one environment, with concrete tools.
 - **Consumer:** any skill that uses a capability. It does not know which provider serves it.
 - **Bundle:** the providers for one stack, loaded together, such as all the providers for one web framework.
 - **Profile:** the choices for one environment: which bundles to load, and which provider serves each capability.
+- **Mode:** stays on for a session, routes each task to a playbook by its trigger, and applies its own policies and style. It is to playbooks what binding is to providers: it picks which one runs.
 - **Modifier:** changes how any skill behaves, never what it does. A **policy** changes how decisions are made, such as "ask before each change that cannot be undone". A **style** changes how output is written, such as "short sentences".
 
 ## 3. The rules, and why
@@ -51,6 +55,8 @@ The exact rules are in [skill-kinds.md](skill-kinds.md). These are the reasons f
 - **Skills hand off through documents.** One skill writes its result to a document, and the next skill reads that document. The document is the contract between them. Each skill can change how it works inside, and a different provider can produce the document, as long as the document keeps its form.
 - **Providers live inside their capability by default.** A provider is usually small and serves one capability, so it sits next to it as a reference file, and the skill is a recipe. It moves into its own skill, or into a bundle, when several capabilities share it, when it grows big, or when it must be swapped without editing the skill that uses it.
 - **A recipe and a bundle answer different questions.** A recipe is built around one promise: where does this work happen? A bundle is built around one stack: what do we need to support this stack? Keep them apart, and each new promise or new stack is one addition.
+- **A mode routes, and never does the work.** Each playbook keeps its own trigger, steps, and reply, so a playbook works with or without the mode. The mode adds only the routing, its policies, and its style.
+- **A skill that writes skills classifies its output.** The skill that it writes is one of these kinds, and keeps their rules, as write-skill does for each skill that it writes.
 
 The constraints below build on these rules, and add the ones that keep the parts swappable and the results trustworthy.
 
@@ -60,7 +66,7 @@ Every skill keeps these constraints. They make the parts swappable, and the resu
 
 **Structure**
 
-1. **Everything is pluggable and swappable, except concretions.** Only providers, recipes, bundles, and profiles hold concrete tools or names, and a recipe holds only the providers of its own capabilities.
+1. **Everything is pluggable and swappable, except concretions.** Only providers, recipes, bundles, profiles, and modes hold concrete tools or names. A recipe holds only the providers of its own capabilities, and a mode names only its playbooks, its modifiers, and a profile.
 2. **Do one thing, and do it well.** A capability has one promise. If its description needs "and", it is two capabilities.
 3. **Dependencies point toward capabilities, with no cycles.** Not even a cycle through a chain of capabilities.
 4. **Add without editing.** A new provider plugs in without a change to its capability. If the capability must change, the seam is in the wrong place.
@@ -129,20 +135,22 @@ A project uses Rails, Postgres, and Minitest. The user asks: "What breaks if we 
 
 ## 7. A second example: one step, several providers
 
-A multistep skill takes a question to a pull request: question, research, design, plan, implement, review, and the pull request. Each step is a capability, and each hands its document to the next. It names no provider, so it is a capability with the workflow shape.
+A playbook takes a question to a pull request: question, research, design, plan, implement, review, and the pull request. Each step is a capability, and each hands its document to the next. It names no provider, so it is a capability with the playbook shape.
 
 The team wants to compare several code reviewers for Rails projects, to measure which one is more useful.
 
-1. **The capability.** "Review the change" takes a diff, and produces findings in a fixed document form: each finding with its location, its severity, and its evidence. The multistep skill names only this capability.
+1. **The capability.** "Review the change" takes a diff, and produces findings in a fixed document form: each finding with its location, its severity, and its evidence. The playbook names only this capability.
 2. **The providers.** Each Rails reviewer is a provider of "review the change", in its own skill. Its "applies when" line is: the `Gemfile` lists `rails`. A general reviewer is the fallback.
 3. **The bundle.** The Rails reviewers ship together in a Rails bundle, with the other Rails providers.
 4. **Binding by hand.** The user says "review with reviewer B". The user's instruction wins.
 5. **Binding by an external value.** An experiment setting picks the reviewer for each run. The setting goes into the profile, so the same environment gives the same binding.
 6. **The measure.** Each review document names the reviewer that made it, and why it was chosen. Every reviewer writes the same document form. So a later skill can compare the documents of each reviewer on the same diffs.
 
-If the multistep skill named reviewer B, it would become a recipe. Then a reviewer could change only by an edit of the multistep skill, and the comparison would need a new version of it for each reviewer. Classifying the skill shows where the seam belongs.
+If the playbook named reviewer B, it would become a recipe. Then a reviewer could change only by an edit of the playbook, and the comparison would need a new version of it for each reviewer. Classifying the skill shows where the seam belongs.
 
-To run several reviewers on the same diff and score them, write a separate capability, such as "compare providers". It is a consumer of "review the change". The multistep skill does not change.
+The same reasoning covers models. Each step that a subagent does is a capability, and each model that can do it is a provider. A profile pins the model for each step, so a model changes without an edit of the playbook.
+
+To run several reviewers on the same diff and score them, write a separate capability, such as "compare providers". It is a consumer of "review the change". The playbook does not change.
 
 ## 8. What it buys
 
