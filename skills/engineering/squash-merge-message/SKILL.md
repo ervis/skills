@@ -31,11 +31,11 @@ If the history has no clear style, use `<type>: <subject>` with the types `feat`
 3. **Answer the maintainer's questions.** Write an answer only where the diff does not already show it:
    - *Why does this exist?* The problem first, then what the change does about it.
    - *What does it change?* The subject: one line, in the imperative mood, under 70 characters. When the PR title fits the style and the diff, keep it.
-   - *Why this way?* Each decision and each rejected option, with the outcomes of the review.
-   - *What could break?* A change in behaviour that users, callers or deploys depend on: what was true before, what is true now, and each step it needs, such as a migration. Say what must stay true. Mark it the way the history does, for example `BREAKING CHANGE:`, or in plain prose when the history has no marker.
+   - *Why this way?* Each decision and each rejected option, with the outcomes of the review. Each fact from people that the change depends on and that no code shows, such as a rule the product owner confirmed.
+   - *What could break?* A change in behaviour that users, callers or deploys depend on: what was true before, what is true now, and each step it needs, such as a migration. Say what must stay true. Mark it the way the history does, for example `BREAKING CHANGE:`, or in plain prose when the history has no marker. If a revert is not enough to undo the change, say how to undo it.
    - *Does it work?* One line of proof, such as a test that fails without the fix, when the PR has one.
 
-   Leave out what only mattered during the review: how to test, where to look closely, and the debate. Keep the outcome of a debate, not the debate.
+   Leave out what only mattered during the review: how to test, where to look closely, and the debate. Keep the outcome of a debate, not the debate. Leave out labels that only the PR description uses, such as `R2` or "stop 3": they mean nothing in `git log`.
 4. **Distil, do not paste.** The forge fills the body with the PR description or the list of commits. Replace it. Write a few lines, wrapped at 72 characters. The PR number links to the rest, but the message must make sense without the forge. Leave the body out when the subject says everything.
 5. **Drop the noise.** Fixups, "address review", "WIP", typo fixes of the branch's own code, merges of the base, and reverts of the branch's own commits are steps, not changes. Keep a commit's text only when it says a real part of the net change that the subject does not cover.
 6. **Check it.** Every claim must be true of the diff or the PR: cut each one that you cannot point to. Then ask: would a maintainer have enough here to accept this PR, and to understand it a year later? If not, go back to step 2.
