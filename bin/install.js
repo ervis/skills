@@ -19,7 +19,7 @@ const MARKER = '.ervis-skills';
 // Claude Code ignores it and it never reaches the agent's prompt.
 const AGENT_MARKER = '# Managed by @ervis/skills; re-run the installer to update.';
 const FRONTMATTER = /^---\r?\n([\s\S]*?)\r?\n---\r?\n/;
-const SKIP_BUCKETS = new Set(['deprecated', 'in-progress', 'draft']);
+const SKIP_BUCKETS = new Set(['deprecated', 'in-progress', 'draft', 'internal']);
 const DEFAULT_TARGETS = [
   path.join(os.homedir(), '.claude', 'skills'),
   path.join(os.homedir(), '.agents', 'skills'),

@@ -25,6 +25,7 @@
     "agents/web-search-researcher/",
     "!skills/**/deprecated/",
     "!skills/**/in-progress/",
+    "!skills/internal/",
     "!skills/draft/",
     "!skills/**/node_modules/",
     "!skills/**/__pycache__/"

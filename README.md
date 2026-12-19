@@ -11,6 +11,7 @@ they work on Claude Code, Codex, and anything else that speaks Agent Skills.
 
 | Skill | What it does |
 |---|---|
+| [`flow-explorer`](./skills/engineering/flow-explorer) | Explores what feeds a target (upstream) and every place that references it (downstream), directly and transitively, through code and data, up to the entry points, and records the paths in `flows.md`. A target is a function, a table, an endpoint, an event, a config key, or the changed lines of a diff. Each path uses the term that fits its kind: callers and callees, writers and readers, publishers and subscribers, clients and handlers, where a value is set and where it is read. Starts from the question the exploration answers, which sets the direction and the depth. Probes the code to see what runs, and follows the evidence, giving each path a certainty mark. When the exploration seems done, sweeps two safety-net lists (kinds of reference, places to search) for what is not covered yet, and stops only when a round turns up nothing new and the sweep turns up nothing missing. Records each search and each skipped item with its reason. Maps facts only: the skill that calls it decides how to explain them. |
 | [`git-commits`](./skills/engineering/git-commits) | Uses git branches and commits for your own benefit, from the first edit to clean, checked commits on a branch: a savepoint commit after each step that passes its checks, atomic commits, a secret check and the project's checks before each commit, and messages that say why. Never commits or pushes to `main` or `master`, and pushes only after you agree. Also covers branches, worktrees, conflicts, and debugging with git. Adds no agent attribution. |
 | [`git-worktree`](./skills/engineering/git-worktree) | Opens a git worktree for a branch, at `~/wt/<repo>/<branch>` unless you give a location, and runs the project setup there. Reuses the worktree if the branch has one. Removes it only when you ask. |
 | [`investigate`](./skills/engineering/investigate) | Turns a goal or a ticket into the facts that are needed to decide what to build, and writes them to `research.md`. Finds the intent first, breaks the goal into aspects (actors, actions, concepts, data, rights, states, links and more), and asks questions in rounds that a researcher answers with sources. Each answer can open new places, so the rounds find the blast radius: each place that the change reaches, also those that the goal does not name. Decides nothing: each choice goes on a list of open questions for the next step. |
@@ -229,7 +230,7 @@ them with copies. To go back, delete the links
 skills/<bucket>/<skill-name>/SKILL.md
 ```
 
-Buckets are `engineering/`, `productivity/`, `research/` and `draft/` - see
+Buckets are `engineering/`, `productivity/`, `research/`, `internal/` and `draft/` - see
 [`skills/README.md`](./skills/README.md) for what belongs where. They are for
 humans reading the repo and appear nowhere in how a skill is addressed: the
 skill name comes from its own directory.
@@ -276,7 +277,7 @@ nobody can call.
 2. `./scripts/check-skills.sh`
 3. `npm pack --dry-run` and confirm the new `SKILL.md` is in the list. There is
    no manifest to edit: the package ships everything under `skills/` except
-   `deprecated/`, `in-progress/` and `draft/`.
+   `deprecated/`, `in-progress/`, `internal/` and `draft/`.
 4. Add a row to the skills table above, then release (see Publish).
 
 ## Publish
@@ -330,7 +331,7 @@ npmjs.com. Agents and CI never run `npm login` or `npm publish`.
    npm pack && tar tzf ervis-skills-*.tgz     # the actual tarball contents
    ```
 
-   It should hold only `bin/`, `skills/` (no `deprecated/`, `in-progress/` or `draft/`),
+   It should hold only `bin/`, `skills/` (no `deprecated/`, `in-progress/`, `internal/` or `draft/`),
    the four published subagents under `agents/`, `package.json`, `README.md`
    and `LICENSE`. Delete the `.tgz` afterwards.
 4. Try the tarball the way a new laptop would, in a throwaway home:
