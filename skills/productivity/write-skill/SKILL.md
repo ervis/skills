@@ -1,24 +1,26 @@
 ---
 name: write-skill
-description: Writes a new skill, or rewrites an existing one, on top of the skill-creator process (draft, test prompts and evals, description tuning). Classifies the skill as a capability, provider, bundle, workflow, profile, or modifier, and enforces the rules of each kind - capabilities name no tool and depend on nothing, dependencies point only toward capabilities, only compositions name concrete skills - then applies simple English, the project's glossary, and the project's rules for skills. A workflow that uses skill-creator, simple-english, and apply-glossary. Use it when the user says "write a skill", "create a skill for X", "rewrite this skill", "improve this skill", "clean up this skill", or "make this skill follow our rules".
+description: Writes a new skill, or rewrites an existing one, on top of the skill-creator process (draft, test prompts and evals, description tuning). Classifies the skill as a capability, provider, bundle, workflow, profile, or modifier, and enforces the rules of each kind - capabilities name no tool and depend on nothing, dependencies point only toward capabilities, only compositions name concrete skills - verifies the skill constraints, then applies simple English, the project's glossary if it has one, and the project's rules for skills. A workflow that uses skill-creator, simple-english, and apply-glossary. Use it when the user says "write a skill", "create a skill for X", "rewrite this skill", "improve this skill", "clean up this skill", or "make this skill follow our rules".
 ---
 
 # Write Skill
 
 If the `simple-english` skill is available, follow it for everything you write for the user.
 
-Write a new skill, or rewrite an existing one, so that it follows the kinds and rules below, uses simple English and the project's glossary if it has one, and keeps the project's rules for skills. This skill is a workflow: a fixed chain of other skills, so it names them.
+Write a new skill, or rewrite an existing one, so that it follows the kinds, the rules, and the constraints below. It uses simple English and the project's glossary if it has one, and it keeps the project's rules for skills. This skill is a workflow: a fixed chain of other skills, so it names them.
 
 ## The kinds of skill
 
 Each skill is one of six kinds: capability, provider, bundle, profile, workflow, or modifier. [references/skill-kinds.md](references/skill-kinds.md) holds the model: each kind, what it may name, the dependency direction, the environment test, where providers live, and an example of each. Load it in layer step 1, when you classify the skill. [references/architecture.md](references/architecture.md) explains why the model is built this way, with an example from end to end. Read it when a choice is not clear from the rules. Its [Constraints](references/architecture.md#4-constraints) section lists the constraints that every skill keeps; layer step 4 verifies them.
 
-The project's own rules win over the model. A line that the project requires in every skill stays, also when it names a skill.
+The project's own rules win over the model. A line that the project requires in every skill stays, also when it names a skill. The user's instruction wins over both.
 
-## Input
+## Input and output
 
 - **The target.** An existing skill (its folder: the skill file and each file that it loads), or the goal of a new skill. If it is not clear, ask.
 - **The project's rules.** The instructions file of the project, such as `AGENTS.md`, and its glossary, if it has one. Read what exists.
+- **The output.** The folder of the target skill, written or changed in place, and a report to the user, as under "At the end".
+- **Side effects.** This skill changes only the folder of the target. Test runs write their results outside that folder. Remove them at the end, or tell the user where they are.
 
 ## The process: skill-creator, with these layers
 
@@ -58,7 +60,14 @@ Done when each name is allowed by the kind, and each name in a workflow has its 
 
 ### 4. Verify the constraints
 
-Read the [Constraints](references/architecture.md#4-constraints) section, and verify the target against each constraint that applies to its kind. Fix each one that fails. Examples: split a capability whose promise needs "and"; state the inputs and outputs at the top; state whether the skill changes anything, and how a probe undoes a temporary break; record the provider, the evidence, and the certainty of each result; let a provider or a policy that the user names win over each other source; move a file that the skill needs from outside its folder into it, or declare it as an input.
+Read the [Constraints](references/architecture.md#4-constraints) section, and verify the target against each constraint that applies to its kind. Fix each one that fails. Examples:
+
+- Split a capability whose promise needs "and".
+- State the inputs and the outputs at the top.
+- State whether the skill changes anything, and how a probe undoes a temporary break.
+- Record the provider, the evidence, and the certainty of each result.
+- Let a provider or a policy that the user names win over each other source.
+- Move a file that the skill needs from outside its folder into it, or declare it as an input.
 
 Done when each constraint holds for the target, or is recorded with its reason under "Left on purpose".
 

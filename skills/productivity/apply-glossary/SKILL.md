@@ -9,10 +9,12 @@ If the `simple-english` skill is available, follow it for everything you write f
 
 Read a skill or a document, and apply the project's glossary where its author missed it. A glossary gives a preferred term for each concept, and often the words that it prefers the term over. It is a guide, not a ban: other words are fine where they cause no ambiguity. So change a word only where a reader could take it for a different concept, or where the target uses two words for one concept. Each change is a judgment of meaning, never a find-and-replace, and never a change of wording for its own sake.
 
-## Input
+## Input and output
 
 - **The glossary.** The path that the user gives, or the glossary file of the project, if it has one. If there is none, ask for it, and stop.
 - **The target.** A skill (its folder: the skill file and each text file that it loads) or a document. If it is not clear, ask.
+- **The output.** The target, changed in place, and a report to the user, as under "At the end".
+- **Side effects.** This skill changes only the target. It never changes the glossary.
 
 ## Steps
 

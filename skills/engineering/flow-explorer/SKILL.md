@@ -13,10 +13,12 @@ A **flow** is any path by which control or data moves to or from the target: cal
 
 This skill maps facts. The caller picks the level of detail and the domain words that explain them.
 
-## Input
+## Input and output
 
 - **The target.** A function, a class, a table or column, an endpoint, an event, a config key or flag, or changed lines. For changed lines, each changed symbol and each changed data name is a target. If the target is not clear, ask.
 - **The document.** Use the name and the folder that the caller gives, such as `flows-cancel-order.md`. Otherwise write `flows.md` next to the input file. If there is no input file, ask where. Do not overwrite a file that exists: put the target in the name.
+- **The output.** The document, in the form under "The document" below, and a short summary for the caller. The form of the document is the contract with each skill that reads it.
+- **Side effects.** This skill changes only its document. Each change that a probe makes is temporary.
 
 ## Words
 
@@ -37,7 +39,7 @@ An **entry point** is where something outside the code starts a run: a user acti
 
 A **probe** runs something and observes the result. A **search** looks up names or patterns with a tool. To **follow** is to move from one link of a path to the next.
 
-The steps name no tool. [references/providers.md](references/providers.md) lists the **providers** that carry out each search and probe, such as a language server, text search, or the database catalog, ranked most exact first, each with an "applies when" line of signals. Bind as that file says, and record which provider you used for each result, and why it applied.
+The steps name no tool. [references/providers.md](references/providers.md) lists the **providers** that carry out each search and probe, such as a language server, text search, or the database catalog. They are ranked most exact first, and each has an "applies when" line of signals. Bind as that file says, and record which provider you used for each result, and why it applied.
 
 ## Steps
 
@@ -49,11 +51,11 @@ Done when the question, the direction, and the depth are at the top of the docum
 
 ### 2. Probe and follow the evidence
 
-This step does most of the work. Orient: read only enough to see where the target is and which data it touches, and record the version of the code, such as the commit. Then probe, and see what runs: put a stack print at the target and start an entry point, run the tests that reach it, break the target on purpose and see what fails. Follow each real path where it leads. Search for the name of each place that a probe or a read shows you, in all its forms (an alias, a re-export, the name as a string, another case style), to reach its other paths.
+This step does most of the work. Orient: read only enough to see where the target is and which data it touches, and record the version of the code, such as the commit. Then probe, and see what runs: put a stack print at the target and start an entry point, run the tests that reach it, break the target on purpose and see what fails. Follow each real path where it leads. Search for the name of each place that a probe or a read shows you, to reach its other paths. Search all its forms: an alias, a re-export, the name as a string, and another case style.
 
 Each place that you reach is a new target, in the same direction. Follow each path until it reaches its end, or until the depth of the question. Give each path a certainty mark, and record where it stopped.
 
-Undo each temporary change. Never change data in a production or staging environment: read real data, and break things only in a copy.
+Undo each temporary change, such as a stack print, a break on purpose, or a flag that you turned off, and verify that the project is as you found it. Never change data in a production or staging environment: read real data, and break things only in a copy.
 
 **Certainty marks.** Take each path as far down this list as is cheap:
 
@@ -90,6 +92,7 @@ Write the document so that it stands alone. Cite only `path:line` that you read 
 **Target:** <name>, `path:line`
 **Data it touches:** <tables, columns, fields, messages, files, or "none, verified by ...">
 **Version:** <the commit, or another version id>
+**Providers:** <each provider that opted in, the signal that made it apply, and each provider that the user named>
 **Question:** <the question, "from the caller" or "inferred">. **Direction and depth:** <...>
 
 ## Entry points
@@ -102,13 +105,13 @@ Write the document so that it stands alone. Cite only `path:line` that you read 
 #### D1: <entry point> -> ... -> <target>
 1. `path:line`: <what runs here, the kind of reference, and how it reaches the next step>
 2. ...
-**Certainty:** <mark>. **Stopped at:** <the next mark, and why you did not reach it>
+**Certainty:** <mark>. **Provider:** <the provider that reached each step>. **Stopped at:** <the next mark, and why you did not reach it>
 
 ## Upstream
 ### <term, such as Callees, Writers, or Where it is set>
 #### U1: <target> -> ... -> <source, and the entry point of its writer>
 1. `path:line`: ...
-**Certainty:** <mark>. **Stopped at:** <...>
+**Certainty:** <mark>. **Provider:** <...>. **Stopped at:** <...>
 
 **Data at rest:** <what the stored rows show today, such as old values, nulls, or odd shapes, with the query>
 
