@@ -1,9 +1,9 @@
 ---
-name: squash-message
+name: squash-merge-message
 description: Writes the commit message for a squash merge of a pull request into the default branch, from the PR's title, description, commits and diff. Gives a clear subject and a short body that says what changed and why, in the repository's commit style, and drops the noise of the branch commits (fixups, "address review", WIP) instead of a list of them. Shows the message and does not merge. Use it when the user says "squash message", "write the squash commit", "commit message for this PR", "squash and merge", or is about to squash-merge a PR.
 ---
 
-# Squash Message
+# Squash Merge Message
 
 If the `simple-english` skill is available, follow it for everything you write for the user.
 
