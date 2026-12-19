@@ -11,24 +11,9 @@ Write a new skill, or rewrite an existing one, so that it follows the kinds and 
 
 ## The kinds of skill
 
-| Kind | What it is | What it may name |
-|---|---|---|
-| **Capability** | A promise and its contract: what is done, the inputs and outputs, the guarantees, and a method that names no tool. True in every environment. | Nothing |
-| **Provider** | Carries out one capability in one environment, with concrete tools and steps. A capability can have several, ranked most exact first; a less exact one is a fallback. | Only the capability that it provides |
-| **Bundle** | A package of providers and their settings for one stack, loaded together. | Its providers |
-| **Workflow** | A fixed chain of capabilities, with the hand-offs between them. | Capabilities and concrete skills |
-| **Profile** | The chosen bundles and provider choices for one environment. It pins which provider serves each capability. | Bundles, providers, and capabilities |
-| **Modifier** | Changes how any skill behaves, never what it does: a policy (how decisions are made) or a style (how output is written). | Nothing |
+Each skill is one of six kinds: capability, provider, bundle, profile, workflow, or modifier. [references/skill-kinds.md](references/skill-kinds.md) holds the model: each kind, what it may name, the dependency direction, the environment test, where providers live, and an example of each. Load it in layer step 1, when you classify the skill.
 
-A **consumer** is any skill that uses a capability. It names the capability, never a provider. Workflows and profiles are **compositions**: the only kinds that name concrete skills. **Binding** connects a capability to a provider: ahead of time by a profile, or at run time by the agent, which picks the most exact provider that is available and records which one it used.
-
-**The rules:**
-
-- Dependencies point only toward capabilities. Nothing depends on a provider except a bundle or a profile.
-- Capabilities and modifiers name nothing. Consumers name capabilities only.
-- **The environment test,** for each sentence: would it change if the project used a different language, database, or tool? If yes, it belongs in a provider, not in the capability.
-- By default, providers are reference files inside the capability skill. A provider becomes its own skill only when several capabilities share it, or when it is big.
-- The project's own rules win. A line that the project requires in every skill stays, also when it names a skill.
+The project's own rules win over the model. A line that the project requires in every skill stays, also when it names a skill.
 
 ## Input
 
@@ -55,19 +40,19 @@ Use the `skill-creator` skill for the process of creating and testing a skill: s
 
 ### 1. Read and classify
 
-Read the project's rules, the glossary, and the target in full. Classify the target as one of the six kinds. For a new skill, write its kind, promise, and contract first. A skill that mixes two kinds, such as a capability with tool steps in its method, gets split by step 2.
+Read the project's rules, the glossary, and the target in full. Load `references/skill-kinds.md`, and classify the target as one of the six kinds. For a new skill, write its kind, promise, and contract first. A skill that mixes two kinds, such as a capability with tool steps in its method, gets split by step 2.
 
 Done when you can state, in one sentence each, the kind of the skill, its promise, and its contract.
 
 ### 2. Separate the capability from its providers
 
-Apply the environment test to each sentence. In a capability, move each sentence that fails into a provider: by default a reference file inside the skill, one for each environment or tool, ranked most exact first, with the fallback last. Leave the capability a method that names no tool, and one line that tells the agent to bind at run time: use the most exact provider that the session has, and record which one it used. In a provider, verify that it names only the capability that it provides.
+Apply the environment test to each sentence. In a capability, move each sentence that fails into a provider, where the model says providers live, ranked most exact first. Leave the capability a method that names no tool, and one line that tells the agent to bind at run time. In a provider, verify that it names only the capability that it provides.
 
 Done when each sentence of the capability passes the environment test, and each tool is in a provider.
 
 ### 3. Fix the dependencies
 
-Verify each name of a skill, a provider, or a tool against the rules of the target's kind. Replace a name that the kind may not carry with the capability that it gives. In a workflow, verify that each skill it names exists, and that it says what it takes from that skill and what to do when that skill is not available.
+Verify each name of a skill, a provider, or a tool against what the target's kind may name. Replace a name that the kind may not carry with the capability that it gives. In a workflow, verify that each skill it names exists, and that it says what it takes from that skill and what to do when that skill is not available.
 
 Done when each name is allowed by the kind, and each name in a workflow has its reason.
 

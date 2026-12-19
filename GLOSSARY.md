@@ -6,6 +6,7 @@ The common language of the skills in this repository. One concept has one term, 
 - The words in "Do not use" are wrong only when they mean that concept. Their ordinary senses stay correct: "find" is wrong for a search, and correct in "find out".
 - A skill that uses a term keeps its own short definition of it, because an installed skill does not ship this file.
 - `AGENTS.md` defines the terms for the structure of the repository. Its definitions win.
+- The skill kinds (capability, provider, consumer, bundle, profile, workflow, composition, modifier, binding) have one-line definitions here. Their rules, what each kind may name and how dependencies point, are in [skill-kinds.md](skills/productivity/write-skill/references/skill-kinds.md).
 
 ## Verbs
 
@@ -33,14 +34,14 @@ The common language of the skills in this repository. One concept has one term, 
 |---|---|---|---|
 | actor | noun | A person, a client, another system, or a timed job that uses the system under study. | user (for this meaning), role |
 | assumption | noun | A statement that is used without being verified, and that has a mark that says so. | premise, guess (without a mark) |
-| binding | noun | Connecting a capability to a provider: ahead of time by a profile, or at run time by the agent, which picks the most exact provider that is available and records which one it used. | wiring, resolution, dispatch |
+| binding | noun | Connecting a capability to a provider, ahead of time by a profile or at run time by the agent. | wiring, resolution, dispatch |
 | blast radius | noun | Every place that a change reaches, also the places that its request does not name. | impact, reach, radius |
 | bucket | noun | A grouping folder under `skills/`. It organizes skills on disk, and never appears in how a skill is addressed. | category, group |
 | bundle | noun | A package of providers and their settings for one stack, loaded together. | stack pack, pack, plugin (for this meaning) |
-| capability | noun | A promise and its contract: what is done, the inputs and outputs, the guarantees, and a method that names no tool. It is true in every environment, and depends on nothing. | interface (for a skill), port, contract skill |
+| capability | noun | A promise and its contract: what is done, the inputs and outputs, the guarantees, and a method that names no tool. | interface (for a skill), port, contract skill |
 | check | noun | A test, a type, or an eval that proves a goal and can fail alone. | verification |
-| composition | noun | The umbrella word for workflows and profiles: the only kinds of skill that name concrete skills. | orchestration, meta-skill |
-| consumer | noun | A skill that uses a capability without knowing which provider serves it. It names capabilities only, never providers. | client (for a skill), caller (for a skill) |
+| composition | noun | The umbrella word for workflows and profiles. | orchestration, meta-skill |
+| consumer | noun | A skill that uses a capability without knowing which provider serves it. | client (for a skill), caller (for a skill) |
 | document | noun | The file that a skill writes as its result. | report, writeup, output, record (as a noun), file (for the result) |
 | entry point | noun | Where something outside the code starts a run: a user action, a route, a job or a timer, a CLI command, a message or a webhook from another system, or a public export of a library. A test is not an entry point. | trigger, starting point |
 | evidence | noun | What a read or a probe shows. | proof (when it is not a check) |
@@ -51,13 +52,13 @@ The common language of the skills in this repository. One concept has one term, 
 | invariant | noun | A statement about the system that is always true, or never true. | rule (for this meaning), guarantee |
 | journey | noun | One distinct path that an actor takes through the system, from an entry point to one outcome. A different branch or a different outcome is a different journey. | user flow, scenario |
 | location | noun | A file and a line, written `path:line`. | site, spot |
-| modifier | noun | A skill that changes how any skill behaves, never what it does. Two kinds: a policy (how decisions are made) and a style (how output is written). | mode, overlay |
+| modifier | noun | A skill that changes how any skill behaves, never what it does: a policy (how decisions are made) or a style (how output is written). | mode, overlay |
 | open question | noun | A decision that only a person can make. | TBD, unknown |
 | path | noun | The chain of locations between an entry point, or a source of data, and a target. | chain, route (a route is an HTTP route) |
 | place | noun | A part of the system that a path passes or that a change reaches: code, data, or a service. | area, spot |
 | precedent | noun | Work of the same shape that the project already ships. | prior art |
-| profile | noun | The chosen bundles and provider choices for one environment. It pins which provider serves each capability. | preset, setup (for this meaning) |
-| provider | noun | Carries out one capability in one environment, with concrete tools and steps. It names only the capability that it provides. A capability can have several providers, ranked most exact first; a less exact one is a fallback, such as text search as a fallback provider to search for references. | driver, adapter, implementation (for a skill), backend |
+| profile | noun | The chosen bundles and provider choices for one environment, which pin the provider of each capability. | preset, setup (for this meaning) |
+| provider | noun | A skill or a reference file that carries out one capability in one environment, with concrete tools and steps. | driver, adapter, implementation (for a skill), backend |
 | reference | noun | A link from code or data to a target: a call, a value that is passed or stored, a wrapper, inheritance, an implicit registration, or a test double. A `references/` folder of a skill is a different sense: material that the skill loads when it needs it. | usage, use (of code) |
 | round | noun | One pass of a loop that repeats until its stop rule holds. | iteration, cycle |
 | shape | noun | The kind of a piece of work, without the name of its feature. | pattern (for this meaning) |
