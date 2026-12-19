@@ -91,6 +91,10 @@ Every skill keeps these constraints. They make the parts swappable, and the resu
 
 15. **Self-contained.** A skill carries everything that it needs in its own folder. Anything outside it is a declared input.
 
+**Vocabulary**
+
+16. **Name what can change.** Name each step with a verb from the project's glossary, and each actor, abstraction, and document with a noun from it. Each verb in the glossary states its contract: its input and its output. A step named by a glossary verb is an extension point: a profile can bind it to another strategy, and an actor noun to another agent, with no edit to the skill and no word in the prompt. The documents are the fixed contracts that each swap keeps. When the project has no glossary, or a word is not in it yet, name the step with a plain verb, and state its output.
+
 ## 5. Binding: how a provider is chosen
 
 Binding connects a capability to a provider. There are four sources, in this order of priority:
