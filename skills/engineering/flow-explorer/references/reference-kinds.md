@@ -37,7 +37,7 @@ For kinds 2 to 6, the receiver, the holder, the wrapper, the base type, or the r
 ## 5. Inheritance and interfaces
 
 - **What:** the target is a base type, an interface, an implementation, or a method of one. The runtime picks which code runs.
-- **Enumerate:** every subclass and every implementation, transitively: subclasses of subclasses, mixins, modules included into it, implementations in other packages and repositories, generated classes. For each method, every override. Use a type hierarchy tool if the language has one, and also search for the type name after the inheritance words of the language, because tools miss dynamic and cross-package cases. Then every caller of the base type or the interface: any of them can dispatch to the target.
+- **Enumerate:** every subclass and every implementation, transitively: subclasses of subclasses, mixins, modules included into it, implementations in other packages and repositories, generated classes. For each method, every override. Use the most exact provider for the type hierarchy (see `providers.md`), and also search for the type name after the inheritance words of the language, because a hierarchy provider can miss dynamic and cross-package cases. Then every caller of the base type or the interface: any of them can dispatch to the target.
 - **Follow next:** each caller of the base type, and each override.
 - **Probe:** a stack print at the target while you run each caller of the base type. Or make the target raise an error, and run the tests.
 

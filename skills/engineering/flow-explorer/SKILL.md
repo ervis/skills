@@ -25,7 +25,7 @@ Use the term that fits each kind of place:
 | Kind | Upstream | Downstream |
 |---|---|---|
 | Function or method | callees; the inputs and state it reads | callers; the readers of the state it writes |
-| Data: table, column, field, file, cache key | writers (producers) | readers (consumers); derived copies |
+| Data: table, column, field, file, cache key | writers | readers; derived copies |
 | Event or queue message | publishers | subscribers |
 | API endpoint | its handler, and what the handler calls | clients |
 | Config key or flag | where it is set | where it is read |
@@ -37,6 +37,8 @@ An **entry point** is where something outside the code starts a run: a user acti
 
 A **probe** runs something and observes the result. A **search** looks up names or patterns with a tool. To **follow** is to move from one link of a path to the next.
 
+The steps name no tool. [references/providers.md](references/providers.md) lists the **providers** that carry out each search and probe, such as a language server, text search, or the database catalog, ranked most exact first. Use the most exact provider that the session has, and record which one you used.
+
 ## Steps
 
 ### 1. Goal
@@ -47,7 +49,7 @@ Done when the question, the direction, and the depth are at the top of the docum
 
 ### 2. Probe and follow the evidence
 
-This step does most of the work. Orient: read only enough to see where the target is and which data it touches, and record the commit (`git rev-parse HEAD`). Then probe, and see what runs: put a stack print at the target and start an entry point, run the tests that reach it, break the target on purpose and see what fails. Follow each real path where it leads. Search for the name of each place that a probe or a read shows you, in all its forms (an alias, a re-export, the name as a string, another case style), to reach its other paths.
+This step does most of the work. Orient: read only enough to see where the target is and which data it touches, and record the version of the code, such as the commit. Then probe, and see what runs: put a stack print at the target and start an entry point, run the tests that reach it, break the target on purpose and see what fails. Follow each real path where it leads. Search for the name of each place that a probe or a read shows you, in all its forms (an alias, a re-export, the name as a string, another case style), to reach its other paths.
 
 Each place that you reach is a new target, in the same direction. Follow each path until it reaches its end, or until the depth of the question. Give each path a certainty mark, and record where it stopped.
 
@@ -80,14 +82,14 @@ Done when the last round and the sweep are recorded, and each path reaches its e
 
 ## The document
 
-Write the document so that it stands alone. Cite only `path:line` that you read at the recorded commit. Never record a place that you did not reach.
+Write the document so that it stands alone. Cite only `path:line` that you read at the recorded version. Never record a place that you did not reach.
 
 ````markdown
 # Flows: <target>
 
 **Target:** <name>, `path:line`
 **Data it touches:** <tables, columns, fields, messages, files, or "none, verified by ...">
-**Commit:** <sha>
+**Version:** <the commit, or another version id>
 **Question:** <the question, "from the caller" or "inferred">. **Direction and depth:** <...>
 
 ## Entry points
@@ -117,14 +119,14 @@ Write the document so that it stands alone. Cite only `path:line` that you read 
 
 ## How completeness was verified
 **Rounds**
-| Round | Search, read, or probe | Where | Result |
-|---|---|---|---|
-| 1 | <the pattern, the location, or the probe> | <folders, repositories, databases> | <D1, U2, or "nothing"> |
+| Round | Search, read, or probe | Provider | Where | Result |
+|---|---|---|---|---|
+| 1 | <the pattern, the location, or the probe> | <such as language server, text search> | <folders, repositories, databases> | <D1, U2, or "nothing"> |
 
 **Sweep: items run**
-| Round | Item | What you did | Result |
-|---|---|---|---|
-| 1 | <item of a list> | <the search or the probe> | <D1, U2, or "nothing"> |
+| Round | Item | What you did | Provider | Result |
+|---|---|---|---|---|
+| 1 | <item of a list> | <the search or the probe> | <the provider> | <D1, U2, or "nothing"> |
 
 **Sweep: items skipped**
 | Item | Reason |
