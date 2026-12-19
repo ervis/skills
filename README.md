@@ -27,6 +27,7 @@ they work on Claude Code, Codex, and anything else that speaks Agent Skills.
 | [`pair-thinking`](./skills/productivity/pair-thinking) | Explores a problem or an idea with you as a peer, before anything gets built. Reads your intent, researches as it goes, brings its own ideas and pushes back, and makes abstract points concrete with real cases. Ends with the mental model, the questions ready for grilling, and the open threads. |
 | [`setup`](./skills/productivity/setup) | Asks for your global settings and writes them to the init file `~/.ezskills/config/init.md`, adds a one-line rule so every session reads it, creates the folders, and lets the agent write there with no permission prompts in Claude Code or Codex. |
 | [`simple-english`](./skills/productivity/simple-english) | Writes responses in ASD-STE100 Simplified Technical English: short sentences, active voice, one idea per sentence, simple words. |
+| [`socratic-tutor`](./skills/productivity/socratic-tutor) | Teaches any topic through short Socratic dialogue, to build intuition: a mental model that lets you see the pattern in real time. Asks one question per turn. Starts from simple concrete cases until you name the pattern yourself, maps it onto something you already know, then gives the proper term and tests you on a new case. Tells you directly only for facts that reasoning cannot produce, or when you are stuck. You start it by name. |
 
 ### Research
 
