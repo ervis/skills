@@ -1,10 +1,10 @@
 # Kinds of reference
 
-These are the kinds of reference that we thought of. There may be more. Check at least every one of these, and record each other kind that you find.
+These are the kinds of reference that we thought of. There may be more. Sweep at least every one of these, and record each other kind that you meet.
 
-Use this list in the sweep, when the trace seems done. A target is referenced in many ways, and a search for its name finds only some of them. For each kind, ask: is it covered already, and does it apply? For each kind that applies and is not covered, enumerate all the instances, not only the first one. Record each kind that you skip, with a short reason.
+Use this list in the sweep, when the exploration seems done. A target is referenced in many ways, and a search for its name reaches only some of them. For each kind, ask: is it covered already, and does it apply? For each kind that applies and is not covered, enumerate all the instances, not only the first one. Record each kind that you skip, with a short reason.
 
-For kinds 2 to 6, the receiver, the holder, the wrapper, the base type, or the registration point becomes a new target: trace it with every kind. The same kinds apply upstream, to what the target itself calls, receives, looks up, wraps, inherits, and runs inside.
+For kinds 2 to 6, the receiver, the holder, the wrapper, the base type, or the registration point becomes a new target: explore it with every kind. The same kinds apply upstream, to what the target itself calls, receives, looks up, wraps, inherits, and runs inside.
 
 ## 1. Called directly
 
@@ -23,14 +23,14 @@ For kinds 2 to 6, the receiver, the holder, the wrapper, the base type, or the r
 ## 3. Stored
 
 - **What:** the target is held in a field, a registry, a map, a plugin list, or a dependency injection container, and looked up later.
-- **Enumerate:** find each place that stores it (assigns, registers, binds, adds to a list), and note the field or the key. Then find every read of that field and every lookup by that key, also keys built from strings.
+- **Enumerate:** search each place that stores it (assigns, registers, binds, adds to a list), and record the field or the key. Then search every read of that field and every lookup by that key, also keys built from strings.
 - **Follow next:** the holder, and each lookup.
 - **Probe:** a log at the registration and at each lookup. Or remove the registration in a copy, and see what fails.
 
 ## 4. Wrapped
 
 - **What:** the target is inside a decorator, a proxy, or an adapter. Callers reference the wrapper, not the target.
-- **Enumerate:** find each wrap: a decorator line, the creation of a proxy, an adapter that delegates to the target.
+- **Enumerate:** search each wrap: a decorator line, the creation of a proxy, an adapter that delegates to the target.
 - **Follow next:** the wrapper, with every kind.
 - **Probe:** a stack print at the target shows the wrapper's frames.
 
@@ -43,8 +43,8 @@ For kinds 2 to 6, the receiver, the holder, the wrapper, the base type, or the r
 
 ## 6. Invoked implicitly
 
-- **What:** the framework or the runtime runs the target with no reference in the flow (implicit invocation, inversion of control): middleware, interceptors, filters, lifecycle hooks, event, signal, and ORM listeners, database triggers, aspect advice, global decorators, and methods found by a naming convention.
-- **Enumerate:** find the registration or the convention: config, annotations, the registration call, a name pattern that the framework scans. Then list every flow that passes that point: each route that a middleware wraps, each save that fires a listener, each write that fires a trigger.
+- **What:** the framework or the runtime runs the target with no reference in the flow (implicit invocation, inversion of control): middleware, interceptors, filters, lifecycle hooks, event, signal, and ORM listeners, database triggers, aspect advice, global decorators, and methods that a naming convention selects.
+- **Enumerate:** search the registration or the convention: config, annotations, the registration call, a name pattern that the framework scans. Then list every flow that passes that point: each route that a middleware wraps, each save that fires a listener, each write that fires a trigger.
 - **Follow next:** each flow through that point.
 - **Probe:** a stack print at the target is the best probe. The framework's frames show the point, and the runs show which flows reach it.
 
@@ -52,5 +52,5 @@ For kinds 2 to 6, the receiver, the holder, the wrapper, the base type, or the r
 
 - **What:** mocks, stubs, and fakes of the target in tests. They show who expects the target as a collaborator.
 - **Enumerate:** search the tests for the name next to the mocking calls of the test framework, and for fakes that implement the same interface.
-- **Follow next:** the code under test that gets the double. Find how production code gives it the real target: that wiring is a path.
+- **Follow next:** the code under test that gets the double. Search the production code that gives it the real target: that wiring is a path.
 - **Probe:** run that code with the real target.
