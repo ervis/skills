@@ -1,13 +1,13 @@
 ---
 name: write-skill
-description: Writes a new skill, or rewrites an existing one, on top of the skill-creator process (draft, test prompts and evals, description tuning). Classifies the skill as a capability, recipe, provider, bundle, profile, or modifier, names its shape (playbook, loop, or router), and enforces the rules of each kind - capabilities name no tool and name only other capabilities, dependencies point only toward capabilities, only recipes, bundles, and profiles name concrete providers - verifies the skill constraints, then applies simple English, the project's glossary if it has one, and the project's rules for skills. A recipe that uses skill-creator, simple-english, and apply-glossary. Use it when the user says "write a skill", "create a skill for X", "rewrite this skill", "improve this skill", "clean up this skill", or "make this skill follow our rules".
+description: Writes a new skill, or rewrites an existing one, on top of the skill-creator process (draft, test prompts and evals, description tuning). Classifies the skill as a capability, recipe, provider, bundle, profile, or modifier, names its shape (playbook, loop, or router), and enforces the rules of each kind - capabilities name no tool and name only other capabilities, dependencies point only toward capabilities, only recipes, bundles, and profiles name concrete providers - verifies the skill constraints, then applies simple English, the project's glossary if it has one, and the project's rules for skills. A recipe that uses skill-creator and simple-english. Use it when the user says "write a skill", "create a skill for X", "rewrite this skill", "improve this skill", "clean up this skill", or "make this skill follow our rules".
 ---
 
 # Write Skill
 
 If the `simple-english` skill is available, follow it for everything you write for the user.
 
-Write a new skill, or rewrite an existing one, so that it follows the kinds, the rules, and the constraints below. It uses simple English and the project's glossary if it has one, and it keeps the project's rules for skills. This skill is a recipe with the playbook shape: ordered steps that name the concrete skills that carry them out, `skill-creator` for the process and `apply-glossary` for the glossary.
+Write a new skill, or rewrite an existing one, so that it follows the kinds, the rules, and the constraints below. It uses simple English and the project's glossary if it has one, and it keeps the project's rules for skills. This skill is a recipe with the playbook shape: ordered steps that name the concrete skills that carry them out, `skill-creator` for the process.
 
 ## The kinds of skill
 
@@ -78,7 +78,7 @@ Use the `simple-english` skill. If it is not available, write short sentences, i
 
 ### 6. Apply the glossary
 
-Do this step only when the project has a glossary. Use the `apply-glossary` skill on the result. If it is not available, do its job: replace a word with the glossary's preferred term only where the word causes real ambiguity with a glossary concept. Never change wording for its own sake. Do this step after step 5, so that the simple English does not undo the glossary terms.
+Do this step only when the project has a glossary. Replace a word with the glossary's preferred term only where the word causes real ambiguity with a glossary concept. Never change wording for its own sake. Do this step after step 5, so that the simple English does not undo the glossary terms.
 
 ### 7. Keep the project's rules
 
