@@ -2,12 +2,7 @@
 
 These are suggestions. For each target, pick the places and the probes that fit it. Do not run the full list. Record each one that you used, and what it found.
 
-A target has two kinds of usage. Trace both:
-
-- **Code usages:** the code that calls it or wires it.
-- **Data usages** (data lineage): the code and the systems that write or read the data that it touches.
-
-A function that writes a column has the two kinds: its callers, and each reader of that column.
+Each list serves upstream and downstream: the same search finds callers and callees, writers and readers. Trace code and data, each time. Tracing data is also called data lineage.
 
 ## Code: where to look
 

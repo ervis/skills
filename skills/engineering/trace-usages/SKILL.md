@@ -1,34 +1,40 @@
 ---
 name: trace-usages
-description: Traces every usage of a target - a function, a class, a table or column, an endpoint, a config key, an event, or the changed lines of a diff - through the code and through the data it writes or reads, up to the entry points that reach it (user actions, routes, jobs, CLI commands, events), proves that the list is complete, and writes it to usages.md. Use it when the user asks "who calls this", "where is this used", "what reads this column", "find all the usages", "what are the entry points", "is this the only entry point", "what is the scope of changing X", or "did this PR cover all the callers", and when another skill needs the paths to a target, for example to scope a change, review a PR, explain a flow, or fix a bug.
+description: Traces what feeds a target (upstream) and what uses it (downstream), directly and transitively, through code and data, up to the entry points (user actions, routes, jobs, CLI commands, events), proves that the list is complete, and writes it to usages.md. A target is a function, a class, a table or column, an endpoint, an event, a config key or flag, or the changed lines of a diff. Use it when the user asks "who calls this", "where is this used", "what reads or writes this column", "what depends on this", "find all the usages", "what are the entry points", "is this the only entry point", "what is the scope of changing X", or "did this PR cover all the callers", and when another skill needs the paths to a target, for example to scope a change, review a PR, explain a flow, or fix a bug.
 ---
 
 # Trace Usages
 
 If the `simple-english` skill is available, follow it for everything you write for the user.
 
-Start from a target. Find each **path** from an **entry point** to it, show that no path is missing, and write the result to `usages.md`.
+Trace what feeds a target (**upstream**) and what uses it (**downstream**), directly and transitively, through code and data, and prove that the list is complete. Write the result to `usages.md`.
 
 This skill maps facts. The caller picks the level of detail and the domain words that explain them.
 
 ## Input
 
-- **The target.** A function, a class, a table or column, an endpoint, a config key or flag, an event, or changed lines. For changed lines, each changed symbol and each changed data name is a target. If the target is not clear, ask.
+- **The target.** A function, a class, a table or column, an endpoint, an event, a config key or flag, or changed lines. For changed lines, each changed symbol and each changed data name is a target. If the target is not clear, ask.
 - **The question,** if the caller gives one, such as "is this the only entry point". It decides how far to prove each path.
 - **The file.** Use the name and the folder that the caller gives, such as `usages-cancel-order.md`. Otherwise write `usages.md` next to the input file. If there is no input file, ask where. Do not overwrite a file that exists: put the target in the name.
 
-An **entry point** is where something outside the code starts a run: a user action, a route, a job or a timer, a CLI command, a message or a webhook from another system, or a public export of a library. A test is not an entry point. A test shows a path, and you can run it as a probe.
+## Words
 
-## Two kinds of usage
+Use the term that fits each kind of place:
 
-Each trace has both:
+| Kind | Upstream | Downstream |
+|---|---|---|
+| Function or method | callers; the inputs and state it reads | callees; the state it writes |
+| Data: table, column, field, file, cache key | writers (producers) | readers (consumers); derived copies |
+| Event or queue message | publishers | subscribers |
+| API endpoint | clients | handlers |
+| Config key or flag | where it is set | where it is read |
+| Class or interface | base | overrides and implementations |
 
-- **Code usages:** the code that calls the target or wires it.
-- **Data usages:** the code and the systems that write or read the data that the target touches, also derived copies, downstream consumers, and rows already stored.
+A target usually has more than one kind. A function that writes a column has callers upstream, and the readers of that column downstream. Data is the kind that is easy to forget: trace it each time. If the target touches no data, write that, and how you checked.
 
-A function that writes a column has code usages through its callers, and data usages through each reader of that column. Data usages are the ones that are easy to forget. If the target touches no data, write that, and how you checked.
+An **entry point** is where something outside the code starts a run: a user action, a route, a job or a timer, a CLI command, a message or a webhook from another system, or a public export of a library. Follow upstream until an entry point. Follow downstream until the effect leaves the system (a response, a stored row, a sent message), and then to the entry point of each reader. A test is not an entry point. A test shows a path, and you can run it as a probe.
 
-[references/where-to-look.md](references/where-to-look.md) has places to look and probes for each kind. They are suggestions: pick the ones that fit the target.
+[references/where-to-look.md](references/where-to-look.md) has places to look and probes, for code and for data. They are suggestions: pick the ones that fit the target.
 
 ## Steps
 
@@ -48,11 +54,11 @@ Done when a run reaches the target and you have its stack, or you recorded why n
 
 Work in **rounds**. In each round:
 
-1. **Search** for the name of each target, each caller, and each data name that you found so far, and for their other forms: an alias, a re-export, the name as a string, the name in another case style.
+1. **Search** for the name of the target and of each place that you found so far, and for their other forms: an alias, a re-export, the name as a string, the name in another case style.
 2. **Look where a name search stops.** Pick the places from the reference that fit, for code and for data.
 3. **Probe.** A probe can confirm a path, and it can show a path that the search missed.
 
-Each caller and each reader that you find is a new target for the next round. Follow each path up until it reaches an entry point, or until it stops. Give each path a certainty mark, and write where it stopped.
+Each place that you find is a new target for the next round, in the same direction. Follow each path until it reaches its end, or until it stops. Give each path a certainty mark, and write where it stopped.
 
 **Certainty marks.** Take each path as far down this list as is cheap:
 
@@ -64,13 +70,13 @@ Each caller and each reader that you find is a new target for the next round. Fo
 
 ### 4. Stop
 
-Stop when a full round of searches and probes finds no new path, no new data usage, and no new entry point. A probe that shows a missed path makes the round not empty: search for that path, and run another round.
+Stop when a full round of searches and probes finds no new path and no new entry point, upstream or downstream. A probe that shows a missed path makes the round not empty: search for that path, and run another round.
 
-Done when that last round is recorded, and each path ends at an entry point or has the place where it stopped.
+Done when that last round is recorded, and each path reaches its end or has the place where it stopped.
 
 ## The file
 
-Write the file so that it stands alone. Cite only `path:line` that you read at the recorded commit. Never write a caller that you did not find.
+Write the file so that it stands alone. Cite only `path:line` that you read at the recorded commit. Never write a place that you did not find.
 
 ````markdown
 # Usages: <target>
@@ -83,31 +89,32 @@ Write the file so that it stands alone. Cite only `path:line` that you read at t
 ## Entry points
 | Entry point | Kind | Where | Paths | Best certainty |
 |---|---|---|---|---|
-| <name> | <route, job, CLI, event, ...> | `path:line` | C1, D2 | ran |
+| <name> | <route, job, CLI, event, ...> | `path:line` | U1, D2 | ran |
 
-## Code usages
-### C1: <entry point> -> <target>
+## Upstream
+### <term, such as Callers or Writers>
+#### U1: <entry point> -> ... -> <target>
 1. `path:line`: <what runs here, and how it reaches the next step>
 2. ...
 **Certainty:** <mark>. **Stopped at:** <the next mark, and why you did not reach it>
 
-<Paths that share all steps after one caller: write the shared steps once, and list the entry points that reach that caller.>
-
-## Data usages
-### D1: <data> <- <writer> / -> <reader>
-1. `path:line`: <how it writes or reads the data, or what it derives from it>
-2. ... up to the entry point of that writer or reader
+## Downstream
+### <term, such as Readers or Subscribers>
+#### D1: <target> -> ... -> <where the effect leaves the system, or the entry point of the reader>
+1. `path:line`: ...
 **Certainty:** <mark>. **Stopped at:** <...>
 
 **Data at rest:** <what the stored rows show today, such as old values, nulls, or odd shapes, with the query>
 
+<Paths that share all steps after one place: write the shared steps once, and list the entry points that reach that place.>
+
 ## Reached by no entry point
-<Code that calls the target or uses its data, but that no entry point reaches, with what you searched to find one.>
+<Code that feeds or uses the target, but that no entry point reaches, with what you searched to find one.>
 
 ## How completeness was checked
 | Round | Search or probe | Where | Found |
 |---|---|---|---|
-| 1 | <the pattern, the query, or the probe> | <folders, repositories, databases> | <C1, D2, or "nothing"> |
+| 1 | <the pattern, the query, or the probe> | <folders, repositories, databases> | <U1, D2, or "nothing"> |
 
 **Last round:** <what it searched and probed, and that it found nothing new>
 
@@ -115,8 +122,8 @@ Write the file so that it stands alone. Cite only `path:line` that you read at t
 - <what you could not reach, such as another repository, a production log, or a database, and why>
 ````
 
-Keep "Data usages", "Reached by no entry point", and "Not checked / unknown" even when they are empty, and write "None" with how you checked, so that the reader knows that you looked.
+Keep "Reached by no entry point" and "Not checked / unknown" even when they are empty, and write "None" with how you checked, so that the reader knows that you looked.
 
 ## At the end
 
-Tell the caller where the file is, how many entry points, code usages, and data usages it has, the paths with the weakest certainty, and each item that is not checked.
+Tell the caller where the file is, how many entry points and upstream and downstream paths it has, the paths with the weakest certainty, and each item that is not checked.
