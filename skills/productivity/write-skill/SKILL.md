@@ -1,6 +1,6 @@
 ---
 name: write-skill
-description: Writes a new skill, or rewrites an existing one, on top of the skill-creator process (draft, test prompts and evals, description tuning). Classifies the skill as a capability, recipe, provider, bundle, profile, modifier, or mode, and enforces the rules of each kind - capabilities name no tool and name only other capabilities, dependencies point only toward capabilities, only recipes, bundles, and profiles name concrete providers - verifies the skill constraints, then applies simple English, the project's glossary if it has one, and the project's rules for skills. A recipe that uses skill-creator, simple-english, and apply-glossary. Use it when the user says "write a skill", "create a skill for X", "rewrite this skill", "improve this skill", "clean up this skill", or "make this skill follow our rules".
+description: Writes a new skill, or rewrites an existing one, on top of the skill-creator process (draft, test prompts and evals, description tuning). Classifies the skill as a capability, recipe, provider, bundle, profile, or modifier, names its shape (playbook, loop, or router), and enforces the rules of each kind - capabilities name no tool and name only other capabilities, dependencies point only toward capabilities, only recipes, bundles, and profiles name concrete providers - verifies the skill constraints, then applies simple English, the project's glossary if it has one, and the project's rules for skills. A recipe that uses skill-creator, simple-english, and apply-glossary. Use it when the user says "write a skill", "create a skill for X", "rewrite this skill", "improve this skill", "clean up this skill", or "make this skill follow our rules".
 ---
 
 # Write Skill
@@ -11,7 +11,7 @@ Write a new skill, or rewrite an existing one, so that it follows the kinds, the
 
 ## The kinds of skill
 
-Each skill is one of seven kinds: capability, recipe, provider, bundle, profile, modifier, or mode. A capability or a recipe can also have a shape: a playbook (a workflow) or a loop. [references/skill-kinds.md](references/skill-kinds.md) holds the model: each kind, what it may name, the dependency direction, the environment test, where providers live, and an example of each. Load it in layer step 1, when you classify the skill. [references/architecture.md](references/architecture.md) explains why the model is built this way, with an example from end to end. Read it when a choice is not clear from the rules. Its [Constraints](references/architecture.md#4-constraints) section lists the constraints that every skill keeps; layer step 4 verifies them.
+Each skill is one of six kinds: capability, recipe, provider, bundle, profile, or modifier. A capability or a recipe can also have shapes: a playbook (a workflow), a loop, or a router. A mode is a loop with a router and its own modifiers. [references/skill-kinds.md](references/skill-kinds.md) holds the model: each kind, what it may name, the dependency direction, the environment test, where providers live, and an example of each. Load it in layer step 1, when you classify the skill. [references/architecture.md](references/architecture.md) explains why the model is built this way, with an example from end to end. Read it when a choice is not clear from the rules. Its [Constraints](references/architecture.md#4-constraints) section lists the constraints that every skill keeps; layer step 4 verifies them.
 
 The project's own rules win over the model. A line that the project requires in every skill stays, also when it names a skill. The user's instruction wins over both.
 
@@ -42,7 +42,7 @@ Use the `skill-creator` skill for the process of creating and testing a skill: s
 
 ### 1. Read and classify
 
-Read the project's rules, the glossary if there is one, and the target in full. Load `references/skill-kinds.md`, and classify the target as one of the seven kinds, by what its skill file names, and name its shape, if it has one. Its reference files may be providers of its own capabilities. For a new skill, write its kind, promise, and contract first. A skill that mixes two kinds, such as a capability with tool steps in its method, gets split by step 2.
+Read the project's rules, the glossary if there is one, and the target in full. Load `references/skill-kinds.md`, and classify the target as one of the six kinds, by what its skill file names, and name its shape, if it has one. Its reference files may be providers of its own capabilities. For a new skill, write its kind, promise, and contract first. A skill that mixes two kinds, such as a capability with tool steps in its method, gets split by step 2.
 
 Done when you can state, in one sentence each, the kind of the skill, its promise, and its contract.
 
@@ -68,6 +68,7 @@ Read the [Constraints](references/architecture.md#4-constraints) section, and ve
 - Record the provider, the evidence, and the certainty of each result.
 - Let a provider or a policy that the user names win over each other source.
 - Move a file that the skill needs from outside its folder into it, or declare it as an input.
+- In a loop, give each of the four guards that `references/skill-kinds.md` lists. In a router, give each route its trigger, and give a fallback.
 
 Done when each constraint holds for the target, or is recorded with its reason under "Left on purpose".
 

@@ -30,10 +30,10 @@ The result: the same skill works in a project with a language server and in a pr
    (providers for one stack)         |
                                      |
    recipe = the capability + the providers that it names
-   mode   = routes each task to a playbook, with its own policies and style
+   router = picks the playbook for each task (a shape, not a kind)
 ```
 
-Two **shapes** describe how a capability or a recipe works, and never change its kind. A **playbook** does one type of task from end to end: a trigger, ordered steps that hand off documents, and a fixed reply. It is also called a workflow. A **loop** repeats its method until a stop condition that the agent can verify.
+Three **shapes** describe how a capability or a recipe works, and never change its kind. A **playbook** does one type of task from end to end: a trigger, ordered steps that hand off documents, and a fixed reply. It is also called a workflow. A **loop** repeats its method until a stop condition that the agent can verify, usually an eval. A **router** picks one of several playbooks for a task by its trigger. Shapes combine: a **mode** is a loop over the tasks of a session, with a router and its own modifiers.
 
 - **Capability:** the promise and its contract: what is done, the inputs, the outputs, and the guarantees. Its method names no tool.
 - **Recipe:** a capability that also names the providers that carry it out, usually as reference files in its own folder.
@@ -41,7 +41,6 @@ Two **shapes** describe how a capability or a recipe works, and never change its
 - **Consumer:** any skill that uses a capability. It does not know which provider serves it.
 - **Bundle:** the providers for one stack, loaded together, such as all the providers for one web framework.
 - **Profile:** the choices for one environment: which bundles to load, and which provider serves each capability.
-- **Mode:** stays on for a session, routes each task to a playbook by its trigger, and applies its own policies and style. It is to playbooks what binding is to providers: it picks which one runs.
 - **Modifier:** changes how any skill behaves, never what it does. A **policy** changes how decisions are made, such as "ask before each change that cannot be undone". A **style** changes how output is written, such as "short sentences".
 
 ## 3. The rules, and why
@@ -55,7 +54,8 @@ The exact rules are in [skill-kinds.md](skill-kinds.md). These are the reasons f
 - **Skills hand off through documents.** One skill writes its result to a document, and the next skill reads that document. The document is the contract between them. Each skill can change how it works inside, and a different provider can produce the document, as long as the document keeps its form.
 - **Providers live inside their capability by default.** A provider is usually small and serves one capability, so it sits next to it as a reference file, and the skill is a recipe. It moves into its own skill, or into a bundle, when several capabilities share it, when it grows big, or when it must be swapped without editing the skill that uses it.
 - **A recipe and a bundle answer different questions.** A recipe is built around one promise: where does this work happen? A bundle is built around one stack: what do we need to support this stack? Keep them apart, and each new promise or new stack is one addition.
-- **A mode routes, and never does the work.** Each playbook keeps its own trigger, steps, and reply, so a playbook works with or without the mode. The mode adds only the routing, its policies, and its style.
+- **A router routes, and never does the work.** Each playbook keeps its own trigger, steps, and reply, so it works with or without the router. A router is to playbooks what binding is to providers: it picks which one runs. Change the triggers to change where a task goes; change a playbook to change how a task is done.
+- **A loop runs to its goal only with guards.** An eval makes the stop condition verifiable, so a playbook or a skill with an eval can repeat until the eval passes. A loop optimizes what its eval checks, so the eval must measure the goal, stay independent of the worker, and never be weakened to pass. A budget and a no-progress stop end a loop whose goal cannot be reached, and it reports "not reached" honestly. There are two levels: a **task loop** repeats a playbook until its output passes, and a **skill loop** edits a skill until its test prompts keep the promise.
 - **A skill that writes skills classifies its output.** The skill that it writes is one of these kinds, and keeps their rules, as write-skill does for each skill that it writes.
 
 The constraints below build on these rules, and add the ones that keep the parts swappable and the results trustworthy.
@@ -66,7 +66,7 @@ Every skill keeps these constraints. They make the parts swappable, and the resu
 
 **Structure**
 
-1. **Everything is pluggable and swappable, except concretions.** Only providers, recipes, bundles, profiles, and modes hold concrete tools or names. A recipe holds only the providers of its own capabilities, and a mode names only its playbooks, its modifiers, and a profile.
+1. **Everything is pluggable and swappable, except concretions.** Only providers, recipes, bundles, and profiles hold concrete tools or names. A recipe holds only the providers of its own capabilities.
 2. **Do one thing, and do it well.** A capability has one promise. If its description needs "and", it is two capabilities.
 3. **Dependencies point toward capabilities, with no cycles.** Not even a cycle through a chain of capabilities.
 4. **Add without editing.** A new provider plugs in without a change to its capability. If the capability must change, the seam is in the wrong place.

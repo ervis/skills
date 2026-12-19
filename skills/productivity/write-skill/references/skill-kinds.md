@@ -14,7 +14,6 @@ A skill's kind follows from what it names. Classify the skill by its skill file.
 | **Bundle** | A package of providers and their settings for one stack, loaded together. It holds no promise of its own. | Its providers, and the capabilities that they provide |
 | **Profile** | The chosen bundles and provider choices for one environment. It pins which provider serves each capability. It holds no work of its own. | Bundles, providers, and capabilities |
 | **Modifier** | Changes how any skill behaves, never what it does. A **policy** sets how decisions are made. A **style** sets how output is written. | Nothing |
-| **Mode** | Stays on for a session, routes each task to a playbook by its trigger, and applies its own policies and style to each one. It has a fallback playbook for a task that no trigger matches. | Playbooks (capabilities and recipes), modifiers, and a profile |
 
 Steps alone do not make a recipe. A capability with steps is still a capability. It becomes a recipe only when it names a concrete provider.
 
@@ -23,7 +22,14 @@ Steps alone do not make a recipe. A capability with steps is still a capability.
 A shape describes how a capability or a recipe works. It is not a kind, and it never changes the kind.
 
 - **Playbook:** does one type of task from end to end. It has a trigger, ordered steps that hand off documents to each other, and a fixed reply at the end. A step can call another capability. Also called a workflow. A multistep skill that takes a question to a pull request is a playbook; so is a bug fix.
-- **Loop:** repeats its method until a stop condition holds. The stop condition must be one that the agent can verify, such as "the last round turned up nothing new". A playbook can contain a loop.
+- **Loop:** repeats its method until a stop condition holds. A loop needs four guards:
+  - **A stop condition that the agent can verify,** usually an eval, such as "the tests pass" or "the last round turned up nothing new". The eval measures the goal, not a proxy, and is never weakened to pass.
+  - **An eval that is independent of the worker:** a test, a script, or a fresh reviewer, never the agent that did the work.
+  - **A budget and a no-progress stop:** at most N rounds, and stop when rounds stop improving. Then report "not reached", with the best result and what blocked it.
+  - **A record of each round:** keep what improved the result, and revert what did not.
+- **Router:** picks one of several playbooks for a task by its trigger, with a fallback playbook for a task that no trigger matches. It routes, and never does the work: each playbook keeps its own trigger, steps, and reply, and works without the router.
+
+Shapes combine and nest. A playbook can contain a loop, and a step of one playbook can run another playbook. A **mode** is the name for a skill with the loop and router shapes and its own modifiers: it takes each task of a session in turn, routes it to a playbook, and applies its policies and style. A mode is a capability, not a kind of its own.
 
 A recipe and a bundle both hold providers. A recipe is built around one promise, and its providers serve only its own capabilities. A bundle is built around one stack, and its providers serve capabilities that live elsewhere.
 
@@ -33,7 +39,7 @@ More terms describe how the kinds connect:
 
 - **Consumer:** any skill that uses a capability, without knowing which provider serves it. A consumer names the capability, never a provider.
 - **Binding:** connecting a capability to a provider. See [Binding](#binding).
-- **Routing:** a mode picks the playbook for a task, as binding picks the provider for a capability.
+- **Routing:** a router picks the playbook for a task, as binding picks the provider for a capability.
 - **Models as providers:** a role that a subagent plays, such as "review this change", is a capability. Each model that can play it is a provider, and a profile can pin one.
 - **Skills that write skills:** a skill whose output is another skill classifies that output by these kinds, and writes it to keep their rules.
 
@@ -70,7 +76,9 @@ When several providers opt in for one capability, the user's choice wins, then t
 
 - **Capability:** "Search for references to a symbol." Input: a symbol. Output: each location that references it, with how exact the search was. Method: search each form of the name, then the places that a name search misses.
 - **Playbook:** "Write a skill": draft, then test, then apply simple English, then apply the project's glossary. Each step is a capability, and each hands its result to the next.
-- **Loop:** "Improve one metric": form a hypothesis, measure before and after, keep the change or revert it, until the target is met.
+- **Playbook with a loop inside:** "Build this test-first": for each behavior, write a failing test, make it pass, and clean up, until each planned behavior has a passing test.
+- **Loop:** "Improve one metric": form a hypothesis, measure before and after, keep the change or revert it, until the target is met, the budget runs out, or rounds stop improving.
+- **Router:** "Route a task": a reported defect goes to the bug-fix playbook, "how does X work" goes to the investigation playbook, and a task that matches no trigger goes to a playbook that plans it.
 - **Recipe:** "Explore the flows of a target", with its providers in a reference file: a language server, then text search as the fallback.
 - **Provider:** "Search for references with a language server." A fallback provider: "Search for references with text search", which also reaches the name in strings, and misses names built at run time.
 - **Consumer:** a skill that scopes a change uses "explore the flows of a target", and does not know which providers serve it.
@@ -78,5 +86,5 @@ When several providers opt in for one capability, the user's choice wins, then t
 - **Profile:** for one project, the bundle of its web framework, and the language server as the provider of "search for references".
 - **Modifier, policy:** "Ask before each change that cannot be undone."
 - **Modifier, style:** "Write in short sentences, in the active voice."
-- **Mode:** a house mode that routes each task to the playbook for a bug fix, a feature, or an investigation, applies its own policies and style, and falls back to a playbook that plans an unusual task.
+- **Mode:** the router above in a loop over the tasks of a session, with a house policy ("verify each change") and a house style ("short replies").
 - **Binding:** a profile pins the language server for "search for references". In a session with no profile and no language server, the agent binds text search at run time, and records "text search" next to each result.
