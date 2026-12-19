@@ -14,7 +14,6 @@ This skill maps facts. The caller picks the level of detail and the domain words
 ## Input
 
 - **The target.** A function, a class, a table or column, an endpoint, an event, a config key or flag, or changed lines. For changed lines, each changed symbol and each changed data name is a target. If the target is not clear, ask.
-- **The question,** if the caller gives one, such as "is this the only entry point". It decides how far to prove each path.
 - **The file.** Use the name and the folder that the caller gives, such as `usages-cancel-order.md`. Otherwise write `usages.md` next to the input file. If there is no input file, ask where. Do not overwrite a file that exists: put the target in the name.
 
 ## Words
@@ -34,34 +33,21 @@ A target usually has more than one kind. A function that writes a column has its
 
 An **entry point** is where something outside the code starts a run: a user action, a route, a job or a timer, a CLI command, a message or a webhook from another system, or a public export of a library. Follow downstream until each path reaches an entry point. Follow upstream until a source: an input from outside, or a stored or configured value, and then to the entry point of each writer of that value. A test is not an entry point. A test shows a path, and you can run it as a probe.
 
-Two references list what to check. Go through every item in each: run each one that applies to the target, and record each one that you skip, with a short reason.
-
-- [references/where-to-look.md](references/where-to-look.md): where to look, and the probes, for code and for data.
-- [references/reference-kinds.md](references/reference-kinds.md): the kinds of reference to enumerate: called, passed, stored, wrapped, inheritance and interfaces, invoked implicitly, test doubles. Record each other kind that you find.
-
 ## Steps
 
-### 1. Orient
+### 1. Goal
 
-Read only enough to find where the target is, the data that it touches, and the nearest entry point that reaches it. Record the commit (`git rev-parse HEAD`).
+Write the question that the trace answers, such as "is this the only entry point" or "what breaks if this column changes". Take it from the caller. If the caller gives none, write the one that you infer. The question sets the direction (downstream, upstream, or both) and the depth: how far to follow each path, and how far to prove it.
 
-Done when you have the `path:line` of the target, its data or "touches no data", and one path to it, or you know that reading does not show one.
+Done when the question, the direction, and the depth are written at the top of the file.
 
-### 2. Probe
+### 2. Probe and follow the evidence
 
-Learn by running the code: put a stack print at the target and start an entry point, run the tests that reach it, break it on purpose and see what fails. Undo each temporary change. Never change data in a production or staging environment: read real data, and break things only in a copy.
+This step does most of the work. Find the target and the data that it touches, and record the commit (`git rev-parse HEAD`). Then run the code and see what fires: put a stack print at the target and start an entry point, run the tests that reach it, break the target on purpose and see what fails. Follow each real path where it leads. Search for the name of each place that a run or a read shows you, in all its forms (an alias, a re-export, the name as a string, another case style), to find its other paths.
 
-Done when a run reaches the target and you have its stack, or you recorded why nothing can run in this session.
+Each place that you find is a new target, in the same direction. Follow each path until it reaches its end, or until the depth of the question. Give each path a certainty mark, and write where it stopped.
 
-### 3. Trace
-
-Work in **rounds**. In each round:
-
-1. **Search** for the name of the target and of each place that you found so far, and for their other forms: an alias, a re-export, the name as a string, the name in another case style.
-2. **Go through the two references,** for the target and for each new place. Take every item and every kind, for code and for data, and decide if it applies. Run the items that apply. Record each skipped item with a short reason, such as "no data touched" or "no queues in this project".
-3. **Probe.** A probe can confirm a path, and it can show a path that the search missed.
-
-Each place that you find is a new target for the next round, in the same direction. Follow each path until it reaches its end, or until it stops. Give each path a certainty mark, and write where it stopped.
+Undo each temporary change. Never change data in a production or staging environment: read real data, and break things only in a copy.
 
 **Certainty marks.** Take each path as far down this list as is cheap:
 
@@ -71,11 +57,22 @@ Each place that you find is a new target for the next round, in the same directi
 4. **ran:** a script, a test, or a query ran the real code or the real data, and reached the target.
 5. **reproduced:** you started at the entry point in the running app, and the target ran.
 
+Done when the paths that you follow lead to nothing new.
+
+### 3. Sweep before you stop
+
+The lists are a safety net. Use them only when the trace seems done. Go through each item of both lists, and ask: is it covered already, and does it apply to this target? Run each item that applies and is not covered. Record each skipped item with a short reason, such as "no data touched" or "no queues in this project". Record each other kind or place that you find.
+
+- [references/reference-kinds.md](references/reference-kinds.md): the kinds of reference: called, passed, stored, wrapped, inheritance and interfaces, invoked implicitly, test doubles.
+- [references/where-to-look.md](references/where-to-look.md): places to look, and probes, for code and for data.
+
+Anything new goes back to step 2, as a new round.
+
 ### 4. Stop
 
-Stop when a full round of searches and probes finds no new path and no new entry point, upstream or downstream. A probe that shows a missed path makes the round not empty: search for that path, and run another round.
+Stop when the last round found nothing new, and the sweep found nothing missing.
 
-Done when that last round is recorded, each item and kind of the two references is run or skipped with a reason, and each path reaches its end or has the place where it stopped.
+Done when the last round and the sweep are recorded, and each path reaches its end or has the place where it stopped.
 
 ## The file
 
@@ -87,7 +84,7 @@ Write the file so that it stands alone. Cite only `path:line` that you read at t
 **Target:** <name>, `path:line`
 **Data it touches:** <tables, columns, fields, messages, files, or "none, checked by ...">
 **Commit:** <sha>
-**Question:** <the question of the caller, or "none given">
+**Question:** <the question, "from the caller" or "inferred">. **Direction and depth:** <...>
 
 ## Entry points
 | Entry point | Kind | Where | Paths | Best certainty |
@@ -115,24 +112,24 @@ Write the file so that it stands alone. Cite only `path:line` that you read at t
 <Code that feeds or uses the target, but that no entry point reaches, with what you searched to find one.>
 
 ## How completeness was checked
-**Searches**
-| Round | Search | Where | Found |
+**Rounds**
+| Round | Search, run, or probe | Where | Found |
 |---|---|---|---|
-| 1 | <the pattern> | <folders, repositories> | <D1, U2, or "nothing"> |
+| 1 | <the pattern, the run, or the probe> | <folders, repositories, databases> | <D1, U2, or "nothing"> |
 
-**Reference items run**
+**Sweep: items run**
 | Round | Item | What you did | Found |
 |---|---|---|---|
 | 1 | <item or kind of a reference> | <the search, the query, or the probe> | <D1, U2, or "nothing"> |
 
-**Reference items skipped**
+**Sweep: items skipped**
 | Item | Reason |
 |---|---|
 | <item or kind of a reference> | <such as "no data touched", "no queues in this project"> |
 
-**Other kinds of reference found:** <each kind that the reference does not list, or "None">
+**Other kinds or places found:** <each kind that the reference does not list, or "None">
 
-**Last round:** <what it searched and probed, and that it found nothing new>
+**Last round:** <what it followed and probed, and that it found nothing new, and that the sweep found nothing missing>
 
 ## Not checked / unknown
 - <what you could not reach, such as another repository, a production log, or a database, and why>

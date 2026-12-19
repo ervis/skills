@@ -2,7 +2,7 @@
 
 These are the places that we thought of. There may be more. Check at least every one of these, and record each other place that you find.
 
-Go through every item below, for code and for data. For each item, decide if it applies to this target. Run each item that applies, and record what it found. Record each item that you skip, with a short reason, such as "no data touched" or "no queues in this project".
+Use this list in the sweep, when the trace seems done. For each item, for code and for data, ask: is it covered already, and does it apply to this target? Run each item that applies and is not covered, and record what it found. Record each item that you skip, with a short reason, such as "no data touched" or "no queues in this project".
 
 Each list serves upstream and downstream: the same search finds callers and callees, writers and readers. This file says where to look. `reference-kinds.md` says which kinds of reference to enumerate. Trace code and data, each time. Tracing data is also called data lineage.
 

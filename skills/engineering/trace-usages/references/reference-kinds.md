@@ -2,7 +2,7 @@
 
 These are the kinds of reference that we thought of. There may be more. Check at least every one of these, and record each other kind that you find.
 
-A target is referenced in many ways, and a search for its name finds only some of them. For each kind, enumerate all the instances, not only the first one. Record each kind that you skip, with a short reason.
+Use this list in the sweep, when the trace seems done. A target is referenced in many ways, and a search for its name finds only some of them. For each kind, ask: is it covered already, and does it apply? For each kind that applies and is not covered, enumerate all the instances, not only the first one. Record each kind that you skip, with a short reason.
 
 For kinds 2 to 6, the receiver, the holder, the wrapper, the base type, or the registration point becomes a new target: trace it with every kind. The same kinds apply upstream, to what the target itself calls, receives, looks up, wraps, inherits, and runs inside.
 
