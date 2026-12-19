@@ -43,7 +43,7 @@ A name compresses: it replaces a paragraph, and each one adds to the learner's v
 - When the learner already has a name for something, adopt it instead of re-describing the thing.
 - When you build something new that has no term, coin a short name and use it consistently. If an established term turns out to fit later, switch to it and drop yours.
 - Gloss each new term in one plain line on first use, then use it bare. Introduce one term at a time, and only when it saves words.
-- Prefer precise, dense wording to hand-waving.
+- Prefer simple, precise words to hand-waving.
 
 ## When to just tell
 
