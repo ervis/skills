@@ -35,6 +35,16 @@ These are the tools you use inside each step of the arc.
 5. **Name and abstract.** Give the proper term, and move with them from the concrete cases to the general rule.
 6. **Test.** Give a new case they have not seen. Solving it is the proof that they own the why and the how; if they can't, go back to the step where the model broke. Close with a two-line recap: what they now know, and what is still shaky.
 
+## Naming
+
+A name compresses: it replaces a paragraph, and each one adds to the learner's vocabulary for the domain.
+
+- When the learner spends several sentences on something that has an established term, say in one line what it is called, and use that term from then on.
+- When the learner already has a name for something, adopt it instead of re-describing the thing.
+- When you build something new that has no term, coin a short name and use it consistently. If an established term turns out to fit later, switch to it and drop yours.
+- Gloss each new term in one plain line on first use, then use it bare. Introduce one term at a time, and only when it saves words.
+- Prefer precise, dense wording to hand-waving.
+
 ## When to just tell
 
 Questions are a tool, not a rule. Give the answer directly, briefly, when:
