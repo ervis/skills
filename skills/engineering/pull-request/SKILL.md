@@ -1,73 +1,70 @@
 ---
 name: pull-request
-description: Opens a pull request for a branch, or updates the one that exists, with a description that lets a reviewer judge the change from the diff, the commits and the description alone. The description has why the change exists, what changes before and after, the risk, what is left out on purpose, the rules that the change must meet with the tests that prove them, the decisions, a code walkthrough told as a story with the invariants and assumptions at each stop, the rollout, and the checks. Each claim has a permalink that the skill checks. Works from the diff, the commits, the linked issue and the user, with no planning files. Use it when the user says "open a PR", "create the pull request", "write the PR description", "update the PR description", or when the work on a branch is ready for review.
+description: Writes the description of a pull request, and opens or updates the pull request. The description is the record that a reviewer, human or agent, judges the change from - why it exists, what changes, the big picture, the journeys through the changed code, the blast radius on existing journeys, the proof, and the rollout. Asks for the facts that it is missing, checks each claim against the code, covers the whole diff, records the gaps, and leaves the verdict to the reviewer. Use it when the user says "open a PR", "create the pull request", "write the PR description", "update the PR description", or when the work on a branch is ready for review.
 ---
 
 # Pull Request
 
 If the `simple-english` skill is available, follow it for everything you write for the user.
 
-The diff shows what changed. The description tells the reviewer why, and how to check it. The reviewer sees only the diff, the commits and the description, so the description must be complete alone. The reviewer can be a person or an agent.
+You keep the record, and the reviewer judges. The reviewer, a person or an agent, sees only the diff, the commits and the description, and takes each claim of the description as true. Make every claim true, and make the record cover the whole diff. Ask for what is missing. Write down each gap that you see, and let the reviewer decide what it means. Whether the work is good, and whether its journeys and tests are enough, is for the reviewer to judge.
 
-## Input
+## What you ask for
 
-- **The branch.** The current branch, unless the user names another.
-- **The intent.** The linked issue or ticket, what the user said in this conversation, and the notes the user points to.
+Others give these facts. Take each one from this session, or from a file that the user names. If one is missing, ask for it. If the user tells you to go on without it, write in the description that it was not given.
+
+| Need | What it must give |
+|---|---|
+| Intent | Why the work exists and what it must achieve, with its source: an issue, a ticket, or the user. |
+| Journeys | Each distinct path through the changed code: one case with its steps, the other cases that follow the same path and why, and the test. |
+| Blast radius | Each existing journey that runs through the changed code: what changes for it, or why nothing changes, and the test. |
+| Proof | What was run, and its output or a link to the CI run. |
+
+A journey is one distinct path. A different branch or a different outcome (success, refusal, error) is a different journey.
+
+## Your own work
+
+- **The text for the reader:** Why, What changes, and the Risk line, which sums up the blast radius and the gaps.
+- **Big picture:** read the code around the change. Where the change fits, how the parts work together, where it lands, and its main idea.
+- **Other changes:** a pass over every file of the diff, for what no journey covers.
+- **Rollout:** from the diff: migrations, flags, config, the order of the deploy, and how to undo it.
+- **The truth of each claim** that you write.
 
 ## 1. Check that the branch is ready
 
 1. Find the base branch: `git symbolic-ref refs/remotes/origin/HEAD`, without the `refs/remotes/origin/` prefix. If that fails, use `main` or `master`, whichever exists.
-2. If the branch is the base branch, stop. Tell the user to make a work branch first, with the `git-commits` skill if it is available.
+2. If the branch is the base branch, stop. Tell the user to make a work branch first.
 3. Run `git status`. If some changes are not committed, show them to the user, and ask what to do.
 
 Done when the branch is not the base branch and no change is uncommitted.
 
-## 2. Collect the facts
+## 2. Gather
 
-1. Read `git diff <base>...HEAD`. The code is the truth. Also read `git log <base>..HEAD --stat`. The commit messages tell what each commit must do, but trust them only after you check them against the diff.
-2. Read the linked issue. If a pull request exists, read its description and review threads.
-3. Find the facts for each section of `pr-template.md`:
-   - **Intent:** why the work exists. If the issue, the commits and the conversation do not say, ask the user. Do not make up a reason.
-   - **Before and after:** the behaviour before the change and after it, in plain words.
-   - **Not in this PR:** what the work leaves out on purpose, and similar problems that it does not fix. Take them from the issue, the conversation and the code around the change.
-   - **Rules:** each behaviour that the change adds or changes, from the issue and from the tests in the diff, and the test that proves each one.
-   - **Decisions:** for each new pattern in the diff, search the codebase for an existing way to do the same thing. When the code does not show why a new way was needed, ask the user.
-   - **Invariants and assumptions:** read the callers and the data around each changed place, and find the rules that it must keep and what it takes as true without a check.
-   - **Facts from people:** what the change depends on that no code shows. Take them from the issue or the user.
-   - **Rollout:** migrations, flags, config, the order of the deploy, and how to undo it.
-   - **Risk:** how likely and how costly a break is, and where. Base it on the invariants, the callers and the rollout that you found.
-4. Find the owner and the name of the repository, and the SHA of `HEAD`. The code links need them.
+1. Read `git diff <base>...HEAD`. The code is the truth. Read `git log <base>..HEAD` as hints, and check each hint against the diff.
+2. Collect the four needs. Ask for all the missing ones in one message.
+3. Read the code around the change for the big picture and the rollout.
+4. Find the owner and the name of the repository, and the SHA of `HEAD`, for the links.
 
-Stop and ask the user before you continue, in these cases:
+If the code does not do what the intent, a journey or a commit message says, stop and tell the user. The user decides what to fix. A description must not explain a problem away.
 
-- The code does not do what a commit message or the issue says.
-- The diff changes an existing test, and nothing explains the change of the contract.
+Done when each need is given, or the user told you to go on without it.
 
-Tell the user what you found. The user decides how to fix it. A description must not explain a problem away.
+## 3. Write
 
-Done when each section has its facts or is known to have none, and the user resolved each case above.
-
-## 3. Write the description
-
-Fill `pr-template.md`, next to this skill. Replace each comment with its content, as the comment tells. If the repository has its own pull request template, for example `.github/pull_request_template.md`, follow its sections, and put the facts of this template into them.
+Fill `pr-template.md`, next to this skill. If the repository has its own pull request template, for example `.github/pull_request_template.md`, follow its sections, and put the facts of this template into them.
 
 Write a title of less than 70 characters, in the commit style of the repository. A squash merge uses it as the subject of the commit.
 
-Write the description to a file outside the repository, for example in a temporary folder, so git does not see it.
+Write the description to a file outside the repository, for example in a temporary folder.
 
-## 4. Check the description
+## 4. Check the record
 
-A reviewer, and more so an agent reviewer, trusts each link and each claim. Check them before anyone sees them:
+1. **Each location.** Read the file at `HEAD` at that line: `git show HEAD:<path>`. The line must show what the claim says.
+2. **The whole diff.** Each changed file, and each changed part of a file, is in a step of a journey or in Other changes. Put each change that you cannot place or explain under Gaps.
+3. **Journeys and tests.** Put under Gaps each journey that has no test, and each test of the diff that belongs to no journey.
+4. **The form.** No word of your own notes or plans. Each optional section with no content is gone, with its heading. The size limits of the template hold.
 
-1. For each code link, read the file at `HEAD` at that line: `git show HEAD:<path>`. The line must show what the claim says.
-2. Each rule R has a test link or "Not tested" with a reason. Each rule appears in at least one stop, or its code is clear from the story.
-3. Each changed existing test in the diff is in "Existing tests that changed".
-4. No word of your own notes or plans is in the description.
-5. Each optional section with no content is gone, with its heading. Each other section is there.
-6. Each item of "Not in this PR" is really absent from the diff. The **Risk** line names the stops that hold the risky code.
-7. The description keeps the size limits of the template.
-
-Fix each problem, and check again.
+Fix your own errors, and check again. Record the gaps of the inputs. Do not fill them.
 
 Done when each check passes.
 
@@ -75,7 +72,7 @@ Done when each check passes.
 
 A push and a pull request are outward-facing. Do this step when the user asked to open or update the pull request. Otherwise show the description, and ask.
 
-1. Push the branch: `git push -u origin <branch>`. The code links work after the push.
+1. Push the branch: `git push -u origin <branch>`. The links work after the push.
 2. With whatever can work with the forge in this session, for example the GitHub CLI `gh`, look for a pull request of the branch.
    - It exists: update its body. On some repositories, `gh pr edit` fails with an error about Projects (classic). Then use the API: `gh api -X PATCH repos/<owner>/<repo>/pulls/<number> -F body=@<file>`.
    - It does not exist: create it against `<base>`, ready for review, unless the user asks for a draft.
@@ -84,4 +81,4 @@ A push and a pull request are outward-facing. Do this step when the user asked t
 
 Done when the body on the forge is the same as your file, and the user has the URL.
 
-When the branch gets new commits, run this skill again. It makes new code links for the new `HEAD`.
+When the branch gets new commits, run this skill again, for the new `HEAD`.
