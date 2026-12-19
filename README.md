@@ -31,7 +31,6 @@ they work on Claude Code, Codex, and anything else that speaks Agent Skills.
 | [`setup`](./skills/productivity/setup) | Asks for your global settings and writes them to the init file `~/.ezskills/config/init.md`, adds a one-line rule so every session reads it, creates the folders, and lets the agent write there with no permission prompts in Claude Code or Codex. |
 | [`simple-english`](./skills/productivity/simple-english) | Writes responses in ASD-STE100 Simplified Technical English: short sentences, active voice, one idea per sentence, simple words. |
 | [`socratic-tutor`](./skills/productivity/socratic-tutor) | Teaches any topic through short Socratic dialogue, to build intuition: a mental model that lets you see the pattern in real time. Asks one question per turn. Starts from simple concrete cases until you name the pattern yourself, maps it onto something you already know, then gives the proper term and tests you on a new case. Tells you directly only for facts that reasoning cannot produce, or when you are stuck. You start it by name. |
-| [`write-skill`](./skills/productivity/write-skill) | Writes a new skill, or rewrites one, on top of Anthropic's `skill-creator` process (draft, test prompts and evals, description tuning), and adds this repo's rules: it classifies the skill as a capability, recipe, provider, bundle, profile, or modifier, names its shape (playbook, loop, or router), moves each tool-specific sentence out of a capability into a provider, and keeps dependencies pointing only toward capabilities, so that only recipes, bundles, and profiles name concrete providers. Then applies simple English, the project's glossary if it has one, and the project's rules for skills. Has its own short process when `skill-creator` is not available. |
 
 ### Research
 
@@ -231,7 +230,7 @@ them with copies. To go back, delete the links
 skills/<bucket>/<skill-name>/SKILL.md
 ```
 
-Buckets are `engineering/`, `productivity/`, `research/` and `draft/` - see
+Buckets are `engineering/`, `productivity/`, `research/`, `internal/` and `draft/` - see
 [`skills/README.md`](./skills/README.md) for what belongs where. They are for
 humans reading the repo and appear nowhere in how a skill is addressed: the
 skill name comes from its own directory.
@@ -278,7 +277,7 @@ nobody can call.
 2. `./scripts/check-skills.sh`
 3. `npm pack --dry-run` and confirm the new `SKILL.md` is in the list. There is
    no manifest to edit: the package ships everything under `skills/` except
-   `deprecated/`, `in-progress/` and `draft/`.
+   `deprecated/`, `in-progress/`, `internal/` and `draft/`.
 4. Add a row to the skills table above, then release (see Publish).
 
 ## Publish
@@ -332,7 +331,7 @@ npmjs.com. Agents and CI never run `npm login` or `npm publish`.
    npm pack && tar tzf ervis-skills-*.tgz     # the actual tarball contents
    ```
 
-   It should hold only `bin/`, `skills/` (no `deprecated/`, `in-progress/` or `draft/`),
+   It should hold only `bin/`, `skills/` (no `deprecated/`, `in-progress/`, `internal/` or `draft/`),
    the four published subagents under `agents/`, `package.json`, `README.md`
    and `LICENSE`. Delete the `.tgz` afterwards.
 4. Try the tarball the way a new laptop would, in a throwaway home:
