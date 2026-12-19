@@ -13,7 +13,7 @@ The result: the same skill works in a project with a language server and in a pr
 ## 2. The parts
 
 ```
-                 consumer  (a workflow, or any skill)
+                 consumer  (any skill)
                      |
                      |  names only the capability
                      v
@@ -25,16 +25,19 @@ The result: the same skill works in a project with a language server and in a pr
       |              |               |
   provider A     provider B     provider C
  (most exact)                   (fallback)
-      |              |
-      +--- bundle ---+   (the providers for one stack)
+      |              |               |
+      +--- bundle ---+               |
+   (providers for one stack)         |
+                                     |
+   recipe = the capability + the providers that it names
 ```
 
-- **Capability:** the promise and its contract: what is done, the inputs, the outputs, and the guarantees. Its method names no tool.
+- **Capability:** the promise and its contract: what is done, the inputs, the outputs, and the guarantees. Its method names no tool. A **workflow** is a capability whose method is a chain of other capabilities, with the hand-off between each pair. It is a shape of a capability, not a kind of its own.
+- **Recipe:** a capability that also names the providers that carry it out, usually as reference files in its own folder.
 - **Provider:** does the work of one capability in one environment, with concrete tools.
 - **Consumer:** any skill that uses a capability. It does not know which provider serves it.
 - **Bundle:** the providers for one stack, loaded together, such as all the providers for one web framework.
 - **Profile:** the choices for one environment: which bundles to load, and which provider serves each capability.
-- **Workflow:** a fixed chain of capabilities, with the hand-off between each pair.
 - **Modifier:** changes how any skill behaves, never what it does. A **policy** changes how decisions are made, such as "ask before each change that cannot be undone". A **style** changes how output is written, such as "short sentences".
 
 ## 3. The rules, and why
@@ -42,10 +45,12 @@ The result: the same skill works in a project with a language server and in a pr
 The exact rules are in [skill-kinds.md](skill-kinds.md). These are the reasons for them.
 
 - **Dependencies point toward capabilities.** A capability is the stable part: its promise does not change when a tool changes. A dependency on a provider breaks the day that tool is missing.
-- **Capabilities and modifiers name nothing.** A capability that names a tool fails in each environment without that tool. A modifier that names a skill stops being general.
+- **Capabilities name only capabilities, and modifiers name nothing.** A capability that names a tool fails in each environment without that tool. A modifier that names a skill stops being general. A capability may name other capabilities, because they are the stable part too.
+- **The kind follows from what a skill names.** Steps alone do not make a recipe. A chain of capabilities that names no provider stays a capability, and anything can swap its providers. Once it names a provider, it is a recipe, and that provider is fixed until someone edits it.
 - **The environment test.** Ask of each sentence: would it change with a different language, database, or tool? If yes, the sentence is a provider's job. This one question finds most of the how that hides in a capability.
 - **Skills hand off through documents.** One skill writes its result to a document, and the next skill reads that document. The document is the contract between them. Each skill can change how it works inside, and a different provider can produce the document, as long as the document keeps its form.
-- **Providers live inside their capability by default.** A provider is usually small and serves one capability, so it sits next to it as a reference file. It moves into its own skill only when several capabilities share it, or when it grows big.
+- **Providers live inside their capability by default.** A provider is usually small and serves one capability, so it sits next to it as a reference file, and the skill is a recipe. It moves into its own skill, or into a bundle, when several capabilities share it, when it grows big, or when it must be swapped without editing the skill that uses it.
+- **A recipe and a bundle answer different questions.** A recipe is built around one promise: where does this work happen? A bundle is built around one stack: what do we need to support this stack? Keep them apart, and each new promise or new stack is one addition.
 
 The constraints below build on these rules, and add the ones that keep the parts swappable and the results trustworthy.
 
@@ -55,9 +60,9 @@ Every skill keeps these constraints. They make the parts swappable, and the resu
 
 **Structure**
 
-1. **Everything is pluggable and swappable, except concretions.** Only providers, bundles, and profiles hold concrete tools or names.
+1. **Everything is pluggable and swappable, except concretions.** Only providers, recipes, bundles, and profiles hold concrete tools or names, and a recipe holds only the providers of its own capabilities.
 2. **Do one thing, and do it well.** A capability has one promise. If its description needs "and", it is two capabilities.
-3. **Dependencies point toward capabilities, with no cycles.** Not even a cycle through a workflow.
+3. **Dependencies point toward capabilities, with no cycles.** Not even a cycle through a chain of capabilities.
 4. **Add without editing.** A new provider plugs in without a change to its capability. If the capability must change, the seam is in the wrong place.
 
 **Contracts**
@@ -122,8 +127,25 @@ A project uses Rails, Postgres, and Minitest. The user asks: "What breaks if we 
 4. **The output document.** The document lists each entry point (the route, the nightly job, the report that reads the view) and each path to the column, with the location of each step, a certainty mark, and the provider that reported it. Its completeness section lists each search and probe, and the providers that opted in.
 5. **The hand-off.** The consumer reads the document, and writes the scope of the change: the view, the constraint, the job, the API field, and the frontend all change with the rename. A different skill can read the same document later, for example to write the use cases of each entry point. Neither skill knows which providers made the document, and neither needs to know.
 
-## 7. What it buys
+## 7. A second example: one step, several providers
+
+A multistep skill takes a question to a pull request: question, research, design, plan, implement, review, and the pull request. Each step is a capability, and each hands its document to the next. It names no provider, so it is a capability with the workflow shape.
+
+The team wants to compare several code reviewers for Rails projects, to measure which one is more useful.
+
+1. **The capability.** "Review the change" takes a diff, and produces findings in a fixed document form: each finding with its location, its severity, and its evidence. The multistep skill names only this capability.
+2. **The providers.** Each Rails reviewer is a provider of "review the change", in its own skill. Its "applies when" line is: the `Gemfile` lists `rails`. A general reviewer is the fallback.
+3. **The bundle.** The Rails reviewers ship together in a Rails bundle, with the other Rails providers.
+4. **Binding by hand.** The user says "review with reviewer B". The user's instruction wins.
+5. **Binding by an external value.** An experiment setting picks the reviewer for each run. The setting goes into the profile, so the same environment gives the same binding.
+6. **The measure.** Each review document names the reviewer that made it, and why it was chosen. Every reviewer writes the same document form. So a later skill can compare the documents of each reviewer on the same diffs.
+
+If the multistep skill named reviewer B, it would become a recipe. Then a reviewer could change only by an edit of the multistep skill, and the comparison would need a new version of it for each reviewer. Classifying the skill shows where the seam belongs.
+
+To run several reviewers on the same diff and score them, write a separate capability, such as "compare providers". It is a consumer of "review the change". The multistep skill does not change.
+
+## 8. What it buys
 
 - **Swap tools without editing skills.** A new language server, database, or test tool needs a new provider, not a change to each skill that uses it.
-- **Free composition.** Workflows chain capabilities through documents. A new workflow needs no change to the capabilities it uses.
+- **Free composition.** Capabilities chain through documents. A new chain needs no change to the capabilities that it uses.
 - **Honest certainty.** Each result says which provider made it, so a reader can tell a result that a language server verified from a match of text search.
