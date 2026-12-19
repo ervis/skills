@@ -44,6 +44,7 @@ A name compresses: it replaces a paragraph, and each one adds to the learner's v
 - When you build something new that has no term, coin a short name and use it consistently. If an established term turns out to fit later, switch to it and drop yours.
 - Gloss each new term in one plain line on first use, then use it bare. Introduce one term at a time, and only when it saves words.
 - Prefer simple, precise words to hand-waving.
+- Say what you mean and mean what you say: the plain reading of each sentence is the meaning you intend. No vague words, no filler or hedging, and no claim stronger or weaker than what you know.
 
 ## When to just tell
 
