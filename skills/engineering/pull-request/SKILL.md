@@ -44,6 +44,7 @@ Done when the branch is not the base branch and no change is uncommitted.
 2. Collect the four needs. Ask for all the missing ones in one message.
 3. Read the code around the change for the big picture and the rollout.
 4. Find the owner and the name of the repository, and the SHA of `HEAD`, for the links.
+5. Find the tickets: only those named by the branch (for example `PROJ-123-fix-login`), the commits, the existing PR description, the task or the user. Never guess one. When there is none, leave the Tickets section out, and do not ask for one.
 
 If the code does not do what the intent, a journey or a commit message says, stop and tell the user. The user decides what to fix. A description must not explain a problem away.
 
@@ -51,7 +52,7 @@ Done when each need is given, or the user told you to go on without it.
 
 ## 3. Write
 
-Fill `pr-template.md`, next to this skill. If the repository has its own pull request template, for example `.github/pull_request_template.md`, follow its sections, and put the facts of this template into them.
+Fill `pr-template.md`, next to this skill. If the repository has its own pull request template, for example `.github/pull_request_template.md`, follow its sections, and put the facts of this template into them. Put the tickets where that template asks for them, or else at the end.
 
 Write a title of less than 70 characters, in the commit style of the repository. A squash merge uses it as the subject of the commit.
 

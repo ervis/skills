@@ -23,8 +23,7 @@ Size:
 
 ## Why
 
-<!-- The problem, or what was missing, before the change: one real case of it. What the work must achieve. 2 to 4 lines.
-If the work has an issue or a ticket, add a line: "Closes <link>". -->
+<!-- The problem, or what was missing, before the change: one real case of it. What the work must achieve. 2 to 4 lines. -->
 
 ## What changes
 
@@ -92,3 +91,11 @@ For each existing test that the diff changes: its location, and the change of th
 
 <!-- What must happen for the change to go live, and how to undo it: the order of the deploy, migrations, feature flags, config or secrets, old clients or old data.
 Write "Merge is enough. Revert to undo." when that is all. -->
+
+## Tickets (optional)
+
+<!-- The tickets of step 2 of the skill, one per line:
+- An issue that the PR finishes: `Fixes #<n>`. The forge closes it on the merge.
+- An issue that the PR only moves forward: `Updates #<n>`. It stays open.
+- An issue of another repository: `Fixes <owner>/<repo>#<n>`.
+- A ticket in another tracker: its key and its link, for example `Fixes PROJ-123 <url>`. -->

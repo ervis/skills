@@ -20,7 +20,8 @@ If the repository has a commit template (`git config commit.template`, a `.gitme
 - the subject form, for example `feat(scope): subject`, `pkg: subject`, or plain text,
 - the case of the subject and the length of the lines,
 - the PR number suffix, for example `(#34)`, that the forge adds,
-- trailers that the project keeps, such as `Co-authored-by:` for other people or `Closes #12`.
+- trailers that the project keeps, such as `Co-authored-by:` for other people or `Closes #12`,
+- a ticket key in the subject, for example `PROJ-123: subject`. Keep one there only when the history does.
 
 If the history has no clear style, use `<type>: <subject>` with the types `feat`, `fix`, `refactor`, `test`, `docs` and `chore`.
 
@@ -37,8 +38,15 @@ If the history has no clear style, use `<type>: <subject>` with the types `feat`
 
    Leave out what only mattered during the review: how to test, where to look closely, and the debate. Keep the outcome of a debate, not the debate. Leave out references that only the PR description uses, such as "step 3 of the transfer journey": they mean nothing in `git log`.
 4. **Distil, do not paste.** The forge fills the body with the PR description or the list of commits. Replace it. Write a few lines, wrapped at 72 characters. The PR number links to the rest, but the message must make sense without the forge. Leave the body out when the subject says everything.
-5. **Drop the noise.** Fixups, "address review", "WIP", typo fixes of the branch's own code, merges of the base, and reverts of the branch's own commits are steps, not changes. Keep a commit's text only when it says a real part of the net change that the subject does not cover.
-6. **Check it.** Every claim must be true of the diff or the PR: cut each one that you cannot point to. Then ask: would a maintainer have enough here to accept this PR, and to understand it a year later? If not, go back to step 2.
+5. **Add the tickets.** Take only the tickets that the PR, its branch name, its commits, the task or the user names. Never guess one, and do not ask for one. Put them at the end, after a blank line, one per line, in the form the history uses, or else in the form of the Go project, with no colon:
+   - an issue that the PR finishes: `Fixes #12`. The forge closes it on the merge.
+   - an issue that the PR only moves forward: `Updates #12`. It stays open.
+   - an issue of another repository: `Fixes owner/repo#12`.
+   - a ticket in another tracker: its key and its link, for example `Fixes PROJ-123 <url>`.
+
+   When there is no ticket, leave these lines out.
+6. **Drop the noise.** Fixups, "address review", "WIP", typo fixes of the branch's own code, merges of the base, and reverts of the branch's own commits are steps, not changes. Keep a commit's text only when it says a real part of the net change that the subject does not cover.
+7. **Check it.** Every claim must be true of the diff or the PR: cut each one that you cannot point to. Then ask: would a maintainer have enough here to accept this PR, and to understand it a year later? If not, go back to step 2.
 
 ```
 Good:
