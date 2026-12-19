@@ -1,7 +1,7 @@
 <!--
 The PR template of the pull-request skill.
 Replace each comment with its content, and remove the comment.
-If a section has no content, write "None".
+A section marked "(optional)" is left out, with its heading, when it has no content. Every other section is always there.
 
 The reader:
 - The reviewer sees only the diff, the commits, and this description. Your notes and this conversation are hidden. Thus copy the facts that the reviewer needs.
@@ -13,23 +13,34 @@ Code links:
 - A permalink does not change when the branch gets new commits. A bare path:line does.
 
 Size:
-- Fit the description to the diff. A small diff gets a summary, its rules, and 1 or 2 stops.
+- Fit the description to the diff. A small diff gets Why, What changes, its rules, and 1 or 2 stops.
 - Use at most 7 stops. Each stop has at most 4 sentences of story and 4 lines under it.
 - Copy only what helps to read or judge this diff. Put a long list in <details><summary>...</summary> ... </details>.
 -->
 
-## Summary
+## Why
 
-<!-- 2 or 3 bullets: what the change does and why.
+<!-- The problem, or what was missing, before the change, and what the work is meant to achieve. 2 to 4 lines, in words of the domain.
 If the work has an issue or a ticket, add a line: "Closes <link>". -->
 
-## What it does
+## What changes
+
+<!-- The behaviour before and after the change, in plain words, in 2 to 4 lines. A human reads this first. The rules below are the precise version.
+
+End with one line:
+**Risk:** <low, medium, or high>: <where the change could break, with the numbers of the walkthrough stops that need the most attention.> -->
+
+## Not in this PR (optional)
+
+<!-- What the work leaves out on purpose, and similar problems that it does not fix, each with the reason in a few words. A reviewer then knows that a gap was chosen, and does not report it. -->
+
+## Rules
 
 <!-- The rules that the change must meet. This is the spec that the reviewer checks the code against.
 Write one rule for each behaviour that the change adds or changes, and one for each other behaviour that a client of the change depends on. Number them R1, R2, and so on. Write each one in Given / When / Then, in words of the domain.
 Give each rule the test that proves it: "Tested by: <code link>". A rule without a test says "Not tested", and the reason. -->
 
-## Decisions
+## Decisions (optional)
 
 <!-- Only the decisions that cover the whole change. Put each other decision at the stop of the walkthrough where the code makes it.
 Mark each decision "existing" or "new".
@@ -46,7 +57,7 @@ Tell the story as a journey through the code. Start where the action starts, for
 
 Each stop of the journey is one part of the change, grouped by intent: one concept or problem, not one file. At each stop, tell what happens there and why it is needed. Continue from where the last stop ended, so the reviewer always knows the way to this stop. Tell how the stop connects to the code around it: what calls it, what data goes through it, and what it replaces. Give a code link for each place.
 
-Open with 1 or 2 sentences: the problem before the change, and the path that the story takes.
+Open with 1 or 2 sentences: the path that the story takes. The problem is already in "Why".
 
 Then write one entry for each stop:
 
@@ -70,7 +81,7 @@ If the change alters how components talk to each other, for example calls, event
 <!-- How the tests run, for example request specs with a real database, and what the tests replace, for example an outside HTTP service.
 Tell the known gaps: behaviour of the change that no test covers. -->
 
-### Existing tests that changed
+### Existing tests that changed (optional)
 
 <!-- The reviewer sees changed tests in the diff and asks why. For each existing test that the diff changes, give a code link and the change of the contract that explains it. -->
 

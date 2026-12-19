@@ -1,6 +1,6 @@
 ---
 name: pull-request
-description: Opens a pull request for a branch, or updates the one that exists, with a description that lets a reviewer judge the change from the diff, the commits and the description alone. The description has the what and why, the rules that the change must meet with the tests that prove them, the decisions, a code walkthrough told as a story with the invariants and assumptions at each stop, the rollout, and the checks. Each claim has a permalink that the skill checks. Works from the diff, the commits, the linked issue and the user, with no planning files. Use it when the user says "open a PR", "create the pull request", "write the PR description", "update the PR description", or when the work on a branch is ready for review.
+description: Opens a pull request for a branch, or updates the one that exists, with a description that lets a reviewer judge the change from the diff, the commits and the description alone. The description has why the change exists, what changes before and after, the risk, what is left out on purpose, the rules that the change must meet with the tests that prove them, the decisions, a code walkthrough told as a story with the invariants and assumptions at each stop, the rollout, and the checks. Each claim has a permalink that the skill checks. Works from the diff, the commits, the linked issue and the user, with no planning files. Use it when the user says "open a PR", "create the pull request", "write the PR description", "update the PR description", or when the work on a branch is ready for review.
 ---
 
 # Pull Request
@@ -28,11 +28,14 @@ Done when the branch is not the base branch and no change is uncommitted.
 2. Read the linked issue. If a pull request exists, read its description and review threads.
 3. Find the facts for each section of `pr-template.md`:
    - **Intent:** why the work exists. If the issue, the commits and the conversation do not say, ask the user. Do not make up a reason.
+   - **Before and after:** the behaviour before the change and after it, in plain words.
+   - **Not in this PR:** what the work leaves out on purpose, and similar problems that it does not fix. Take them from the issue, the conversation and the code around the change.
    - **Rules:** each behaviour that the change adds or changes, from the issue and from the tests in the diff, and the test that proves each one.
    - **Decisions:** for each new pattern in the diff, search the codebase for an existing way to do the same thing. When the code does not show why a new way was needed, ask the user.
    - **Invariants and assumptions:** read the callers and the data around each changed place, and find the rules that it must keep and what it takes as true without a check.
    - **Facts from people:** what the change depends on that no code shows. Take them from the issue or the user.
    - **Rollout:** migrations, flags, config, the order of the deploy, and how to undo it.
+   - **Risk:** how likely and how costly a break is, and where. Base it on the invariants, the callers and the rollout that you found.
 4. Find the owner and the name of the repository, and the SHA of `HEAD`. The code links need them.
 
 Stop and ask the user before you continue, in these cases:
@@ -60,7 +63,9 @@ A reviewer, and more so an agent reviewer, trusts each link and each claim. Chec
 2. Each rule R has a test link or "Not tested" with a reason. Each rule appears in at least one stop, or its code is clear from the story.
 3. Each changed existing test in the diff is in "Existing tests that changed".
 4. No word of your own notes or plans is in the description.
-5. The description keeps the size limits of the template.
+5. Each optional section with no content is gone, with its heading. Each other section is there.
+6. Each item of "Not in this PR" is really absent from the diff. The **Risk** line names the stops that hold the risky code.
+7. The description keeps the size limits of the template.
 
 Fix each problem, and check again.
 
