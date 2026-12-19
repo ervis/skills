@@ -1,20 +1,20 @@
 ---
-name: trace-usages
-description: Traces what feeds a target (upstream) and every place that references it (downstream), directly and transitively, through code and data, up to the entry points (user actions, routes, jobs, CLI commands, events), proves that the list is complete, and writes it to usages.md. A target is a function, a class, a table or column, an endpoint, an event, a config key or flag, or the changed lines of a diff. Use it when the user asks "who calls this", "where is this used", "what reads or writes this column", "what depends on this", "find all the usages", "what are the entry points", "is this the only entry point", "what is the scope of changing X", or "did this PR cover all the callers", and when another skill needs the paths to a target, for example to scope a change, review a PR, explain a flow, or fix a bug.
+name: flow-explorer
+description: Traces what feeds a target (upstream) and every place that references it (downstream), directly and transitively, through code and data, up to the entry points (user actions, routes, jobs, CLI commands, events), proves that the list is complete, and writes it to flows.md. A target is a function, a class, a table or column, an endpoint, an event, a config key or flag, or the changed lines of a diff. Use it when the user asks "who calls this", "where is this used", "what reads or writes this column", "what depends on this", "find all the usages", "what are the flows through this", "what are the entry points", "is this the only entry point", "what is the scope of changing X", or "did this PR cover all the callers", and when another skill needs the paths to a target, for example to scope a change, review a PR, explain a flow, or fix a bug.
 ---
 
-# Trace Usages
+# Flow Explorer
 
 If the `simple-english` skill is available, follow it for everything you write for the user.
 
-Trace what feeds a target (**upstream**) and every place that references it (**downstream**), directly and transitively, through code and data, and prove that the list is complete. Write the result to `usages.md`.
+Trace what feeds a target (**upstream**) and every place that references it (**downstream**), directly and transitively, through code and data, and prove that the list is complete. Write the result to `flows.md`.
 
 This skill maps facts. The caller picks the level of detail and the domain words that explain them.
 
 ## Input
 
 - **The target.** A function, a class, a table or column, an endpoint, an event, a config key or flag, or changed lines. For changed lines, each changed symbol and each changed data name is a target. If the target is not clear, ask.
-- **The file.** Use the name and the folder that the caller gives, such as `usages-cancel-order.md`. Otherwise write `usages.md` next to the input file. If there is no input file, ask where. Do not overwrite a file that exists: put the target in the name.
+- **The file.** Use the name and the folder that the caller gives, such as `flows-cancel-order.md`. Otherwise write `flows.md` next to the input file. If there is no input file, ask where. Do not overwrite a file that exists: put the target in the name.
 
 ## Words
 
@@ -79,7 +79,7 @@ Done when the last round and the sweep are recorded, and each path reaches its e
 Write the file so that it stands alone. Cite only `path:line` that you read at the recorded commit. Never write a place that you did not find.
 
 ````markdown
-# Usages: <target>
+# Flows: <target>
 
 **Target:** <name>, `path:line`
 **Data it touches:** <tables, columns, fields, messages, files, or "none, checked by ...">
