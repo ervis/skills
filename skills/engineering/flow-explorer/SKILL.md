@@ -37,7 +37,7 @@ An **entry point** is where something outside the code starts a run: a user acti
 
 A **probe** runs something and observes the result. A **search** looks up names or patterns with a tool. To **follow** is to move from one link of a path to the next.
 
-The steps name no tool. [references/providers.md](references/providers.md) lists the **providers** that carry out each search and probe, such as a language server, text search, or the database catalog, ranked most exact first. Use the most exact provider that the session has, and record which one you used.
+The steps name no tool. [references/providers.md](references/providers.md) lists the **providers** that carry out each search and probe, such as a language server, text search, or the database catalog, ranked most exact first, each with an "applies when" line of signals. Bind as that file says, and record which provider you used for each result, and why it applied.
 
 ## Steps
 

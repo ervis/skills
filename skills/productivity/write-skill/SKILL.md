@@ -11,7 +11,7 @@ Write a new skill, or rewrite an existing one, so that it follows the kinds and 
 
 ## The kinds of skill
 
-Each skill is one of six kinds: capability, provider, bundle, profile, workflow, or modifier. [references/skill-kinds.md](references/skill-kinds.md) holds the model: each kind, what it may name, the dependency direction, the environment test, where providers live, and an example of each. Load it in layer step 1, when you classify the skill.
+Each skill is one of six kinds: capability, provider, bundle, profile, workflow, or modifier. [references/skill-kinds.md](references/skill-kinds.md) holds the model: each kind, what it may name, the dependency direction, the environment test, where providers live, and an example of each. Load it in layer step 1, when you classify the skill. [references/architecture.md](references/architecture.md) explains why the model is built this way, with an example from end to end. Read it when a choice is not clear from the rules.
 
 The project's own rules win over the model. A line that the project requires in every skill stays, also when it names a skill.
 
@@ -46,9 +46,9 @@ Done when you can state, in one sentence each, the kind of the skill, its promis
 
 ### 2. Separate the capability from its providers
 
-Apply the environment test to each sentence. In a capability, move each sentence that fails into a provider, where the model says providers live, ranked most exact first. Leave the capability a method that names no tool, and one line that tells the agent to bind at run time. In a provider, verify that it names only the capability that it provides.
+Apply the environment test to each sentence. In a capability, move each sentence that fails into a provider, where the model says providers live, ranked most exact first. Give each provider an "applies when" line of signals that the agent can verify. Leave the capability a method that names no tool, and one line that tells the agent to bind at run time. In a provider, verify that it names only the capability that it provides.
 
-Done when each sentence of the capability passes the environment test, and each tool is in a provider.
+Done when each sentence of the capability passes the environment test, each tool is in a provider, and each provider has an "applies when" line.
 
 ### 3. Fix the dependencies
 

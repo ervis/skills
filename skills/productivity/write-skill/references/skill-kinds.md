@@ -1,6 +1,6 @@
 # Skill kinds
 
-The whole model of skill kinds, in one place. Read it when you classify a skill.
+The short reference of skill kinds and their rules. Read it when you classify a skill. For the reasons behind the rules, and an example from end to end, read [architecture.md](architecture.md).
 
 ## The kinds
 
@@ -17,7 +17,7 @@ Three more terms describe how the kinds connect:
 
 - **Consumer:** any skill that uses a capability, without knowing which provider serves it. A consumer names the capability, never a provider.
 - **Composition:** the umbrella word for workflows and profiles. They are the only kinds that name concrete skills, because combining skills is their job.
-- **Binding:** connecting a capability to a provider. A profile binds ahead of time. Without a profile, the agent binds at run time: it picks the most exact provider that is available, and records which one it used.
+- **Binding:** connecting a capability to a provider. See [Binding](#binding).
 
 ## The dependency direction
 
@@ -25,6 +25,7 @@ Three more terms describe how the kinds connect:
 - Nothing depends on a provider, except a bundle or a profile.
 - Capabilities and modifiers name nothing. Consumers name capabilities only.
 - A capability can have several providers, ranked most exact first. A less exact one is a **fallback**.
+- Skills hand off through documents. The output document of one skill is the input of the next, and the form of the document is the contract between them.
 
 ## The environment test
 
@@ -33,6 +34,18 @@ For each sentence of a skill, ask: would it change if the project used a differe
 ## Where providers live
 
 By default, a provider is a reference file inside the capability skill, with one file or one section for each environment or tool, ranked most exact first. A provider becomes its own skill only when several capabilities share it, or when it is big.
+
+Each provider has an **applies when** line: concrete signals that the agent can verify in the project or the session, such as a dependency in the package file, a setting in a config file, or an installed tool. The fallback applies always.
+
+## Binding
+
+A provider is chosen from three sources, in this order:
+
+1. A profile pins it.
+2. Providers opt in: each one whose "applies when" signals hold.
+3. The fallback.
+
+When several providers opt in for one capability, the profile's choice wins, then the more specific provider, then the more exact one. The agent records which providers opted in and the signal for each, and the output document shows the provider next to each result.
 
 ## Examples
 
