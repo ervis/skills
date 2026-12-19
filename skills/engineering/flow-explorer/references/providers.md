@@ -1,6 +1,6 @@
 # Providers
 
-The steps of flow-explorer name no tool. Each search and probe that they need is listed below, with the providers that carry it out in common environments, ranked most exact first. The last provider of each list is the fallback, and it applies always.
+The steps of flow-explorer name no tool. Each search and probe that they need is listed below, with the providers that carry it out in common environments, ranked most exact first. The last provider of each list is its fallback. For references and for data, the fallback is text search, and it applies always. For the other lists, no provider may apply.
 
 Each provider has an **applies when** line: signals that you can verify in the project or the session. Bind each search and probe in this order:
 
@@ -9,7 +9,9 @@ Each provider has an **applies when** line: signals that you can verify in the p
 3. Otherwise, each provider whose signals hold opts in. When several opt in, take the more specific one, then the more exact one.
 4. Otherwise, the fallback.
 
-Record which providers opted in and the signal for each, and record the provider next to each result, so that a reader knows how exact each result is. Each provider below says what it misses. When a result depends on a provider that misses part of the search, give it a lower certainty, and record what the provider could not reach. These are the providers that we thought of. There may be more: record each other provider that you use, with its signal.
+Record which providers opted in and the signal for each, and record the provider next to each result, so that a reader knows how exact each result is. Each provider below says what it misses. When a result depends on a provider that misses part of the search, give it a lower certainty, and record what the provider could not reach. When no provider applies, do not run the search or the probe. Record it under "Not verified" with the reason, such as "the code cannot run in this session", and keep each path that needed it at its lower certainty mark: without a way to run the code, a path stops at **followed**. Real traffic and History are optional: when no provider applies, record them as skipped, with the reason.
+
+These are the providers that we thought of. There may be more: record each other provider that you use, with its signal.
 
 ## Search for references to a symbol
 
@@ -27,14 +29,14 @@ Record which providers opted in and the signal for each, and record the provider
 2. **App traces** from a tracing tool: the spans that pass the target, in a test run or a real run. It shows only the code that the tracing tool instruments.
    Applies when: the project's dependencies or config include a tracing library, and its traces can be read in this session.
 3. **A temporary stack print** at the target. It shows only the runs that you start. Remove it when you are done.
-   Applies when: the code can run in this session (the fallback).
+   Applies when: the code can run in this session (the fallback; it does not always apply).
 
 ## Which tests reach the target
 
 1. **A coverage tool** that records coverage for each test. It shows only the paths that a test runs.
    Applies when: the project's dependencies include a coverage tool for its test framework.
 2. **Each test alone,** with a temporary stack print at the target. It shows only the paths that a test runs, and it is slow.
-   Applies when: the tests can run in this session (the fallback).
+   Applies when: the tests can run in this session (the fallback; it does not always apply).
 
 ## Data: readers, writers, and what depends on the data
 

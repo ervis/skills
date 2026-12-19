@@ -22,10 +22,10 @@ Steps alone do not make a recipe. A capability with steps is still a capability.
 A shape describes how a capability or a recipe works. It is not a kind, and it never changes the kind.
 
 - **Playbook:** does one type of task from end to end. It has a trigger, ordered steps that hand off documents to each other, and a fixed reply at the end. A step can call another capability. Also called a workflow. A multistep skill that takes a question to a pull request is a playbook; so is a bug fix.
-- **Loop:** repeats its method until a stop condition holds. A loop needs four guards:
+- **Loop:** repeats its method until a stop condition holds. A loop needs these guards:
   - **A stop condition that the agent can verify,** usually an eval, such as "the tests pass" or "the last round turned up nothing new". The eval measures the goal, not a proxy, and is never weakened to pass.
-  - **An eval that is independent of the worker:** a test, a script, or a fresh reviewer, never the agent that did the work.
-  - **A budget and a no-progress stop:** at most N rounds, and stop when rounds stop improving. Then report "not reached", with the best result and what blocked it.
+  - **An eval that is independent of the worker:** a test, a script, or a fresh reviewer, not the agent that did the work. When the session has none, the worker checks itself, and records that the check was its own.
+  - **A budget and a no-progress stop, when the stop condition can fail to hold:** at most N rounds, and stop when rounds stop improving. Then report "not reached", with the best result and what blocked it. A loop over a finite space that stops when a round finds nothing new always ends, and needs no budget. A limit on time or cost is the harness's job.
   - **A record of each round:** keep what improved the result, and revert what did not.
 - **Router:** picks one of several playbooks for a task by its trigger, with a fallback playbook for a task that no trigger matches. It routes, and never does the work: each playbook keeps its own trigger, steps, and reply, and works without the router.
 

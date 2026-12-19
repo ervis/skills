@@ -19,6 +19,7 @@ This skill maps facts. The caller picks the level of detail and the domain words
 - **The document.** Use the name and the folder that the caller gives, such as `flows-cancel-order.md`. Otherwise write `flows.md` next to the input file. If there is no input file, ask where. Do not overwrite a file that exists: put the target in the name.
 - **The output.** The document, in the form under "The document" below, and a short summary for the caller. The form of the document is the contract with each skill that reads it.
 - **Side effects.** This skill changes only its document. Each change that a probe makes is temporary.
+- **Fan-out.** The most subagents that run at the same time. `<flow-explorer.fan-out>` is the `fan-out` setting of `~/.ezskills/config/init.md`, or 2 if it is not set. A number that the caller gives wins.
 
 ## Words
 
@@ -53,6 +54,8 @@ Done when the question, the direction, and the depth are at the top of the docum
 
 This step does most of the work. Orient: read only enough to see where the target is and which data it touches, and record the version of the code, such as the commit. Then probe, and see what runs: put a stack print at the target and start an entry point, run the tests that reach it, break the target on purpose and see what fails. Follow each real path where it leads. Search for the name of each place that a probe or a read shows you, to reach its other paths. Search all its forms: an alias, a re-export, the name as a string, and another case style.
 
+If the session can start subagents, you may split the work between them, such as one for each direction or for each entry point. Run at most `<flow-explorer.fan-out>` at the same time. Give each one the target, the question, and the form of the document, and merge the paths that they return. Otherwise, do the work yourself.
+
 Each place that you reach is a new target, in the same direction. Follow each path until it reaches its end, or until the depth of the question. Give each path a certainty mark, and record where it stopped.
 
 Undo each temporary change, such as a stack print, a break on purpose, or a flag that you turned off, and verify that the project is as you found it. Never change data in a production or staging environment: read real data, and break things only in a copy.
@@ -69,7 +72,7 @@ Done when the paths that you follow lead to nothing new.
 
 ### 3. Sweep before you stop
 
-The lists are a safety net. Sweep them only when the exploration seems done. For each item of both lists, ask: is it covered already, and does it apply to this target? Run each item that applies and is not covered. Record each skipped item with a short reason, such as "no data touched" or "no queues in this project". Record each other kind or place that you meet.
+The lists are a safety net. Sweep them only when the exploration seems done. If the session can start a fresh agent, give it only the target, the question, and the document, and have it run the sweep: it has not seen the exploration, so it does not share its blind spots. Otherwise, sweep it yourself. Record which one swept. For each item of both lists, ask: is it covered already, and does it apply to this target? Run each item that applies and is not covered. Record each skipped item with a short reason, such as "no data touched" or "no queues in this project". Record each other kind or place that you meet.
 
 - [references/reference-kinds.md](references/reference-kinds.md): the kinds of reference: called, passed, stored, wrapped, inheritance and interfaces, invoked implicitly, test doubles.
 - [references/where-to-look.md](references/where-to-look.md): places to search, and probes, for code and for data.
@@ -137,6 +140,8 @@ Write the document so that it stands alone. Cite only `path:line` that you read 
 | <item of a list> | <such as "no data touched", "no queues in this project"> |
 
 **Other kinds or places met:** <each kind or place that the lists do not have, or "None">
+
+**Swept by:** <a fresh agent, or "self-checked">
 
 **Last round:** <what it followed and probed, that it turned up nothing new, and that the sweep turned up nothing missing>
 

@@ -68,7 +68,7 @@ Read the [Constraints](references/architecture.md#4-constraints) section, and ve
 - Record the provider, the evidence, and the certainty of each result.
 - Let a provider or a policy that the user names win over each other source.
 - Move a file that the skill needs from outside its folder into it, or declare it as an input.
-- In a loop, give each of the four guards that `references/skill-kinds.md` lists. In a router, give each route its trigger, and give a fallback.
+- In a loop, give each guard that `references/skill-kinds.md` lists, where it applies. In a router, give each route its trigger, and give a fallback.
 
 Done when each constraint holds for the target, or is recorded with its reason under "Left on purpose".
 
