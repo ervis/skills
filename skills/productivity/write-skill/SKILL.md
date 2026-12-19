@@ -7,7 +7,7 @@ description: Writes a new skill, or rewrites an existing one, on top of the skil
 
 If the `simple-english` skill is available, follow it for everything you write for the user.
 
-Write a new skill, or rewrite an existing one, so that it follows the kinds and rules below, uses simple English and the project's glossary, and keeps the project's rules for skills. This skill is a workflow: a fixed chain of other skills, so it names them.
+Write a new skill, or rewrite an existing one, so that it follows the kinds and rules below, uses simple English and the project's glossary if it has one, and keeps the project's rules for skills. This skill is a workflow: a fixed chain of other skills, so it names them.
 
 ## The kinds of skill
 
@@ -18,7 +18,7 @@ The project's own rules win over the model. A line that the project requires in 
 ## Input
 
 - **The target.** An existing skill (its folder: the skill file and each file that it loads), or the goal of a new skill. If it is not clear, ask.
-- **The project's rules.** The instructions file of the project, such as `AGENTS.md`, and its glossary, such as `GLOSSARY.md`. Read what exists.
+- **The project's rules.** The instructions file of the project, such as `AGENTS.md`, and its glossary, if it has one. Read what exists.
 
 ## The process: skill-creator, with these layers
 
@@ -40,7 +40,7 @@ Use the `skill-creator` skill for the process of creating and testing a skill: s
 
 ### 1. Read and classify
 
-Read the project's rules, the glossary, and the target in full. Load `references/skill-kinds.md`, and classify the target as one of the six kinds. For a new skill, write its kind, promise, and contract first. A skill that mixes two kinds, such as a capability with tool steps in its method, gets split by step 2.
+Read the project's rules, the glossary if there is one, and the target in full. Load `references/skill-kinds.md`, and classify the target as one of the six kinds. For a new skill, write its kind, promise, and contract first. A skill that mixes two kinds, such as a capability with tool steps in its method, gets split by step 2.
 
 Done when you can state, in one sentence each, the kind of the skill, its promise, and its contract.
 
@@ -62,7 +62,7 @@ Use the `simple-english` skill. If it is not available, write short sentences, i
 
 ### 5. Apply the glossary
 
-Use the `apply-glossary` skill on the result. If it is not available, do its job: replace each word that the glossary says not to use with its chosen term, only where the word carries that meaning. Do this step after step 4, so that the simple English does not undo the glossary terms.
+Do this step only when the project has a glossary. Use the `apply-glossary` skill on the result. If it is not available, do its job: replace a word with the glossary's preferred term only where the word causes real ambiguity with a glossary concept. Never change wording for its own sake. Do this step after step 4, so that the simple English does not undo the glossary terms.
 
 ### 6. Keep the project's rules
 

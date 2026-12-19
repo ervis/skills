@@ -41,7 +41,7 @@ By default, a provider is a reference file inside the capability skill, with one
 - **Consumer:** a skill that explores the flows of a target uses "search for references", and does not know whether a language server or text search serves it.
 - **Bundle:** the providers for one web framework: how to search its routes, its background jobs, and its ORM callbacks, with their settings.
 - **Profile:** for one project, the bundle of its web framework, and the language server as the provider of "search for references".
-- **Workflow:** "write a skill": draft, then test, then apply simple English, then apply the glossary. Each step hands its result to the next.
+- **Workflow:** "write a skill": draft, then test, then apply simple English, then apply the project's glossary. Each step hands its result to the next.
 - **Composition:** the workflow and the profile above.
 - **Modifier, policy:** "Ask before each change that cannot be undone."
 - **Modifier, style:** "Write in short sentences, in the active voice."
