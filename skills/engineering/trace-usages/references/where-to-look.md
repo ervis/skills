@@ -1,6 +1,6 @@
 # Where to look, and what to probe
 
-These are suggestions. For each target, pick the places and the probes that fit it. Do not run the full list. Record each one that you used, and what it found.
+Go through every item below, for code and for data. For each item, decide if it applies to this target. Run each item that applies, and record what it found. Record each item that you skip, with a short reason, such as "no data touched" or "no queues in this project".
 
 Each list serves upstream and downstream: the same search finds callers and callees, writers and readers. Trace code and data, each time. Tracing data is also called data lineage.
 

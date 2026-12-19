@@ -34,7 +34,7 @@ A target usually has more than one kind. A function that writes a column has cal
 
 An **entry point** is where something outside the code starts a run: a user action, a route, a job or a timer, a CLI command, a message or a webhook from another system, or a public export of a library. Follow upstream until an entry point. Follow downstream until the effect leaves the system (a response, a stored row, a sent message), and then to the entry point of each reader. A test is not an entry point. A test shows a path, and you can run it as a probe.
 
-[references/where-to-look.md](references/where-to-look.md) has places to look and probes, for code and for data. They are suggestions: pick the ones that fit the target.
+[references/where-to-look.md](references/where-to-look.md) lists places to look and probes, for code and for data. Go through every item in it: run each one that applies to the target, and record each one that you skip, with a short reason.
 
 ## Steps
 
@@ -55,7 +55,7 @@ Done when a run reaches the target and you have its stack, or you recorded why n
 Work in **rounds**. In each round:
 
 1. **Search** for the name of the target and of each place that you found so far, and for their other forms: an alias, a re-export, the name as a string, the name in another case style.
-2. **Look where a name search stops.** Pick the places from the reference that fit, for code and for data.
+2. **Go through the reference,** for the target and for each new place. Take every item, for code and for data, and decide if it applies. Run the items that apply. Record each skipped item with a short reason, such as "no data touched" or "no queues in this project".
 3. **Probe.** A probe can confirm a path, and it can show a path that the search missed.
 
 Each place that you find is a new target for the next round, in the same direction. Follow each path until it reaches its end, or until it stops. Give each path a certainty mark, and write where it stopped.
@@ -72,7 +72,7 @@ Each place that you find is a new target for the next round, in the same directi
 
 Stop when a full round of searches and probes finds no new path and no new entry point, upstream or downstream. A probe that shows a missed path makes the round not empty: search for that path, and run another round.
 
-Done when that last round is recorded, and each path reaches its end or has the place where it stopped.
+Done when that last round is recorded, each item of the reference is run or skipped with a reason, and each path reaches its end or has the place where it stopped.
 
 ## The file
 
@@ -112,9 +112,20 @@ Write the file so that it stands alone. Cite only `path:line` that you read at t
 <Code that feeds or uses the target, but that no entry point reaches, with what you searched to find one.>
 
 ## How completeness was checked
-| Round | Search or probe | Where | Found |
+**Searches**
+| Round | Search | Where | Found |
 |---|---|---|---|
-| 1 | <the pattern, the query, or the probe> | <folders, repositories, databases> | <U1, D2, or "nothing"> |
+| 1 | <the pattern> | <folders, repositories> | <U1, D2, or "nothing"> |
+
+**Reference items run**
+| Round | Item | What you did | Found |
+|---|---|---|---|
+| 1 | <item of the reference> | <the search, the query, or the probe> | <U1, D2, or "nothing"> |
+
+**Reference items skipped**
+| Item | Reason |
+|---|---|
+| <item of the reference> | <such as "no data touched", "no queues in this project"> |
 
 **Last round:** <what it searched and probed, and that it found nothing new>
 
