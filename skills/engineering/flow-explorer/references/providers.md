@@ -4,9 +4,10 @@ The steps of flow-explorer name no tool. Each search and probe that they need is
 
 Each provider has an **applies when** line: signals that you can verify in the project or the session. Bind each search and probe in this order:
 
-1. A profile of the environment, if there is one, pins the provider.
-2. Otherwise, each provider whose signals hold opts in. When several opt in, take the more specific one, then the more exact one.
-3. Otherwise, the fallback.
+1. A provider that the user names in the prompt wins over each other source.
+2. Otherwise, a profile of the environment, if there is one, pins the provider.
+3. Otherwise, each provider whose signals hold opts in. When several opt in, take the more specific one, then the more exact one.
+4. Otherwise, the fallback.
 
 Record which providers opted in and the signal for each, and record the provider next to each result, so that a reader knows how exact each result is. These are the providers that we thought of. There may be more: record each other provider that you use, with its signal.
 

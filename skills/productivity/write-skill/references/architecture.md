@@ -47,32 +47,66 @@ The exact rules are in [skill-kinds.md](skill-kinds.md). These are the reasons f
 - **Skills hand off through documents.** One skill writes its result to a document, and the next skill reads that document. The document is the contract between them. Each skill can change how it works inside, and a different provider can produce the document, as long as the document keeps its form.
 - **Providers live inside their capability by default.** A provider is usually small and serves one capability, so it sits next to it as a reference file. It moves into its own skill only when several capabilities share it, or when it grows big.
 
-## 4. Binding: how a provider is chosen
+The constraints below build on these rules, and add the ones that keep the parts swappable and the results trustworthy.
 
-Binding connects a capability to a provider. There are three sources, in this order of priority:
+## 4. Constraints
 
-1. **A profile pins it.** When the environment has a profile, its choice wins.
-2. **Providers opt in from signals.** Each provider carries an **applies when** line: concrete signals that the agent can verify in the project or the session. Examples:
+Every skill keeps these constraints. They make the parts swappable, and the results trustworthy.
+
+**Structure**
+
+1. **Everything is pluggable and swappable, except concretions.** Only providers, bundles, and profiles hold concrete tools or names.
+2. **Do one thing, and do it well.** A capability has one promise. If its description needs "and", it is two capabilities.
+3. **Dependencies point toward capabilities, with no cycles.** Not even a cycle through a workflow.
+4. **Add without editing.** A new provider plugs in without a change to its capability. If the capability must change, the seam is in the wrong place.
+
+**Contracts**
+
+5. **Skills talk only through documents.** A skill never reads the internal files of another skill, and never relies on its wording.
+6. **Contracts change carefully.** A change to the form of a document only adds to it, or the form gets a new version.
+7. **Inputs and outputs first.** Each capability states at its top what it takes and what it produces.
+8. **Each provider keeps the whole promise, or declares what it cannot do.** The part that it cannot do shows as lower certainty. Then providers swap without surprises.
+
+**Behaviour**
+
+9. **Degrade honestly, never silently.** Fall back with lower certainty, or stop and name what is missing.
+10. **Each result shows where it came from:** its provider, its evidence, and its certainty.
+11. **Side effects are declared and undone.** A skill states whether it changes anything. A probe reverts each temporary break. The project stays as the skill found it.
+12. **The same environment gives the same binding.** The priority order is fixed, and the binding is recorded.
+13. **The user's instruction overrides everything.** A provider or a policy that the prompt names beats profiles, opt-ins, and defaults.
+14. **Modifiers are independent of the work.** Removing a modifier changes how a skill works, never what it does.
+
+**Shipping**
+
+15. **Self-contained.** A skill carries everything that it needs in its own folder. Anything outside it is a declared input.
+
+## 5. Binding: how a provider is chosen
+
+Binding connects a capability to a provider. There are four sources, in this order of priority:
+
+1. **The user names it.** A provider that the prompt names wins over everything else (constraint 13).
+2. **A profile pins it.** When the environment has a profile, its choice wins.
+3. **Providers opt in from signals.** Each provider carries an **applies when** line: concrete signals that the agent can verify in the project or the session. Examples:
    - The `Gemfile` lists `rails` -> the Rails provider applies.
    - `config/database.yml` uses the `postgresql` adapter -> the Postgres provider applies.
    - The project has `.rb` files, and a Ruby language server is installed -> the Ruby language-server provider applies.
    - `Gemfile.lock` has `minitest` -> the Minitest provider applies.
-3. **The fallback.** One provider applies always, such as text search with grep. It is the least exact, and it is there so that the capability always works.
+4. **The fallback.** One provider applies always, such as text search with grep. It is the least exact, and it is there so that the capability always works.
 
 When several providers opt in for the same capability:
 
-1. The profile's choice wins.
+1. The user's choice wins, then the profile's choice.
 2. Then the more specific provider: a Minitest provider over a general test runner.
 3. Then the more exact provider: a language server over text search.
 
 The agent records which providers opted in, and the signal that made each one apply. The output document shows the provider next to each result. A reader then knows how exact each result is: a reference that a language server reported is more certain than a match of text search.
 
-## 5. An example from end to end
+## 6. An example from end to end
 
 A project uses Rails, Postgres, and Minitest. The user asks: "What breaks if we rename the `status` column of the `orders` table?"
 
 1. **The request.** A skill that scopes changes is the consumer. It needs every flow that reaches the column, so it asks for the capability "explore the flows of a target", with the target `orders.status` and the question "what breaks if it is renamed".
-2. **Binding.** There is no profile, so the agent verifies the signals of each provider:
+2. **Binding.** The user names no provider, and there is no profile, so the agent verifies the signals of each provider:
    - `Gemfile` lists `rails` -> the Rails provider applies, for routes, background jobs, and model callbacks.
    - `config/database.yml` uses `postgresql` -> the Postgres catalog provider applies, for views and constraints on the column.
    - `.rb` files and an installed Ruby language server -> the language-server provider applies, for references to the model's methods.
@@ -88,7 +122,7 @@ A project uses Rails, Postgres, and Minitest. The user asks: "What breaks if we 
 4. **The output document.** The document lists each entry point (the route, the nightly job, the report that reads the view) and each path to the column, with the location of each step, a certainty mark, and the provider that reported it. Its completeness section lists each search and probe, and the providers that opted in.
 5. **The hand-off.** The consumer reads the document, and writes the scope of the change: the view, the constraint, the job, the API field, and the frontend all change with the rename. A different skill can read the same document later, for example to write the use cases of each entry point. Neither skill knows which providers made the document, and neither needs to know.
 
-## 6. What it buys
+## 7. What it buys
 
 - **Swap tools without editing skills.** A new language server, database, or test tool needs a new provider, not a change to each skill that uses it.
 - **Free composition.** Workflows chain capabilities through documents. A new workflow needs no change to the capabilities it uses.

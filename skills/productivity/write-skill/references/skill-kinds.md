@@ -1,6 +1,6 @@
 # Skill kinds
 
-The short reference of skill kinds and their rules. Read it when you classify a skill. For the reasons behind the rules, and an example from end to end, read [architecture.md](architecture.md).
+The short reference of skill kinds and their rules. Read it when you classify a skill. For the reasons behind the rules, an example from end to end, and the [constraints](architecture.md#4-constraints) that every skill keeps, read [architecture.md](architecture.md).
 
 ## The kinds
 
@@ -39,13 +39,14 @@ Each provider has an **applies when** line: concrete signals that the agent can 
 
 ## Binding
 
-A provider is chosen from three sources, in this order:
+A provider is chosen from four sources, in this order:
 
-1. A profile pins it.
-2. Providers opt in: each one whose "applies when" signals hold.
-3. The fallback.
+1. The user names it in the prompt.
+2. A profile pins it.
+3. Providers opt in: each one whose "applies when" signals hold.
+4. The fallback.
 
-When several providers opt in for one capability, the profile's choice wins, then the more specific provider, then the more exact one. The agent records which providers opted in and the signal for each, and the output document shows the provider next to each result.
+When several providers opt in for one capability, the user's choice wins, then the profile's choice, then the more specific provider, then the more exact one. The agent records which providers opted in and the signal for each, and the output document shows the provider next to each result.
 
 ## Examples
 

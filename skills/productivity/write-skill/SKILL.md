@@ -11,7 +11,7 @@ Write a new skill, or rewrite an existing one, so that it follows the kinds and 
 
 ## The kinds of skill
 
-Each skill is one of six kinds: capability, provider, bundle, profile, workflow, or modifier. [references/skill-kinds.md](references/skill-kinds.md) holds the model: each kind, what it may name, the dependency direction, the environment test, where providers live, and an example of each. Load it in layer step 1, when you classify the skill. [references/architecture.md](references/architecture.md) explains why the model is built this way, with an example from end to end. Read it when a choice is not clear from the rules.
+Each skill is one of six kinds: capability, provider, bundle, profile, workflow, or modifier. [references/skill-kinds.md](references/skill-kinds.md) holds the model: each kind, what it may name, the dependency direction, the environment test, where providers live, and an example of each. Load it in layer step 1, when you classify the skill. [references/architecture.md](references/architecture.md) explains why the model is built this way, with an example from end to end. Read it when a choice is not clear from the rules. Its [Constraints](references/architecture.md#4-constraints) section lists the constraints that every skill keeps; layer step 4 verifies them.
 
 The project's own rules win over the model. A line that the project requires in every skill stays, also when it names a skill.
 
@@ -26,13 +26,13 @@ Use the `skill-creator` skill for the process of creating and testing a skill: s
 
 - **Setting the goal: override.** Ask for the kind of the skill, its promise, and its contract: the inputs, the outputs, and the guarantees. For a capability, do not ask how it does its work with tools: that belongs in its providers.
 - **The draft: override.** The frontmatter has only the fields that the project allows. Bundled scripts are in the languages that the project allows.
-- **Each draft and each revision: add.** Before its test runs, do the layer steps 1 to 6 below, so that the tests run on the text that will ship.
-- **The tuned description: add.** Do layer steps 4 and 5 on the new description. Keep the phrases that a user types, as they are.
+- **Each draft and each revision: add.** Before its test runs, do the layer steps 1 to 7 below, so that the tests run on the text that will ship.
+- **The tuned description: add.** Do layer steps 5 and 6 on the new description. Keep the phrases that a user types, as they are.
 
 **When `skill-creator` is not available,** run this short process instead:
 
 1. Write the kind, the promise, the contract, and the phrases that a user types to start the skill.
-2. Write a draft, then do the layer steps 1 to 6.
+2. Write a draft, then do the layer steps 1 to 7.
 3. Write two or three realistic prompts. Run each one with the skill. If the session can start a fresh agent, run each one without the skill too, and compare the results.
 4. Revise, do the layer steps again, and run the prompts again, until each result keeps the promise.
 
@@ -56,15 +56,21 @@ Verify each name of a skill, a provider, or a tool against what the target's kin
 
 Done when each name is allowed by the kind, and each name in a workflow has its reason.
 
-### 4. Apply simple English
+### 4. Verify the constraints
+
+Read the [Constraints](references/architecture.md#4-constraints) section, and verify the target against each constraint that applies to its kind. Fix each one that fails. Examples: split a capability whose promise needs "and"; state the inputs and outputs at the top; state whether the skill changes anything, and how a probe undoes a temporary break; record the provider, the evidence, and the certainty of each result; let a provider or a policy that the user names win over each other source; move a file that the skill needs from outside its folder into it, or declare it as an input.
+
+Done when each constraint holds for the target, or is recorded with its reason under "Left on purpose".
+
+### 5. Apply simple English
 
 Use the `simple-english` skill. If it is not available, write short sentences, in the active voice, with one idea in each sentence and simple words.
 
-### 5. Apply the glossary
+### 6. Apply the glossary
 
-Do this step only when the project has a glossary. Use the `apply-glossary` skill on the result. If it is not available, do its job: replace a word with the glossary's preferred term only where the word causes real ambiguity with a glossary concept. Never change wording for its own sake. Do this step after step 4, so that the simple English does not undo the glossary terms.
+Do this step only when the project has a glossary. Use the `apply-glossary` skill on the result. If it is not available, do its job: replace a word with the glossary's preferred term only where the word causes real ambiguity with a glossary concept. Never change wording for its own sake. Do this step after step 5, so that the simple English does not undo the glossary terms.
 
-### 6. Keep the project's rules
+### 7. Keep the project's rules
 
 Verify the rules of the project for skills. Common ones:
 
