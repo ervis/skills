@@ -1,0 +1,150 @@
+# The declaration of the bundle-python bundle, read by the inspect-stack
+# resolver. The format is in inspect-stack's references/declarations.md.
+# Knowledge (how to use each provider, and what it misses) is in SKILL.md
+# and references/, which an agent loads only when it needs them.
+
+format = "ezskills-bundle/1"
+name = "bundle-python"
+systems = ["python"]
+summary = "Python: exact code navigation through a language server that sees the project's environment, and the project's tests with pytest."
+requires = []
+
+# Detection reads only these files at the project root. A hint, never a decision.
+[applies_when]
+any = [
+  { file = "pyproject.toml" },
+  { file = "setup.py" },
+  { file = "setup.cfg" },
+  { file = "requirements.txt" },
+  { file = "Pipfile" },
+  { file = "uv.lock" },
+  { file = "poetry.lock" },
+  { glob = "*.py" },
+]
+
+# ---------------------------------------------------------------- providers
+
+[[provides.code-navigation]]
+provider = "python-language-server"
+via = "the session's language-server tool, with pyright or basedpyright"
+exactness = "exact"
+file = "references/code-navigation-language-server.md"
+covers = ["definition", "references", "incoming calls", "outgoing calls", "implementations", "type hierarchy (through definitions and references)", "workspace symbols"]
+misses = ["names built at run time (getattr, importlib, string dispatch)", "code in other languages, templates, and SQL", "code outside the project and its venv"]
+needs = { any = [ { tool = "pyright-langserver" }, { tool = "basedpyright-langserver" } ] }
+checks = ["venv", "deps", "language-server", "pyright-venv", "navigation"]
+
+[[provides.run-tests]]
+provider = "pytest"
+via = "pytest in the project's environment"
+exactness = "exact"
+file = "references/run-tests-pytest.md"
+covers = ["collect tests", "run one test file or one test"]
+misses = ["tests that need services that are not running (databases, queues, network)"]
+checks = ["venv", "tests"]
+
+# ---------------------------------------------------------------- asks
+# What the bundle needs, asked as tools and outcomes, never as a method. The
+# agent asks one at a time. When a check fails, it finds the project's own
+# setup steps (doc_terms are what to search the project's docs for), quotes
+# them with their path, and lets the user run them. It offers a generic step
+# only when the project documents none, and says that it is generic.
+
+[[asks]]
+id = "pyright"
+ask = "This bundle uses pyright, a Python language server, in this session. Do you have it? I can run the doctor on it now, or tell me when it is installed."
+check = "language-server"
+doc_terms = ["pyright", "basedpyright", "language server"]
+
+[[asks]]
+id = "environment"
+ask = "pyright must resolve this project's imports, so it needs a Python environment with the project's dependencies. Do you have one for this project? Tell me its path, or tell me when it is ready."
+kind = "path"
+value = "venv"
+candidates = ["{project}/.venv", "{project}/venv", "$VIRTUAL_ENV"]
+check = ["venv", "deps"]
+doc_terms = ["venv", "virtualenv", "requirements", "pip install", "uv sync", "poetry install", "pdm install", "conda"]
+
+[[asks]]
+id = "pyright-sees-environment"
+needs = ["environment"]
+ask = "pyright must use that environment. Does it? It does when the session starts with the environment active, or when the project's pyright config names it (venvPath and venv; a change to the project, so your choice). After a change, restart the session and tell me."
+check = ["pyright-venv", "navigation"]
+doc_terms = ["pyright", "venvPath", "activate"]
+
+[[asks]]
+id = "tests"
+needs = ["environment"]
+ask = "Can this project's tests run here? I check one narrow test file, offline."
+optional = true
+check = "tests"
+doc_terms = ["pytest", "tox", "nox", "make test", "unit test", "run tests"]
+
+[[asks]]
+id = "probe"
+by = "agent"
+ask = "Pick a probe for the navigation check: a method that the project calls through an attribute whose type comes from another module, with one caller that text search can see, and one import of a third-party package. Record it as `<file:line> <method> <- <file:line> <caller>; import <file:line> <name>`."
+kind = "text"
+value = "probe"
+
+# ---------------------------------------------------------------- checks
+# The doctor runs these in order, and records each result in stack.lock.
+# A check that declares `can` records what the environment can do.
+
+[[checks]]
+id = "venv"
+name = "the project's environment has a Python"
+needs = ["venv"]
+run = "{venv}/bin/python --version"
+fix = "give me the path of a Python environment for this project (ask: environment)"
+
+[[checks]]
+id = "deps"
+name = "the project's declared dependencies are installed in the environment"
+needs = ["venv"]
+after = ["venv"]
+script = "scripts/doctor.py"
+args = ["deps", "--venv", "{venv}"]
+timeout_s = 60
+fix = "install the project's dependencies into {venv}, as the project's docs say (ask: environment)"
+
+[[checks]]
+id = "language-server"
+name = "a Python language server is installed"
+script = "scripts/doctor.py"
+args = ["server"]
+timeout_s = 60
+fix = "make pyright available to this session (ask: pyright)"
+
+[[checks]]
+id = "pyright-venv"
+name = "the language server uses the environment"
+needs = ["venv"]
+after = ["venv"]
+script = "scripts/doctor.py"
+args = ["pyright-config", "--venv", "{venv}"]
+timeout_s = 30
+fix = "start the session with {venv} active, or name it in the pyright config; then restart the session (ask: pyright-sees-environment)"
+
+[[checks]]
+id = "navigation"
+name = "the language server finds the probe's caller, and resolves a third-party import"
+by = "agent"
+deep = true
+needs = ["venv"]
+after = ["deps", "language-server", "pyright-venv"]
+how = "with the session's language-server tool, (A) run incoming calls on the probe method, and (B) go to the definition of the probe's third-party import ({probe}). It passes only when A lists the known caller and B lands in the environment. See references/code-navigation-language-server.md."
+can = "navigate-exactly"
+fix = "restart the session with the environment active, or fix the pyright config; then run this check again"
+
+[[checks]]
+id = "tests"
+name = "one narrow test file runs offline"
+deep = true
+needs = ["venv"]
+after = ["venv", "deps"]
+script = "scripts/doctor.py"
+args = ["tests", "--venv", "{venv}"]
+timeout_s = 300
+can = "run-tests"
+fix = "install the test dependencies into {venv}, such as pytest, as the project's docs say; tests that need services cannot run offline"

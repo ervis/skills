@@ -1,0 +1,41 @@
+# The declaration of the bundle-text-search bundle, read by the inspect-stack
+# resolver. The format is in inspect-stack's references/declarations.md.
+# It applies always: it is the fallback for code navigation in any language.
+
+format = "ezskills-bundle/1"
+name = "bundle-text-search"
+systems = ["text-search", "grep", "ripgrep"]
+summary = "Any language: approximate code navigation with text search (ripgrep, else grep). The fallback when no language server is usable."
+requires = []
+
+[applies_when]
+always = true
+
+[[provides.code-navigation]]
+provider = "text-search"
+via = "ripgrep, else grep"
+exactness = "approximate"
+file = "references/code-navigation-text-search.md"
+covers = ["definition", "references", "incoming calls", "outgoing calls", "implementations", "type hierarchy", "workspace symbols"]
+misses = [
+  "dynamic dispatch: a call through a variable, a duck-typed parameter, or a base type matches the method name on every class",
+  "reflection: getattr, send, method_missing, importlib, and similar",
+  "names built from strings at run time: f-strings, concatenation, string tables, routing tables",
+  "aliases and re-exports under another name, unless searched for by that name",
+  "false matches: the same name in comments, strings, and unrelated classes",
+]
+needs = { any = [ { tool = "rg" }, { tool = "grep" } ] }
+
+[[asks]]
+id = "ripgrep"
+ask = "This bundle searches with ripgrep (rg) when it is installed, else with grep. Is ripgrep installed? It is faster and respects .gitignore. Optional: grep works too."
+optional = true
+check = "search-tool"
+doc_terms = ["ripgrep", "rg "]
+
+[[checks]]
+id = "search-tool"
+name = "a text search tool is installed"
+run = "rg --version || grep --version"
+fix = "install ripgrep, or use grep"
+can = "search-text"
