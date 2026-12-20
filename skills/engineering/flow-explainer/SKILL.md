@@ -1,13 +1,13 @@
 ---
 name: flow-explainer
-description: Explains how a target works from a map of its flows (the document that exploring flows writes, such as flows.md), as a zoom-in explanation - the architecture first, then each use case in the domain's language, then each use case end to end along its path, then what it means for the reader's task - for a set reader (a senior engineer by default), in the established terms of the domain, so that the reader builds a mental model and sees the pattern. It verifies each fact that it relies on against the code, and keeps the map's certainty and gaps visible. Use it when the user asks "explain how X works", "walk me through this flow", "help me understand this code", "explain flows.md", "give me the mental model", "what is the big picture here", "I'm new to this code", "explain this to a reviewer" or "to a PM", or "how does this fit together", and when another skill needs a target explained to a person. To list callers or usages, explore the flows instead.
+description: Explains what a target does and how it works, top-down, from a map of its flows (the document that exploring flows writes, such as flows.md): the architecture first, then the use cases in the domain's language, then each path end to end, then what it means for the reader's task. Why it was built this way is out of scope, a separate capability. It writes for a set reader (a senior engineer by default), in the established terms of the domain, so that the reader builds a mental model and sees the pattern. It verifies each fact that it relies on against the code, and keeps the map's certainty and gaps visible. Use it when the user asks "explain how X works", "walk me through this flow", "help me understand this code", "explain flows.md", "give me the mental model", "what is the big picture here", "I'm new to this code", "explain this to a reviewer" or "to a PM", or "how does this fit together", and when another skill needs a target explained to a person. To list callers or usages, explore the flows instead.
 ---
 
 # Flow Explainer
 
 If the `simple-english` skill is available, follow it for everything you write for the user.
 
-Explain how a target works from its flows, for a set reader, at the right level of abstraction, in the domain's language. A map of flows holds the facts: every path to and from the target. It does not say which paths matter to this reader, or what to call them. This skill makes those two choices, so that the reader can predict what the code does in a case that the explanation did not cover.
+Explain how a target works from its flows, for a set reader, at the right level of abstraction, in the domain's language. A map of flows holds the facts: every path to and from the target. It does not say which paths matter to this reader, or what to call them. This skill makes those two choices, so that the reader can predict what the code does in a case that the explanation did not cover. It explains what the code does and how. Why it was built this way is out of scope: that is a separate capability.
 
 ## Input and output
 
