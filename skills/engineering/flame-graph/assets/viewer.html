@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Flame graph</title>
+<style>
+:root{color-scheme:light;--page:#f4f4f7;--surface:#fff;--line:#e2e2ea;--soft:#f0eff6;--ink:#1c1b29;--ink2:#666478;--accent:#6a4ce2;
+--c1:#257de0;--c2:#f47230;--c3:#00b894;--c4:#f2a600;--c5:#ee7fac;--c6:#008a17;--c7:#6a4ce2;--c8:#ec4647;--box:#dcdae8;--wait:#ebebee;--bad:#dc3c3d}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--page:#121218;--surface:#1a1a22;--line:#33333f;--soft:#262631;--ink:#efeff4;--ink2:#a09fb0;--accent:#9887ef;
+--c1:#338ced;--c2:#e76624;--c3:#00a888;--c4:#d28e05;--c5:#e24d8b;--c6:#0aac23;--c7:#9887ef;--c8:#eb6263;--box:#3a394a;--wait:#25252d}}
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;display:flex;flex-direction:column;background:var(--page);color:var(--ink);font:13px/1.4 system-ui,sans-serif}
+header{padding:10px 16px 8px;background:var(--surface);border-bottom:1px solid var(--line)}h1{font-size:16px;margin:0;display:inline}
+.sub{color:var(--ink2)}.bar{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:8px}
+button,select,input[type=search]{font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:5px;padding:4px 9px}
+button{cursor:pointer}button:hover{background:var(--soft)}button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}@media(prefers-color-scheme:dark){button[aria-pressed=true]{color:#121218}}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px}input[type=search]{width:240px}label{white-space:nowrap}
+#top{display:grid;grid-template-columns:minmax(0,1fr) 230px;flex:0 0 52%;min-height:160px;background:var(--surface)}
+#chart{display:flex;flex-direction:column;min-width:0;min-height:0;border-right:1px solid var(--line)}
+#mini{height:46px;flex:none;border-bottom:1px solid var(--line);cursor:crosshair;touch-action:none}#axis{height:20px;flex:none}
+#flame{flex:1;min-height:0;cursor:grab;touch-action:none;user-select:none}svg{display:block;width:100%}svg text{font:11px system-ui,sans-serif;pointer-events:none}
+#legend{overflow:auto;padding:8px 10px}#legend button{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:7px;width:100%;border:0;text-align:left;align-items:center;padding:4px;background:none}
+#legend button:hover,#legend button.on{background:var(--soft)}#legend i{width:11px;height:11px;border-radius:3px}#legend .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#split{height:7px;flex:none;cursor:row-resize;background:var(--line);touch-action:none}
+#bottom{display:grid;grid-template-columns:minmax(0,2fr) minmax(280px,1fr);flex:1;min-height:0}
+#list,#detail{background:var(--surface);overflow:auto;min-height:0}#list{border-right:1px solid var(--line)}
+#listbar{position:sticky;top:0;left:0;background:var(--surface);padding:7px 12px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;z-index:2}
+table{border-collapse:collapse;width:100%;table-layout:fixed}col.w0{width:auto}col.w1{width:54px}col.w2{width:58px}col.w3{width:100px}col.w4{width:100px}col.w5{width:100px}col.w6{width:142px}th{position:sticky;top:var(--lb,41px);background:var(--soft);z-index:1;text-align:right;font-weight:500;white-space:nowrap}th button{border:0;background:none;padding:5px 4px;font-weight:500}
+th:first-child,td:first-child{text-align:left;padding-left:12px}td{padding:4px 8px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td{overflow:hidden;text-overflow:ellipsis}tr[data-g],tr[data-s]{cursor:pointer}tbody tr:hover{background:var(--soft)}tr.on{background:color-mix(in srgb,var(--accent) 16%,var(--surface))!important}
+tr[data-s] td:first-child{padding-left:42px}.chev{border:0;background:none;padding:0 5px;width:20px}.sw{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px}
+.meter{display:inline-block;width:64px;height:6px;border-radius:3px;background:var(--soft);margin-right:7px;vertical-align:middle}.meter i{display:block;height:100%;border-radius:3px;background:var(--accent)}
+#detail{padding:12px 14px}#detail h2{font-size:15px;margin:2px 0 6px;overflow-wrap:anywhere}#detail h3{font-size:12px;color:var(--ink2);margin:14px 0 4px;font-weight:500}
+#detail pre{margin:0;padding:8px;background:var(--soft);border-radius:5px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:230px;overflow:auto;font:12px/1.45 ui-monospace,monospace}
+.crumbs button{border:0;background:none;padding:1px 3px;text-decoration:underline;text-align:left;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 14px;margin:0}dt{color:var(--ink2)}dd{margin:0;overflow-wrap:anywhere}.bad{color:var(--bad);font-weight:600}
+#tip{position:fixed;pointer-events:none;max-width:460px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:7px 10px;box-shadow:0 4px 16px rgb(0 0 0/.2);overflow-wrap:anywhere;z-index:9}#tip[hidden]{display:none}
+@media(max-width:800px){#top{grid-template-columns:minmax(0,1fr)}#legend{display:none}#bottom{grid-template-columns:minmax(0,1fr)}#detail{border-top:1px solid var(--line)}}
+</style></head><body>
+<header><h1 id="title"></h1> <span class="sub" id="facts"></span>
+<div class="bar">
+<input type="search" id="q" placeholder="Search spans  ( / )" aria-label="Search spans"><button id="prev" aria-label="Previous match">◀</button><button id="next" aria-label="Next match">▶</button><span class="sub" id="found"></span>
+<label><input type="checkbox" id="errors"> Errors</label>
+<label>Color by <select id="color"></select></label>
+<button id="focus">Focus on span</button><button id="reset">Full trace</button><button id="squeeze" aria-pressed="false">Shorten waits</button>
+<button id="svg">Export SVG</button>
+</div></header>
+<div id="top"><div id="chart"><svg id="mini"></svg><svg id="axis"></svg><svg id="flame" tabindex="0" role="application" aria-label="Flame graph. The table below has the same spans."></svg></div><div id="legend"></div></div>
+<div id="split" title="Drag to resize"></div>
+<div id="bottom"><div id="list"></div><div id="detail"></div></div><div id="tip" hidden></div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id),NS="http://www.w3.org/2000/svg",ROW=19;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const ms=t=>{if(t<1)return t?t.toFixed(2)+" ms":"0 ms";if(t<1000)return Math.round(t)+" ms";if(t<60000)return(t/1000).toFixed(t<10000?2:1)+" s";const s=Math.round(t/1000);if(s<3600)return`${s/60|0} min ${String(s%60).padStart(2,"0")} s`;const m=Math.round(s/60);return`${m/60|0} h ${String(m%60).padStart(2,"0")} min`};
+const tick=(t,step)=>{if(step>=1000||t<1000)return ms(t);const s=t/1000,d=step>=100?1:step>=10?2:3,m=s/60|0,r=(s-m*60).toFixed(d);return m>=60?`${m/60|0}:${String(m%60).padStart(2,"0")}:${r.padStart(d+3,"0")}`:m?`${m}:${r.padStart(d+3,"0")}`:r+" s"};
+const pct=(a,b)=>b?(100*a/b).toFixed(1)+"%":"-";
+const ruler=document.createElement("canvas").getContext("2d");ruler.font="11px system-ui,sans-serif";
+let S,labels,wall,work,rows,meta,from,to,scrollY,pieces,selected,group,hoverGroup,scope=null,matches,at,colorOf,sort,open_,frame=0,inView=false,squeezed=false;
+
+// ---- the data: trace_to_report.py did the reading and the sums
+function load(data){
+  meta=data;S=data.spans.map((a,i)=>({i,a,name:a.name,cat:a.kind,start:a.start,dur:a.dur,end:a.start+a.dur,self:a.self,labels:a.labels||{},kids:[],parent:null}));
+  for(const s of S){s.where=Object.values(s.labels)[0]||s.cat;if(s.a.parent!==null){s.parent=S[s.a.parent];s.parent.kids.push(s)}}
+  labels=[...new Set(S.flatMap(s=>Object.keys(s.labels)))];
+  $("color").innerHTML=[["cat","Kind"],["name","Name"],...labels.map(l=>["label:"+l,l])].map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join("");
+  wall=S.reduce((m,s)=>Math.max(m,s.end),0);work=S.reduce((n,s)=>n+s.self,0);
+  layout();drawn=S.slice().sort((a,b)=>a.y-b.y||a.start-b.start);selected=group=hoverGroup=scope=null;matches=[];at=-1;open_=new Set();sort=["exec",-1];
+  $("title").textContent=data.title;document.title="Flame graph: "+data.title;const bad=S.filter(s=>s.a.error).length;
+  $("facts").textContent=[data.startedAt&&new Date(data.startedAt).toLocaleString([],{dateStyle:"medium",timeStyle:"short"}),"start to end "+ms(wall),"work "+ms(work),S.length.toLocaleString()+" spans",bad+(bad===1?" error":" errors")].filter(Boolean).join(" · ");
+  let busy=0,e=0;for(const s of S.filter(s=>s.self>0).sort((a,b)=>a.start-b.start)){if(s.end>e){busy+=s.end-Math.max(e,s.start);e=s.end}}
+  squeezed=wall-busy>wall/4;$("squeeze").setAttribute("aria-pressed",squeezed);scale();paintColors();search();detail()}
+const valueOf=(s,key)=>key==="cat"?s.cat:key==="name"?s.name:s.labels[key.slice(6)]||"(none)";
+
+// Children go under their parent. Subtrees that overlap in time stack below each other.
+function layout(){
+  const place=kids=>{let floor=0,deep=0;
+    for(const layer of[...new Set(kids.map(k=>k.a.layer||0))].sort((a,b)=>a-b)){const blocks=[];
+      for(const k of kids.filter(k=>(k.a.layer||0)===layer).sort((a,b)=>a.start-b.start||b.dur-a.dur)){
+        let y=floor;for(let hit=true;hit;){hit=false;for(const b of blocks)if(b.a<k.xe-1e-9&&b.b>k.xs+1e-9&&b.y<y+k.h&&b.y+b.h>y){y=b.y+b.h;hit=true}}
+        k.off=y;blocks.push({a:k.xs,b:k.xe,y,h:k.h});deep=Math.max(deep,y+k.h)}
+      floor=deep}
+    return deep};
+  const order=[],roots=S.filter(s=>!s.parent),stack=[...roots];while(stack.length){const s=stack.pop();order.push(s);stack.push(...s.kids)}
+  for(const s of order.reverse()){s.xs=s.start;s.xe=s.end;for(const k of s.kids){s.xs=Math.min(s.xs,k.xs);s.xe=Math.max(s.xe,k.xe)}s.h=1+place(s.kids)}
+  rows=place(roots);for(const s of order.reverse())s.y=s.parent?s.parent.y+1+s.off:s.off}
+
+// ---- time scale: long stretches in which everybody waits can be shortened
+function scale(){
+  const busy=S.filter(s=>s.self>0).map(s=>[s.start,s.end]).sort((a,b)=>a[0]-b[0]),cap=Math.max(500,work/250);let real=0,drawn=0;pieces=[];
+  const add=(end,f)=>{if(end>real){pieces.push({real,drawn,f,end});drawn+=(end-real)*f;real=end}};
+  if(squeezed){let e=0;for(const[a,b]of busy){if(a-e>cap){add(e,1);add(a,cap/(a-e))}e=Math.max(e,b)}if(wall-e>cap){add(e,1);add(wall,cap/(wall-e))}}
+  add(wall,1);if(!pieces.length)pieces=[{real:0,drawn:0,f:1,end:1}];from=0;to=full();scrollY=0}
+const full=()=>{const p=pieces.at(-1);return p.drawn+(p.end-p.real)*p.f};
+const find=(k,v)=>{let a=0,b=pieces.length-1;while(a<b){const m=a+b+1>>1;pieces[m][k]<=v?a=m:b=m-1}return pieces[a]};
+const proj=t=>{const p=find("real",t);return p.drawn+(t-p.real)*p.f},inv=d=>{const p=find("drawn",d);return p.real+(d-p.drawn)/p.f};
+
+// ---- colours belong to a value, not to its rank on screen
+const keyOf=s=>s.a.container&&!$("color").value.startsWith("label:")?s.cat:valueOf(s,$("color").value);
+function paintColors(){
+  const sum=new Map();for(const s of S){const k=keyOf(s),v=sum.get(k)||[0,0,s];v[0]+=s.self;v[1]++;sum.set(k,v)}
+  // The trace can name its kinds in a fixed order, so that a kind has one colour in every report.
+  const byKind=$("color").value==="cat",fixed=byKind?meta.kinds.slice(0,8):[];let n=fixed.length;colorOf=new Map();
+  for(const[k,v]of[...sum].sort((a,b)=>b[1][0]-a[1][0])){const f=fixed.indexOf(k);colorOf.set(k,f>=0?"c"+(f+1):v[2].a.wait&&!v[0]?"wait":!v[0]?"box":n<8?"c"+ ++n:"box")}
+  const items=[...sum].sort((a,b)=>b[1][0]-a[1][0]||b[1][1]-a[1][1]);
+  $("legend").innerHTML=`<div class="sub" style="padding:2px 4px 6px;display:flex;justify-content:space-between"><span>${esc($("color").selectedOptions[0].text)}</span><span>% exec time</span></div>`+items.map(([k,v])=>`<button data-k="${esc(k)}" title="${esc(k)}"><i style="background:var(--${colorOf.get(k)})"></i><span class="n">${esc(k)}</span><span class="sub">${v[0]?pct(v[0],work):v[1]+" spans"}</span></button>`).join("");
+  draw();mini()}
+const wants=()=>hoverGroup||group;
+function lit(s){const g=wants();if(g)return g(s)&&(!scope||inside(s,scope));if(matches.length||$("q").value||$("errors").checked)return s.hit;return true}
+
+// ---- drawing: only what is on screen, so a big trace stays quick
+function shapes(w,h){
+  const k=w/(to-from),last=[],out=[];ruler.font="11px system-ui,sans-serif";
+  for(const s of drawn){const y=s.y*ROW-scrollY;if(y>h||y+ROW<0)continue;
+    const a=(proj(s.start)-from)*k,b=(proj(s.end)-from)*k;if(b<0||a>w)continue;
+    const on=lit(s),x=Math.max(a,-2),wide=Math.max(Math.min(b,w+2)-x-(b-a>3?1:0),1),sel=s===selected;
+    if(b-a<1&&!sel&&last[s.y]&&last[s.y][0]>=x+wide-.3&&last[s.y][1]>=on)continue;last[s.y]=[x+wide,on];
+    const c=colorOf.get(keyOf(s));
+    out.push(`<rect data-i="${s.i}" x="${x.toFixed(1)}" y="${y}" width="${wide.toFixed(1)}" height="${ROW-2}" rx="${wide>6?2:0}" fill="var(--${c})"${on?"":' opacity=".18"'}${sel?' stroke="var(--ink)" stroke-width="2"':s.a.error?' stroke="var(--bad)" stroke-width="1.5"':""}/>`);
+    if(wide>28){const left=Math.max(x,0)+5,room=Math.min(b,w)-left-4;let t=s.a.detail&&!s.a.container?`${s.name}  ${s.a.detail}`:s.name;const full=t+"  "+ms(s.dur);
+      t=ruler.measureText(full).width<room?full:t;const tw=ruler.measureText(t).width;if(tw>room){const n=Math.floor(t.length*room/tw)-1;t=n>2?t.slice(0,n)+"…":""}
+      if(t)out.push(`<text x="${left.toFixed(1)}" y="${y+12.5}" fill="${c==="box"||c==="wait"?"var(--ink)":["c1","c6","c7","c8"].includes(c)&&!dark.matches?"#fff":"#16151f"}"${on?"":' opacity=".35"'}>${s.a.error?"⚠ ":""}${esc(t)}</text>`)}}
+  return out.join("")}
+let drawn=[];const dark=matchMedia("(prefers-color-scheme: dark)");
+function ticks(w){const k=w/(to-from),steps=[1,2,5,10,20,50,100,200,500,1e3,2e3,5e3,1e4,15e3,3e4,6e4,12e4,3e5,6e5,9e5,18e5,36e5,72e5,144e5,432e5,864e5],a=inv(from),b=inv(to);
+  const step=steps.find(s=>s*k>75)||864e5;const list=[];let x0=-1e9;for(let t=Math.ceil(a/step)*step,n=0;t<=b&&n<5000;t+=step,n++){const x=(proj(t)-from)*k;if(x-x0>75&&x<w-50){list.push([x,tick(t,step)]);x0=x}}return list}
+function draw(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;const f=$("flame"),w=f.clientWidth,h=f.clientHeight;if(!w)return;
+  scrollY=Math.max(0,Math.min(scrollY,rows*ROW-h+8));
+  const t=ticks(w);$("axis").innerHTML=t.map(([x,l])=>`<text x="${x+3}" y="14" fill="var(--ink2)">${l}</text><line x1="${x}" x2="${x}" y1="4" y2="20" stroke="var(--line)"/>`).join("");
+  f.innerHTML=t.map(([x])=>`<line x1="${x}" x2="${x}" y1="0" y2="${h}" stroke="var(--line)"/>`).join("")+shapes(w,h);window_();if(inView)table()})}
+function mini(){const m=$("mini"),w=m.clientWidth,k=w/full(),rh=Math.min(4,42/rows),last=[];if(!w)return;
+  m.innerHTML=S.map(s=>{const x=proj(s.start)*k,e=proj(s.end)*k,wd=Math.max(e-x,.7);if(last[s.y]>=x+wd-.2)return"";last[s.y]=x+wd;return`<rect x="${x.toFixed(1)}" y="${(2+s.y*rh).toFixed(1)}" width="${wd.toFixed(1)}" height="${Math.max(rh-.4,.6).toFixed(1)}" fill="var(--${colorOf.get(keyOf(s))})"/>`}).join("")+'<g id="win"></g>';window_()}
+function window_(){const g=$("win"),w=$("mini").clientWidth;if(!g)return;const a=from/full()*w,b=to/full()*w;
+  g.innerHTML=`<rect width="${a}" height="46" fill="var(--page)" opacity=".75"/><rect x="${b}" width="${Math.max(0,w-b)}" height="46" fill="var(--page)" opacity=".75"/><rect x="${a}" y=".5" width="${Math.max(b-a,2)}" height="45" fill="none" stroke="var(--accent)" stroke-width="1.5"/>`}
+
+function move(a,b){const f=full(),size=Math.min(Math.max(b-a,Math.min(1,f)),f);from=Math.min(Math.max(a,0),f-size);to=from+size;draw()}
+const zoom=(k,x=.5)=>{const z=to-from,c=from+z*x;move(c-z*k*x,c+z*k*(1-x))};
+function show(s,tight){const a=proj(s.start),b=proj(s.end),z=Math.max(b-a,.5),pad=tight?z*.02:Math.max(z*1.5,20);if(tight||a<from||b>to||(b-a)/(to-from)*$("flame").clientWidth<24)move(a-pad,b+pad);
+  const h=$("flame").clientHeight,y=s.y*ROW;if(y<scrollY||y+ROW>scrollY+h)scrollY=y-h/3;draw()}
+const inside=(s,box)=>{for(let p=s;p;p=p.parent)if(p===box)return true;return false};
+// A container has no row of its own: selecting one limits the table to what is inside it.
+function select(s,go){selected=s;if(!s)scope=null;else if(!s.self&&s.kids.length)scope=s.parent?s:null;else if(scope&&!inside(s,scope))scope=null;if(s&&go)show(s);detail();if(s&&s.self){open_.add(groupKey(s))}table();draw();
+  const r=document.querySelector("#list tr[data-s].on")||document.querySelector("#list tr.holds");if(r&&s){const b=$("list"),q=r.getBoundingClientRect(),p=b.getBoundingClientRect();if(q.top<p.top+70||q.bottom>p.bottom)b.scrollTop+=q.top-p.top-110}}
+
+// ---- table
+let by="name";const groupKey=s=>valueOf(s,by);const groupings=()=>[["name","Name"],["cat","Kind"],...labels.map(l=>["label:"+l,l])];
+function table(){
+  const a=inView?inv(from):-1,b=inView?inv(to):Infinity,g=new Map();let total=0;
+  for(const s of S){if(!s.self||scope&&!inside(s,scope)||($("q").value||$("errors").checked)&&!s.hit)continue;const t=inView?Math.max(0,Math.min(s.end,b)-Math.max(s.start,a))/s.dur*s.self:s.self;if(!t)continue;
+    const k=groupKey(s),r=g.get(k)||{k,n:0,exec:0,max:0,err:0,list:[]};r.n++;r.exec+=t;r.max=Math.max(r.max,s.dur);r.err+=!!s.a.error;r.list.push(s);g.set(k,r);total+=t}
+  const val={k:r=>r.k,n:r=>r.n,avg:r=>r.exec/r.n,max:r=>r.max,exec:r=>r.exec,err:r=>r.err}[sort[0]];
+  const list=[...g.values()].sort((x,y)=>(val(x)>val(y)?1:val(x)<val(y)?-1:0)*sort[1]);
+  const head=[["k",esc(groupings().find(g=>g[0]===by)[1])],["n","Spans"],["err","Errors"],["avg","Avg duration"],["max","Longest"],["exec","Exec time"],["exec","% exec time"]];
+  const top=$("list").scrollTop;
+  $("list").innerHTML=`<div id="listbar"><b>Span list</b><label>Group by <select id="by">${groupings().map(([v,t])=>`<option value="${esc(v)}"${v===by?" selected":""}>${esc(t)}</option>`).join("")}</select></label><label><input type="checkbox" id="inview"${inView?" checked":""}> Only what is on screen</label><span class="sub">${ms(total)} of work</span>${scope?`<button id="unscope" title="${esc(scope.name)}">Inside: ${esc(scope.name.slice(0,34))}  ✕</button>`:""}${group?'<button id="clear">Clear highlight</button>':""}</div><table><colgroup>${head.map((_,i)=>`<col class="w${i}">`).join("")}</colgroup><thead><tr>${head.map(([k,t])=>`<th><button data-sort="${k}">${t}${sort[0]===k?sort[1]<0?" ↓":" ↑":""}</button></th>`).join("")}</tr></thead><tbody>${list.map(r=>{
+    const isOpen=open_.has(r.k),c=colorOf.get(keyOf(r.list[0])),same=r.list.every(s=>colorOf.get(keyOf(s))===c);
+    let h=`<tr data-g="${esc(r.k)}" class="${group&&group.k===r.k?"on":""}${selected&&r.list.includes(selected)?" holds":""}"><td><button class="chev" aria-expanded="${isOpen}" aria-label="Show spans">${isOpen?"▾":"▸"}</button>${same?`<span class="sw" style="background:var(--${c})"></span>`:""}${esc(r.k)}</td><td>${r.n}</td><td${r.err?' class="bad"':""}>${r.err||""}</td><td>${ms(r.exec/r.n)}</td><td>${ms(r.max)}</td><td>${ms(r.exec)}</td><td><span class="meter"><i style="width:${100*r.exec/total}%"></i></span>${pct(r.exec,total)}</td></tr>`;
+    if(isOpen){let l=r.list.slice().sort((x,y)=>y.dur-x.dur);const more=l.length-40;l=l.slice(0,40);if(selected&&r.list.includes(selected)&&!l.includes(selected))l.unshift(selected);
+      h+=l.map(s=>`<tr data-s="${s.i}" class="${s===selected?"on":""}"><td colspan="3" title="${esc(s.a.detail||s.name)}">${s.a.error?'<span class="bad">⚠ </span>':""}${esc(by==="name"?s.a.detail||s.name:s.name+(s.a.detail?"  "+s.a.detail:""))}</td><td colspan="2" class="sub" title="${esc(s.where)}">at ${ms(s.start)} · ${esc(s.where)}</td><td>${ms(s.dur)}</td><td>${pct(s.self,total)}</td></tr>`).join("")+(more>0?`<tr><td colspan="7" class="sub">${more} shorter spans not listed</td></tr>`:"")}
+    return h}).join("")}</tbody></table>`;$("list").style.setProperty("--lb",$("listbar").offsetHeight+"px");$("list").scrollTop=top}
+const setGroup=k=>{if(k===null||group&&group.k===k)group=null;else{const mode=by;group=Object.assign(s=>s.self>0&&groupKey(s)===k&&mode===by,{k})}table();draw()};
+
+// ---- details
+function detail(){const s=selected,d=$("detail");if(!s){d.innerHTML='<h2>No span selected</h2><p class="sub">Click a span in the graph or a row in the table. The two stay in step.</p><dl><dt>Scroll</dt><dd>zoom at the pointer</dd><dt>Drag</dt><dd>move the graph</dd><dt>Top strip</dt><dd>drag to choose a time range</dd><dt>Double-click, F</dt><dd>focus on a span</dd><dt>Esc</dt><dd>clear, then show the full trace</dd><dt>N, P</dt><dd>next and previous match</dd></dl>';return}
+  const up=[];for(let p=s.parent;p;p=p.parent)up.unshift(p);const link=x=>`<button data-go="${x.i}" title="${esc(x.name)}">${esc(x.name)}</button>`;
+  const by_={};for(const k of s.kids)(by_[k.name]||=[0,0,k]),by_[k.name][0]+=k.dur,by_[k.name][1]++;const kids=Object.entries(by_).sort((a,b)=>b[1][0]-a[1][0]).slice(0,8);
+  const starter=s.a.started_by===undefined?null:S[s.a.started_by];
+  d.innerHTML=`<div class="crumbs sub">${up.map(link).join(" › ")}</div><h2><span class="sw" style="background:var(--${colorOf.get(keyOf(s))})"></span>${esc(s.name)}</h2><dl><dt>Duration</dt><dd><b>${ms(s.dur)}</b></dd><dt>Starts at</dt><dd>${ms(s.start)}</dd><dt>Of start to end</dt><dd>${pct(s.dur,wall)}</dd>${s.self?`<dt>Of all work</dt><dd>${pct(s.self,work)}</dd>`:""}${s.parent?`<dt>Of its parent</dt><dd>${pct(s.dur,s.parent.dur)}</dd>`:""}<dt>Kind</dt><dd>${esc(s.cat)}</dd>${Object.entries(s.labels).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}${s.a.error?'<dt>Status</dt><dd class="bad">⚠ Error</dd>':""}${s.a.note?`<dt>Note</dt><dd>${esc(s.a.note)}</dd>`:""}${Object.entries(s.a.more||{}).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(typeof v==="object"?JSON.stringify(v):v)}</dd>`).join("")}${starter?`<dt>Started by</dt><dd class="crumbs">${link(starter)}</dd>`:""}</dl>${kids.length?`<h3>Inside it</h3><dl>${kids.map(([n,v])=>`<dt>${ms(v[0])}</dt><dd class="crumbs">${v[1]>1?v[1]+" × ":""}${link(v[2])}</dd>`).join("")}</dl>`:""}${["input","result"].filter(k=>s.a[k]).map(k=>`<h3>${{input:"Input",result:"Result"}[k]}</h3><pre>${esc(s.a[k])}</pre>`).join("")}${!s.a.input&&s.a.detail?`<h3>Text</h3><pre>${esc(s.a.detail)}</pre>`:""}`;d.scrollTop=0}
+
+// ---- search
+function search(){const q=$("q").value.trim().toLowerCase(),err=$("errors").checked,m=/^duration:([<>]=?)([\d.]+)(ms|s|min|m)?$/.exec(q);
+  const cmp=m&&(d=>{const v=m[2]*({s:1e3,min:6e4,m:6e4}[m[3]]||1);return m[1][0]===">"?m[1][1]?d>=v:d>v:m[1][1]?d<=v:d<v});
+  matches=[];for(const s of S){s.hit=(!!q||err)&&(!err||!!s.a.error)&&(!q||(cmp?s.self>0&&cmp(s.dur):[s.name,s.cat,s.a.detail,s.a.input,...Object.values(s.labels)].some(t=>t&&t.toLowerCase().includes(q))));if(s.hit)matches.push(s)}
+  matches.sort((a,b)=>a.start-b.start||a.y-b.y);at=-1;$("found").textContent=q||err?matches.length+" matches":"";table();draw()}
+const step=n=>{if(matches.length){at=(at+n+matches.length)%matches.length;$("found").textContent=`${at+1} of ${matches.length}`;select(matches[at],true)}};
+
+// ---- events
+const flame=$("flame"),tip=$("tip");let drag=null;
+const hit=e=>{const i=e.target.dataset&&e.target.dataset.i;return i===undefined?null:S[i]};
+flame.addEventListener("wheel",e=>{e.preventDefault();const w=flame.clientWidth;if(e.shiftKey&&!e.deltaX){scrollY+=e.deltaY;draw()}else if(Math.abs(e.deltaX)>Math.abs(e.deltaY)){const d=e.deltaX/w*(to-from);move(from+d,to+d)}else zoom(Math.exp(Math.max(-200,Math.min(200,e.deltaY))/300),(e.clientX-flame.getBoundingClientRect().left)/w)},{passive:false});
+flame.addEventListener("pointerdown",e=>{if(e.button)return;drag={x:e.clientX,y:e.clientY,from,to,scrollY,s:hit(e),moved:false};tip.hidden=true;flame.focus({preventScroll:true})});
+addEventListener("pointermove",e=>{if(!drag)return;if(Math.abs(e.clientX-drag.x)+Math.abs(e.clientY-drag.y)>3)drag.moved=true;if(!drag.moved)return;const d=(drag.x-e.clientX)/flame.clientWidth*(drag.to-drag.from);scrollY=drag.scrollY+drag.y-e.clientY;move(drag.from+d,drag.to+d)});
+addEventListener("pointerup",()=>{if(drag&&!drag.moved)select(drag.s,false);drag=null});
+flame.addEventListener("dblclick",()=>{if(selected)show(selected,true)});
+flame.addEventListener("pointermove",e=>{const s=!drag&&hit(e);if(!s){tip.hidden=true;return}
+  tip.innerHTML=`<b>${esc(s.name)}</b><div>${ms(s.dur)} <span class="sub">at ${ms(s.start)} · ${esc(s.where)}</span></div>${s.a.detail?`<div class="sub">${esc(s.a.detail)}</div>`:""}${s.a.error?'<div class="bad">⚠ Error</div>':""}`;tip.hidden=false;
+  const r=tip.getBoundingClientRect();tip.style.left=Math.max(4,Math.min(e.clientX+14,innerWidth-r.width-6))+"px";tip.style.top=(e.clientY+18+r.height>innerHeight?e.clientY-r.height-10:e.clientY+18)+"px"});
+flame.addEventListener("pointerleave",()=>{tip.hidden=true});
+$("mini").addEventListener("pointerdown",e=>{const m=$("mini"),r=m.getBoundingClientRect(),p=x=>Math.max(0,Math.min(1,(x-r.left)/r.width))*full(),a=p(e.clientX),size=to-from,inside=a>from&&a<to&&size<full()*.98,f0=from;m.setPointerCapture(e.pointerId);
+  const go=v=>{const b=p(v.clientX);if(inside)move(f0+b-a,f0+b-a+size);else if(Math.abs(b-a)>full()/300)move(Math.min(a,b),Math.max(a,b))};
+  const end=v=>{if(!inside&&Math.abs(p(v.clientX)-a)<=full()/300)move(a-size/2,a+size/2);m.removeEventListener("pointermove",go);m.removeEventListener("pointerup",end)};m.addEventListener("pointermove",go);m.addEventListener("pointerup",end)});
+$("list").addEventListener("click",e=>{const t=e.target,so=t.closest("[data-sort]"),g=t.closest("tr[data-g]"),s=t.closest("tr[data-s]");
+  if(so){const k=so.dataset.sort;sort=[k,sort[0]===k?-sort[1]:k==="k"?1:-1];table()}else if(t.id==="clear")setGroup(null);else if(t.id==="unscope"){scope=null;table()}else if(s)select(S[s.dataset.s],true);
+  else if(g){const k=g.dataset.g;if(t.closest(".chev")){open_.has(k)?open_.delete(k):open_.add(k);table()}else{hoverGroup=null;setGroup(k)}}});
+$("list").addEventListener("change",e=>{if(e.target.id==="by"){by=e.target.value;group=null;open_.clear();table();draw()}if(e.target.id==="inview"){inView=e.target.checked;table()}});
+let hovered=null;$("list").addEventListener("mouseover",e=>{const g=e.target.closest("tr[data-g]"),s=e.target.closest("tr[data-s]"),k=s?"s"+s.dataset.s:g?"g"+g.dataset.g:null;if(k===hovered)return;hovered=k;
+  hoverGroup=s?x=>x.i==s.dataset.s:g?x=>x.self>0&&groupKey(x)===g.dataset.g:null;draw()});$("list").addEventListener("mouseleave",()=>{hovered=hoverGroup=null;draw()});
+$("legend").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(!b)return;const was=b.classList.contains("on");for(const x of $("legend").querySelectorAll(".on"))x.classList.remove("on");const k=b.dataset.k;group=was?null:Object.assign(s=>keyOf(s)===k,{k:null});if(!was)b.classList.add("on");table();draw()});
+$("detail").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)select(S[b.dataset.go],true)});
+$("q").addEventListener("input",search);$("q").addEventListener("keydown",e=>{if(e.key==="Enter")step(e.shiftKey?-1:1)});$("errors").onchange=search;$("next").onclick=()=>step(1);$("prev").onclick=()=>step(-1);
+$("color").onchange=()=>{group=null;paintColors();table();detail()};$("focus").onclick=()=>{if(selected)show(selected,true)};$("reset").onclick=()=>{scrollY=0;move(0,full())};
+$("squeeze").onclick=()=>{squeezed=!squeezed;$("squeeze").setAttribute("aria-pressed",squeezed);const a=inv(from),b=inv(to),all=to-from>=full()*.999;scale();if(!all)move(proj(a),proj(b));mini();draw()};
+$("svg").onclick=()=>{const w=flame.clientWidth,keep=scrollY,css=getComputedStyle(document.documentElement);scrollY=0;const h=rows*ROW+24;
+  const body=(`<rect width="${w}" height="${h}" fill="var(--surface)"/>`+ticks(w).map(([x,l])=>`<text x="${x+3}" y="14" fill="var(--ink2)">${l}</text><line x1="${x}" x2="${x}" y1="4" y2="${h}" stroke="var(--line)"/>`).join("")+`<g transform="translate(0 22)">${shapes(w,h)}</g>`).replace(/var\((--\w+)\)/g,(_,v)=>css.getPropertyValue(v).trim());scrollY=keep;
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([`<svg xmlns="${NS}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" font-family="system-ui,sans-serif" font-size="11">${body}</svg>`],{type:"image/svg+xml"}));a.download=(meta.title.replace(/[^\w-]+/g,"-").slice(0,60)||"trace")+".svg";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$("split").addEventListener("pointerdown",e=>{const sp=$("split"),t=$("top"),y=e.clientY,h=t.offsetHeight;sp.setPointerCapture(e.pointerId);const go=v=>{t.style.flexBasis=Math.max(160,Math.min(innerHeight-220,h+v.clientY-y))+"px";draw()};sp.addEventListener("pointermove",go);sp.addEventListener("pointerup",()=>sp.removeEventListener("pointermove",go),{once:true})});
+addEventListener("keydown",e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)){if(e.key==="Escape")e.target.blur();return}if(e.ctrlKey||e.metaKey||e.altKey)return;const z=(to-from)/6;
+  const act={"/":()=>$("q").focus(),"+":()=>zoom(.6),"=":()=>zoom(.6),"-":()=>zoom(1.7),ArrowLeft:()=>move(from-z,to-z),ArrowRight:()=>move(from+z,to+z),f:()=>selected&&show(selected,true),n:()=>step(1),p:()=>step(-1),
+    Escape:()=>{if(selected||group){group=null;for(const x of $("legend").querySelectorAll(".on"))x.classList.remove("on");select(null)}else{scrollY=0;move(0,full())}}}[e.key];
+  if(act){e.preventDefault();act()}});
+new ResizeObserver(()=>{mini();draw()}).observe($("chart"));dark.addEventListener("change",draw);
+const DATA=/*DATA*/null;
+load(DATA);
+</script></body></html>
