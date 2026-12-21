@@ -1,6 +1,6 @@
 ---
 name: session-time
-description: Shows where the time of Claude Code sessions went, as a self-contained HTML report with a bar chart of time per category and a flame-style timeline with one lane for the main agent and one for each sub-agent, plus a short summary with numbers. Splits wall time into the model, each tool, sub-agents, waiting for the human, and unaccounted time, and shows how much agent time went to reading and searching files, editing, running commands, and sub-agents reporting to their parent. Works on one session, a list, a project, or all sessions on this machine, with an optional date range. Use it when the user asks "where did the time go", "why was this session so slow", "what took so long", "how long did the agent spend on grep", "profile this session", "show a flame graph" or "a timeline of my session", "how much time do my agents spend reading code", "how long did you wait for me", "are my sub-agents worth it", or "analyze my Claude sessions", even if they do not say "report". Not for token use or cost.
+description: Shows where the time of Claude Code sessions went, as a self-contained HTML report with a bar chart of time per category and a flame-style timeline with one lane for the main agent and one for each sub-agent, plus a short summary with numbers. Splits wall time into the model, each tool, sub-agents, waiting for the human, and unaccounted time, and shows how much agent time went to reading and searching files, editing, running commands, and sub-agents reporting to their parent. Works on one session, a list, a project, or all sessions on this machine, with an optional date range. Use it when the user asks "where did the time go", "why was this session so slow", "what took so long", "how long did the agent spend on grep", "profile this session", "show a timeline of my session", "how much time do my agents spend reading code", "how long did you wait for me", "are my sub-agents worth it", or "analyze my Claude sessions", even if they do not say "report". Not for token use or cost. For an interactive flame graph with each single step, use the `flame-graph` skill.
 ---
 
 # Session Time
@@ -71,6 +71,16 @@ Keep it short. The report has the details:
 4. The path of the report, and that it opens in a browser.
 
 Done when each time in the reply is in the output of the script, and the reply has the path of the report. If the user asked for more than the script measures, and you looked into the logs yourself, mark those numbers as your own count.
+
+## The session as a trace file
+
+`scripts/session_to_trace.py` writes one session as a trace file in the Chrome Trace Event format, for another tool to read. The `flame-graph` skill uses it.
+
+```sh
+python3 -I <skill dir>/scripts/session_to_trace.py --out-dir "<data>/session-time" [session id or .jsonl path]
+```
+
+It prints the path of the file, `<session id>.trace.json`. The work in it adds up to the agent time of the report. The file has more private data than the report: full commands, and the first part of each result.
 
 ## How each moment is counted
 
