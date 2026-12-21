@@ -190,6 +190,7 @@ class SubAgents(Case):
         # main 4 + one 10 + two 18. The copied attachment row at -50 is not work.
         self.assertEqual(sum(result["agent"].values()), 32000)
         self.assertEqual([l[0].name for l in result["lanes"]], ["Main agent", "one (helper)", "two (helper)"])
+        self.assertEqual([l[3] for l in result["lanes"]], [0, 9000, 0])  # only one reads: 8 + 1
         # one writes its hand-back for 1 s, two answers for 18 s.
         self.assertEqual(result["activities"]["report"], [19000, 0, 1])
 
@@ -210,6 +211,7 @@ class Shell(unittest.TestCase):
             "git -C \"$R\" log --oneline": ("explore", "git log"),
             "git commit -m 'grep it'": ("run", "git commit"),
             "ls && npm test": ("run", "npm"),
+            "/usr/bin/time -v cargo test": ("run", "cargo"),
             "FOO=1 timeout 20 ./run.sh": ("run", "run.sh"),
             "for f in *.py; do wc -l $f; done": ("explore", "wc"),
             "cat > a.txt <<'EOF'\nnpm test; rm x\nEOF\nls": ("edit", "cat > file"),

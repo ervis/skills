@@ -1,6 +1,6 @@
 ---
 name: session-time
-description: Shows where the time of Claude Code sessions went, as a self-contained HTML report with a bar chart of time per category and a flame-style timeline with one lane for the main agent and one for each sub-agent, plus a short summary with numbers. Splits wall time into the model, each tool, sub-agents, waiting for the human, and unaccounted time, and shows how much agent time went to reading and searching the codebase, editing, running commands, and sub-agents reporting to their parent. Works on one session, a list, a project, or all sessions on this machine, with an optional date range. Use it when the user asks "where did the time go", "why was this session so slow", "what took so long", "how long did the agent spend on grep", "profile this session", "show a flame graph" or "a timeline of my session", "how much time do my agents spend reading code", "how long did you wait for me", "are my sub-agents worth it", or "analyze my Claude sessions", even if they do not say "report". Not for token use or cost.
+description: Shows where the time of Claude Code sessions went, as a self-contained HTML report with a bar chart of time per category and a flame-style timeline with one lane for the main agent and one for each sub-agent, plus a short summary with numbers. Splits wall time into the model, each tool, sub-agents, waiting for the human, and unaccounted time, and shows how much agent time went to reading and searching files, editing, running commands, and sub-agents reporting to their parent. Works on one session, a list, a project, or all sessions on this machine, with an optional date range. Use it when the user asks "where did the time go", "why was this session so slow", "what took so long", "how long did the agent spend on grep", "profile this session", "show a flame graph" or "a timeline of my session", "how much time do my agents spend reading code", "how long did you wait for me", "are my sub-agents worth it", or "analyze my Claude sessions", even if they do not say "report". Not for token use or cost.
 ---
 
 # Session Time
@@ -48,14 +48,18 @@ The summary has two measures. Do not mix them in one sentence, because they answ
 - **Wall time** is what the user lived through. It follows the main agent, and each moment counts once, so the categories add up to the wall time of the session. Use it for "why did this take so long".
 - **Agent time** is the work of all agents. Parallel work counts in full, so it can be more than the wall time. Waits are not in it. Use it for "what do my agents spend their effort on".
 
-**Activity** answers "how long did it spend to understand the codebase". A search runs in milliseconds, but the model takes seconds to ask for it. So each tool call also carries the model time that produced it. Give the total, and say how much of it was the tool itself.
+**Activity** answers "how long did it spend to understand the codebase", with the line "Reading and searching files". A search runs in milliseconds, but the model takes seconds to ask for it. So each tool call also carries the model time that produced it. Give the total, and say how much of it was the tool itself.
 
 Before you explain a number, check what can make it misleading:
 
 - **Waiting for the human** includes nights and breaks. When it is large, compare the other categories with the working time, not with the wall time.
 - **One very long span** can mean that the machine slept, or that a command hung. Look at the "Longest single spans" lines.
+- **Reading time is an estimate.** It is too high for the codebase alone, because it has every file that was read, such as notes and logs. It is also too low, because a command that reads and also runs something else counts as running commands.
+- **Background commands** are not in the time of commands. The wait for one is in "Waiting for background work", or in the time of the sub-agent that waited.
 - **Limits of this data** in the summary: repeat each one that touches your conclusion.
-- **Many sessions:** sessions can run at the same time, and one session can start another. Their wall times add up to more than the clock time, which the summary also gives.
+- **Many sessions:** sessions can run at the same time, and one session can start another. Their wall times add up to more than the clock time, which the summary also gives. Compare the days on which they started with the range that the user asked for: older logs can be gone.
+
+The script measures where time went, not if it was well spent. It does not know if an agent read a file that another one had read, or if its work was used. When the user asks about waste or about the worth of the sub-agents, give what the summary shows: when each one started, whether they ran at the same time, and how long each one read. Say that the rest is not measured, and offer to look into the logs for it.
 
 ### 3. Reply
 
@@ -63,10 +67,10 @@ Keep it short. The report has the details:
 
 1. The answer to the question, with its number. With no question, the one or two largest uses of working time.
 2. The three to five largest categories, with time and share, and the measure that you used.
-3. What the user can change, if the numbers support it, marked as your inference. For example, long waits on one command, sub-agents that ran one after the other, or several agents that each searched the same code.
+3. What the user can change, if the numbers support it, marked as your inference. For example, long waits on one command, or sub-agents that ran one after the other.
 4. The path of the report, and that it opens in a browser.
 
-Done when each number in the reply is in the output of the script, and the reply has the path of the report.
+Done when each time in the reply is in the output of the script, and the reply has the path of the report. If the user asked for more than the script measures, and you looked into the logs yourself, mark those numbers as your own count.
 
 ## How each moment is counted
 

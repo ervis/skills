@@ -399,9 +399,9 @@ function timeline(data) {
 
 function laneTable(data) {
   if (data.lanes.length < 2) return "";
-  return section("Agents", "The time of each agent from its start to its end, and the categories that took the most of it.",
-    table([{ t: "Agent" }, { t: "Starts at", n: 1 }, { t: "Wall", n: 1 }, { t: "Agent time", n: 1 }, { t: "Split" }, { t: "Most time in" }],
-      data.lanes.map(l => el("tr", {}, cell(l.name, "long"), cell(time(l.start), "n"), cell(time(l.end - l.start), "n"), cell(time(l.busy), "n"),
+  return section("Agents", "The time of each agent from its start to its end, and the categories that took the most of it. Reading is its agent time for reading and searching files.",
+    table([{ t: "Agent" }, { t: "Starts at", n: 1 }, { t: "Wall", n: 1 }, { t: "Agent time", n: 1 }, { t: "Reading", n: 1 }, { t: "Split" }, { t: "Most time in" }],
+      data.lanes.map(l => el("tr", {}, cell(l.name, "long"), cell(time(l.start), "n"), cell(time(l.end - l.start), "n"), cell(time(l.busy), "n"), cell(time(l.reading), "n"),
         el("td", {}, stack(l.leaves, true)), cell(l.leaves.slice(0, 3).map(x => `${x[1]} ${time(x[2])}`).join("; "), "long")))));
 }
 function longest(data) {

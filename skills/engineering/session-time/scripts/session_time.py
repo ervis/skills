@@ -53,7 +53,7 @@ UNACCOUNTED = ("none", "Unaccounted")
 
 # What a step was for. A step is one model response and the tool calls in it.
 ACTIVITIES = {
-    "explore": "Reading and searching the codebase",
+    "explore": "Reading and searching files",
     "edit": "Editing files",
     "run": "Running commands",
     "web": "Searching and reading the web",
@@ -124,7 +124,7 @@ def classify_shell(command):
 
     found = []
     for words in commands:
-        while words and (words[0] in KEYWORDS or words[0] in WRAPPERS
+        while words and (words[0] in KEYWORDS or os.path.basename(words[0]) in WRAPPERS
                          or re.match(r"\w+=", words[0])
                          or words[0].startswith("-")):
             # The header of a loop or a case is a list of words, not a command.
@@ -534,10 +534,12 @@ def analyse(session):
                 lane_agent_time += length
             if span.kind == "tool" and span.step is not None:
                 calls[span.leaf] += 1
+        reading = 0
         cut = lane_leaves.get(CUT_OFF, 0)
         agent_time[CUT_OFF] += cut
         lane_agent_time += cut
         for activity, program, model, tool, count in share_steps(lane, lane is main):
+            reading += model + tool if activity == "explore" else 0
             for table, key in ((activities, activity), (programs, program)):
                 if key is not None:
                     table[key][0] += model
@@ -545,12 +547,12 @@ def analyse(session):
                     table[key][2] += count
             if program is not None:
                 programs[program][3] = activity
-        lane_data.append((lane, lane_leaves, lane_agent_time))
+        lane_data.append((lane, lane_leaves, lane_agent_time, reading))
 
     total = end - start
     # The promise of the report. Integer ms, so these hold exactly or there is a bug.
     assert sum(wall.values()) == total, "wall time does not add up"
-    assert all(sum(d.values()) == l.end - l.start or l is main for l, d, _ in lane_data)
+    assert all(sum(d.values()) == l.end - l.start or l is main for l, d, _, _ in lane_data)
     assert sum(agent_time.values()) == sum(m + t for m, t, _ in activities.values()), \
         "activities do not add up to agent time"
 
@@ -605,6 +607,10 @@ def percent(part, whole):
     return "%.1f%%" % (100 * part / whole) if whole else "-"
 
 
+def calls_text(count):
+    return "%d call%s" % (count, "" if count == 1 else "s")
+
+
 def waiting(leaves):
     return sum(v for leaf, v in leaves.items() if leaf[0] == "wait")
 
@@ -635,6 +641,10 @@ def summary(results, total, scope):
         out.append("Started %s" % datetime.fromtimestamp(one["start"] / 1000).strftime("%Y-%m-%d %H:%M"))
     else:
         out.append("%d sessions (%s)" % (len(results), scope))
+        days = [datetime.fromtimestamp(r["start"] / 1000).strftime("%Y-%m-%d") for r in results]
+        busiest = max(sorted(set(days)), key=days.count)
+        out.append("Started from %s to %s, on %d different days, most on %s (%d)"
+                   % (min(days), max(days), len(set(days)), busiest, days.count(busiest)))
     out.append("Wall time %s%s" % (duration(wall), "" if one else " (sum over the sessions; %s of clock time "
                "with at least one session open)" % duration(total["clock"])))
     out.append("Working %s, waiting %s" % (duration(wall - waiting(total["leaves"])),
@@ -646,7 +656,7 @@ def summary(results, total, scope):
     for leaf, value in sorted(total["leaves"].items(), key=lambda i: -i[1])[:14]:
         count = total["calls"].get(leaf)
         out.append("  %14s  %6s  %s%s" % (duration(value), percent(value, wall), leaf[1],
-                                          " (%d calls)" % count if count else ""))
+                                          " (%s)" % calls_text(count) if count else ""))
     rest = sorted(total["leaves"].values(), reverse=True)[14:]
     if rest:
         out.append("  %14s  %6s  %d more categories" % (duration(sum(rest)), percent(sum(rest), wall), len(rest)))
@@ -654,28 +664,33 @@ def summary(results, total, scope):
 
     out.append("\nAgent time by activity (the tool, plus the model time that produced the call)")
     for key, (model, tool, count) in sorted(total["activities"].items(), key=lambda i: -i[1][0] - i[1][1]):
-        out.append("  %14s  %6s  %s (model %s, tools %s, %d calls)"
+        out.append("  %14s  %6s  %s (model %s, tools %s, %s)"
                    % (duration(model + tool), percent(model + tool, agent), ACTIVITIES[key],
-                      duration(model), duration(tool), count))
+                      duration(model), duration(tool), calls_text(count)))
 
     programs = sorted(total["programs"].items(), key=lambda i: -i[1][0] - i[1][1])[:8]
     if programs:
         out.append("\nTop shell programs, same measure")
         for name, (model, tool, count, _) in programs:
-            out.append("  %14s  %s (tools %s, %d calls)" % (duration(model + tool), name, duration(tool), count))
+            out.append("  %14s  %s (tools %s, %s)" % (duration(model + tool), name, duration(tool), calls_text(count)))
 
     if one and len(one["lanes"]) > 1:
-        out.append("\nSub-agents")
-        for lane, leaves, busy in sorted(one["lanes"][1:], key=lambda l: -l[2])[:12]:
+        agents = one["lanes"][1:]
+        alone = sum(b - a for a, b in merge([l[0].start, l[0].end] for l in agents))
+        out.append("\nSub-agents, in the order in which they started")
+        out.append("  Their times add up to %s. At least one was open for %s."
+                   % (duration(sum(l[0].end - l[0].start for l in agents)), duration(alone)))
+        for lane, leaves, busy, reading in agents:
             top = max(leaves.items(), key=lambda i: i[1])
-            out.append("  %14s  %s, most in: %s (%s)" % (duration(lane.end - lane.start), lane.name,
-                                                      top[0][1], duration(top[1])))
+            out.append("  %14s  %s: started at %s, agent time %s, reading and searching %s, most in %s (%s)"
+                       % (duration(lane.end - lane.start), lane.name, duration(lane.start - one["start"]),
+                          duration(busy), duration(reading), top[0][1], duration(top[1])))
     if not one:
         out.append("\nLongest sessions")
         for r in results[:8]:
             out.append("  %14s  %s working  %s  %s" % (duration(r["wall"]),
                        duration(r["wall"] - waiting(r["leaves"])), r["id"][:8], r["title"][:60]))
-    longest = sorted(((s.end - s.start, s, r) for r in results for l, _, _ in r["lanes"]
+    longest = sorted(((s.end - s.start, s, r) for r in results for l, *_ in r["lanes"]
                       for s in l.spans if s.leaf not in (HUMAN, AGENTS)), key=lambda i: -i[0])[:3]
     out.append("\nLongest single spans (hours in one can mean that the machine slept)")
     for length, span, r in longest:
@@ -707,13 +722,13 @@ def session_data(r):
     names, texts = {}, {"": 0}
     zero = r["start"]
     lanes = []
-    for lane, leaves, busy in r["lanes"]:
+    for lane, leaves, busy, reading in r["lanes"]:
         spans = [[s.start - zero, s.end - s.start, names.setdefault(s.leaf, len(names)),
                   texts.setdefault(s.preview, len(texts)), int(s.kind == "tool"), int(s.open)]
                  for s in lane.spans if s.end > s.start]
         lanes.append({
             "name": lane.name, "depth": lane.depth, "start": lane.start - zero, "end": lane.end - zero,
-            "busy": busy, "leaves": rows(leaves), "spans": spans,
+            "busy": busy, "reading": reading, "leaves": rows(leaves), "spans": spans,
             "wall": [[a - zero, b - a, names.setdefault(leaf, len(names))] for a, b, leaf in lane.wall],
             "prompts": [[m.time - zero, texts.setdefault(m.preview, len(texts)), names.setdefault(m.leaf, len(names))]
                         for m in lane.marks],
