@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Where the time went</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f7f7f6; --surface: #ffffff; --line: #e4e4e2; --track: #f0f0ee;
+  --ink: #191919; --ink-2: #666666;
+  --model: #257de0; --explore: #f47230; --edit: #00b894; --tool: #f2a600; --agents: #ee7fac;
+  --wait: #c4c4c0; --none: #8b8b87;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #111111; --surface: #191919; --line: #333333; --track: #262626;
+    --ink: #efefef; --ink-2: #9c9c9c;
+    --model: #338ced; --explore: #e76624; --edit: #00a888; --tool: #d28e05; --agents: #e24d8b;
+    --wait: #55555a; --none: #85858a;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 14px/1.45 system-ui, sans-serif; }
+main { max-width: 1180px; margin: 0 auto; padding: 28px 20px 60px; }
+h1 { font-size: 22px; margin: 0 0 4px; overflow-wrap: anywhere; }
+h2 { font-size: 16px; margin: 0 0 2px; }
+p { margin: 0; }
+.sub { color: var(--ink-2); overflow-wrap: anywhere; }
+section { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 18px; margin-top: 16px; min-width: 0; }
+section > .sub { margin-bottom: 14px; max-width: 80ch; }
+button { font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+button[aria-pressed="true"] { border-color: var(--ink); }
+button:focus-visible, a:focus-visible, canvas:focus-visible { outline: 2px solid var(--model); outline-offset: 2px; }
+a { color: inherit; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 16px; }
+.tile b { display: block; font-size: 24px; font-weight: 600; }
+.tile span { color: var(--ink-2); }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
+.stack { display: flex; gap: 2px; height: 28px; margin: 18px 0 10px; }
+.stack.thin { height: 8px; margin: 0; min-width: 120px; }
+.stack i { display: block; min-width: 0; border-radius: 4px; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--ink-2); }
+.key { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
+.bars { display: grid; grid-template-columns: minmax(120px, 300px) minmax(0, 1fr); gap: 6px 14px; align-items: center; }
+.bars .name { text-align: right; overflow-wrap: anywhere; }
+.bar { display: flex; align-items: center; gap: 8px; min-height: 18px; min-width: 0; }
+.bar i { display: block; height: 14px; border-radius: 0 4px 4px 0; min-width: 2px; }
+.bar span { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: 6px 10px 6px 0; border-bottom: 1px solid var(--line); vertical-align: middle; }
+th { font-weight: 500; color: var(--ink-2); white-space: nowrap; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.long { overflow-wrap: anywhere; min-width: 200px; }
+td button { text-align: left; border: 0; padding: 0; background: none; text-decoration: underline; text-underline-offset: 3px; }
+canvas { display: block; width: 100%; cursor: grab; touch-action: pan-y; }
+#tip { position: fixed; z-index: 9; max-width: 460px; padding: 8px 10px; pointer-events: none; background: var(--surface);
+  border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 4px 16px rgb(0 0 0 / .18); overflow-wrap: anywhere; }
+#tip[hidden] { display: none; }
+ul { margin: 0; padding-left: 18px; }
+@media (max-width: 640px) { .bars { grid-template-columns: minmax(90px, 40%) minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="tip" role="status" hidden></div>
+<!--DATA-->
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const read = id => JSON.parse($(id).textContent);
+const index = read("index");
+const many = index.sessions.length > 1;
+const app = $("app"), tip = $("tip");
+const color = group => `var(--${group})`;
+const sum = list => list.reduce((a, b) => a + b, 0);
+let measure = "leaves", showWaiting = null, cleanup = () => {};
+
+// Text from the logs goes into the page only through textContent.
+function el(tag, props = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(props)) {
+    if (key === "style") node.style.cssText = value;
+    else if (key.startsWith("on")) node.addEventListener(key.slice(2), value);
+    else if (key === "class") node.className = value;
+    else node.setAttribute(key, value);
+  }
+  node.append(...children);
+  return node;
+}
+function time(ms) {
+  if (ms < 1000) return `${Math.round(ms)} ms`;
+  if (ms < 60000) return `${(ms / 1000).toFixed(1)} s`;
+  const s = Math.round(ms / 1000);
+  if (s < 3600) return `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, "0")} s`;
+  const m = Math.round(s / 60);
+  return `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")} min`;
+}
+const share = (part, whole) => whole ? `${(100 * part / whole).toFixed(1)}%` : "-";
+const day = ms => new Date(ms).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+const waitingOf = leaves => sum(leaves.filter(l => l[0] === "wait").map(l => l[2]));
+
+function showTip(event, lines) {
+  tip.replaceChildren(...lines.filter(Boolean).map((line, i) => el("div", i ? { class: "sub" } : {}, line)));
+  tip.hidden = false;
+  const box = tip.getBoundingClientRect();
+  tip.style.left = Math.max(4, Math.min(event.clientX + 14, innerWidth - box.width - 8)) + "px";
+  tip.style.top = (event.clientY + 18 + box.height > innerHeight ? Math.max(4, event.clientY - box.height - 12) : event.clientY + 18) + "px";
+}
+const hideTip = () => { tip.hidden = true; };
+const hover = lines => ({ onmousemove: e => showTip(e, lines), onmouseleave: hideTip });
+
+function byGroup(leaves) {
+  const totals = {};
+  for (const [group, , ms] of leaves) totals[group] = (totals[group] || 0) + ms;
+  return Object.keys(index.groups).filter(g => totals[g]).map(g => [g, totals[g]]);
+}
+function stack(leaves, thin) {
+  const parts = byGroup(leaves), whole = sum(parts.map(p => p[1]));
+  const label = parts.map(([g, ms]) => `${index.groups[g]} ${time(ms)} (${share(ms, whole)})`).join(", ");
+  return el("div", { class: thin ? "stack thin" : "stack", role: "img", "aria-label": label },
+    ...parts.map(([g, ms]) => el("i", { style: `flex:${ms} 0 0;background:${color(g)}`,
+      ...hover([index.groups[g], `${time(ms)}, ${share(ms, whole)}`]) })));
+}
+const legend = groups => el("div", { class: "legend" }, ...groups.map(g =>
+  el("span", {}, el("i", { class: "key", style: `background:${color(g)}` }), index.groups[g])));
+const tile = (value, label) => el("div", { class: "tile" }, el("b", {}, value), el("span", {}, label));
+const section = (title, note, ...children) => el("section", {}, el("h2", {}, title), el("p", { class: "sub" }, note), ...children);
+const table = (heads, rows) => el("div", { class: "scroll" }, el("table", {},
+  el("thead", {}, el("tr", {}, ...heads.map(h => el("th", { class: h.n ? "n" : "", scope: "col" }, h.t)))),
+  el("tbody", {}, ...rows)));
+const cell = (content, kind = "") => el("td", { class: kind }, content);
+
+function categories(data) {
+  const box = el("section");
+  const draw = () => {
+    const waited = waitingOf(data.leaves);
+    if (showWaiting === null) showWaiting = waited < data.wall / 2;
+    const all = data[measure], whole = sum(all.map(l => l[2]));
+    const shown = all.filter(l => measure === "agent" || showWaiting || l[0] !== "wait");
+    const calls = new Map(data.calls.map(([g, n, c]) => [g + n, c]));
+    const top = Math.max(...shown.map(l => l[2]), 1);
+    const pick = (key, text) => el("button", { "aria-pressed": String(measure === key), onclick: () => { measure = key; draw(); } }, text);
+    box.replaceChildren(
+      el("h2", {}, "Time by category"),
+      el("p", { class: "sub" }, measure === "leaves"
+        ? "Wall time of the main agent. Each moment counts once, so the categories add up to the wall time. When work overlaps, the moment goes to what the agent waited for."
+        : "Agent time of all agents. Parallel work counts in full, so this can be more than the wall time. Waits are not in it."),
+      el("div", { class: "controls" }, pick("leaves", "Wall time"), pick("agent", "Agent time"),
+        ...(measure === "leaves" && waited ? [el("button", { "aria-pressed": String(showWaiting),
+          onclick: () => { showWaiting = !showWaiting; draw(); } }, showWaiting ? "Hide waiting" : `Show waiting (${time(waited)}, hidden)`)] : [])),
+      el("div", { class: "bars" }, ...shown.flatMap(([g, n, ms]) => {
+        const count = calls.get(g + n);
+        const tips = hover([n, `${time(ms)}, ${share(ms, whole)} of the ${measure === "agent" ? "agent" : "wall"} time`,
+          count && `${count} calls, all agents`]);
+        return [el("div", { class: "name", ...tips }, n), el("div", { class: "bar", ...tips },
+          el("i", { style: `width:calc((100% - 150px) * ${ms / top});background:${color(g)}` }),
+          el("span", {}, `${time(ms)}`), el("span", { class: "sub" }, share(ms, whole)))];
+      })),
+      el("p", { class: "sub", style: "margin-top:12px" }, `Total ${time(whole)}` + (shown.length < all.length ? `, with ${time(waited)} of waiting that is not shown` : "")));
+  };
+  draw();
+  return box;
+}
+
+function activities(data) {
+  const whole = sum(data.activities.map(a => a[2] + a[3]));
+  const rows = [...data.activities].sort((a, b) => b[2] + b[3] - a[2] - a[3]);
+  return section("What the agents were doing",
+    "Agent time of all agents, by the purpose of each step. A step is one model response and its tool calls. A search takes milliseconds to run, but the model takes seconds to ask for it, so each call also carries the model time that produced it.",
+    table([{ t: "Activity" }, { t: "Total", n: 1 }, { t: "Share", n: 1 }, { t: "Model", n: 1 }, { t: "Tools", n: 1 }, { t: "Calls", n: 1 }],
+      rows.map(([, name, model, tool, calls]) => el("tr", {}, cell(name, "long"), cell(time(model + tool), "n"),
+        cell(share(model + tool, whole), "n"), cell(time(model), "n"), cell(time(tool), "n"), cell(calls.toLocaleString(), "n")))));
+}
+function programs(data) {
+  if (!data.programs.length) return "";
+  return section("Shell commands by program",
+    "Agent time of all agents, same measure. A command line that uses several programs counts for one of them: the first that is not a read or a search, else the first that edits, else the first that reads.",
+    table([{ t: "Program" }, { t: "Total", n: 1 }, { t: "Model", n: 1 }, { t: "Tools", n: 1 }, { t: "Calls", n: 1 }, { t: "Per call", n: 1 }],
+      data.programs.slice(0, 15).map(([name, model, tool, calls]) => el("tr", {}, cell(name, "long"), cell(time(model + tool), "n"),
+        cell(time(model), "n"), cell(time(tool), "n"), cell(calls.toLocaleString(), "n"), cell(time((model + tool) / calls), "n")))));
+}
+function overview(data, extra) {
+  const waited = waitingOf(data.leaves), agent = sum(data.agent.map(l => l[2]));
+  return el("section", {}, el("div", { class: "tiles" },
+    tile(time(data.wall), many && extra ? "Wall time, sum of the sessions" : "Wall time"),
+    tile(time(data.wall - waited), "Working"), tile(time(waited), "Waiting"),
+    tile(time(agent), "Agent time, parallel work in full"),
+    tile(String(data.agents), data.agents === 1 ? "Sub-agent" : "Sub-agents"),
+    ...(extra ? [tile(time(data.clock), "Clock time with a session open")] : [])),
+    stack(data.leaves), legend(byGroup(data.leaves).map(p => p[0])));
+}
+const limits = data => data.notes.length ? section("Limits of this data", "", el("ul", {}, ...data.notes.map(n => el("li", {}, n)))) : "";
+
+function sessionTable() {
+  let by = "wall", all = index.sessions.length <= 20;
+  const box = el("section");
+  const keys = { wall: s => s.wall, work: s => s.wall - s.waiting, agent: s => s.agent, start: s => s.start };
+  const draw = () => {
+    const order = index.sessions.map((s, i) => [s, i]).sort((a, b) => keys[by](b[0]) - keys[by](a[0]));
+    const pick = (key, text) => el("button", { "aria-pressed": String(by === key), onclick: () => { by = key; draw(); } }, text);
+    box.replaceChildren(el("h2", {}, "Sessions"), el("p", { class: "sub" }, "Open a session to see its timeline."),
+      el("div", { class: "controls" }, "Sort by", pick("wall", "Wall time"), pick("work", "Working"), pick("agent", "Agent time"), pick("start", "Newest")),
+      table([{ t: "Session" }, { t: "Started" }, { t: "Wall", n: 1 }, { t: "Working", n: 1 }, { t: "Agent time", n: 1 }, { t: "Sub-agents", n: 1 }, { t: "Without waiting" }],
+        order.slice(0, all ? order.length : 15).map(([s, i]) => el("tr", {},
+          el("td", { class: "long" }, el("button", { onclick: () => { location.hash = "s" + i; } }, s.title || s.id), el("div", { class: "sub" }, `${s.id.slice(0, 8)} · ${s.project}`)),
+          cell(day(s.start)), cell(time(s.wall), "n"), cell(time(s.wall - s.waiting), "n"), cell(time(s.agent), "n"), cell(String(s.agents), "n"),
+          el("td", {}, stack(s.leaves.filter(l => l[0] !== "wait"), true))))),
+      ...(all ? [] : [el("button", { style: "margin-top:12px", onclick: () => { all = true; draw(); } }, `Show all ${order.length} sessions`)]));
+  };
+  draw();
+  return box;
+}
+
+// ---------------------------------------------------------------- timeline
+const ROW = 15, GAP = 2, HEAD = 20, AXIS = 24;
+
+function timeline(data) {
+  const canvas = el("canvas", { tabindex: "0", role: "img",
+    "aria-label": "Timeline with one lane for each agent. The tables below have the same numbers. Arrow keys move, plus and minus zoom." });
+  const names = data.names, texts = data.texts;
+  let squeeze = waitingOf(data.leaves) > data.wall / 4, from, to, hits = [], frame = 0;
+
+  // One lane: prompts on top, then the model, then the tools. Tools that overlap get rows of their own.
+  const lanes = data.lanes.map(lane => {
+    const ends = [];
+    const spans = lane.spans.map(([start, length, name, text, tool, open]) => {
+      let row = 1;
+      if (tool) {
+        row = ends.findIndex(end => end <= start);
+        if (row < 0) row = ends.length;
+        ends[row] = start + length;
+        row += 2;
+      }
+      return { start, length, name, text, open, row };
+    });
+    const waits = lane.wall.filter(w => ["wait", "agents"].includes(names[w[2]][0]) || names[w[2]][1].startsWith("Model: interrupted"))
+      .map(([start, length, name]) => ({ start, length, name, text: 0, row: 1 }));
+    return { lane, items: waits.concat(spans), rows: Math.max(3, ends.length + 2) };
+  });
+  let y = AXIS;
+  for (const l of lanes) { l.top = y; y += HEAD + l.rows * ROW + 8; }
+  const height = y;
+
+  // Long stretches in which every agent waits can be squeezed, so that the work stays visible.
+  const idle = [];
+  for (const [start, length, name] of data.lanes[0].wall) {
+    if (names[name][0] !== "wait") continue;
+    const last = idle[idle.length - 1];
+    if (last && last[1] === start) last[1] += length; else idle.push([start, start + length]);
+  }
+  const work = data.wall - waitingOf(data.leaves);
+  let pieces = [];
+  function scale() {
+    const cap = Math.max(1000, work / 300);
+    pieces = [];
+    let real = 0, drawn = 0;
+    const add = (end, factor) => {
+      if (end <= real) return;
+      pieces.push({ real, drawn, factor, end });
+      drawn += (end - real) * factor;
+      real = end;
+    };
+    for (const [a, b] of idle) if (squeeze && b - a > cap) { add(a, 1); add(b, cap / (b - a)); }
+    add(data.wall, 1);
+    from = 0; to = drawn || 1;
+  }
+  const full = () => { const p = pieces[pieces.length - 1]; return p ? p.drawn + (p.end - p.real) * p.factor : 1; };
+  function find(list, key, value) {
+    let lo = 0, hi = list.length - 1;
+    while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (list[mid][key] <= value) lo = mid; else hi = mid - 1; }
+    return list[lo];
+  }
+  const project = t => { const p = find(pieces, "real", t); return p.drawn + (t - p.real) * p.factor; };
+  const invert = d => { const p = find(pieces, "drawn", d); return p.real + (d - p.drawn) / p.factor; };
+
+  function draw() {
+    frame = 0;
+    const width = canvas.clientWidth, ratio = devicePixelRatio || 1;
+    if (!width) return;
+    canvas.style.height = height + "px";
+    canvas.width = width * ratio; canvas.height = height * ratio;
+    const g = canvas.getContext("2d"), css = getComputedStyle(document.documentElement);
+    const v = name => css.getPropertyValue("--" + name).trim();
+    const ink = v("ink"), ink2 = v("ink-2"), line = v("line"), track = v("track");
+    const fills = names.map(n => v(n[0]));
+    const x = t => (project(t) - from) / (to - from) * width;
+    g.scale(ratio, ratio);
+    g.font = "11px system-ui, sans-serif"; g.textBaseline = "middle";
+    hits = [];
+    let lastLabel = -1e9;
+    for (let i = 0; i <= Math.floor(width / 110); i++) {
+      const px = i * 110, label = time(invert(from + px / width * (to - from)));
+      g.fillStyle = line; g.fillRect(px, 14, 1, height - 14);
+      if (px - lastLabel > 80) { g.fillStyle = ink2; g.fillText(label, px + 3, 8); lastLabel = px; }
+    }
+    const clip = (text, room) => {
+      if (g.measureText(text).width <= room) return text;
+      let n = Math.max(0, Math.floor(text.length * room / g.measureText(text).width) - 1);
+      return n > 3 ? text.slice(0, n) + "…" : "";
+    };
+    for (const { lane, items, rows, top } of lanes) {
+      const base = top + HEAD;
+      g.fillStyle = track;
+      const a = Math.max(0, x(lane.start)), b = Math.min(width, x(lane.end));
+      if (b > a) g.fillRect(a, base, b - a, rows * ROW - GAP);
+      for (let i = 0; i < lane.prompts.length; i++) {
+        const [at, text, name] = lane.prompts[i];
+        const next = i + 1 < lane.prompts.length ? lane.prompts[i + 1][0] : lane.end;
+        const left = x(at), right = x(next);
+        if (right < 0 || left > width) continue;
+        g.fillStyle = ink2; g.fillRect(left, base, 1.5, rows * ROW - GAP);
+        const room = Math.min(right, width) - Math.max(left, 0) - 10;
+        if (texts[text] && room > 40) { g.fillStyle = ink2; g.fillText(clip(texts[text], room), Math.max(left, 0) + 5, base + ROW / 2 - 1); }
+        hits.push([left, Math.max(right, left + 3), base, ROW, { prompt: 1, text, at, name }]);
+      }
+      let edge = {};
+      for (const item of items) {
+        const left = x(item.start), right = x(item.start + item.length);
+        if (right < 0 || left > width) continue;
+        // Spans under a pixel wide share it, so nothing disappears and nothing grows by much.
+        const l = Math.max(left, 0), w = Math.max(Math.min(right, width) - l - (right - left > 4 ? 1 : 0), 1);
+        const py = base + item.row * ROW;
+        if (l + w <= (edge[item.row] || -1) && right - left < 1) continue;
+        edge[item.row] = l + w;
+        g.fillStyle = fills[item.name];
+        g.fillRect(l, py, w, ROW - GAP);
+        hits.push([left, Math.max(right, left + 2), py, ROW - GAP, item]);
+        if (w > 46) {
+          const label = clip(item.text && item.row > 1 ? texts[item.text] : names[item.name][1].replace("Model: ", ""), w - 8);
+          const group = names[item.name][0];
+          g.fillStyle = group === "model" || group === "none" ? "#fff" : group === "wait" ? ink : "#191919";
+          if (label) g.fillText(label, l + 4, py + (ROW - GAP) / 2 + .5);
+        }
+      }
+      g.fillStyle = ink; g.font = "600 12px system-ui, sans-serif";
+      const title = clip("↳ ".repeat(lane.depth) + lane.name, width - 160);
+      g.fillText(title, 2, top + HEAD / 2);
+      const offset = g.measureText(title).width + 10;
+      g.font = "11px system-ui, sans-serif"; g.fillStyle = ink2;
+      g.fillText(time(lane.end - lane.start), offset, top + HEAD / 2);
+    }
+  }
+  const redraw = () => { if (!frame) frame = requestAnimationFrame(draw); };
+  function move(a, b) {
+    const most = full(), size = Math.min(Math.max(b - a, 20), most);
+    from = Math.min(Math.max(a, 0), most - size); to = from + size;
+    redraw();
+  }
+  function zoom(factor, at = .5) {
+    const size = to - from, center = from + size * at;
+    move(center - size * factor * at, center + size * factor * (1 - at));
+  }
+  let drag = null;
+  canvas.addEventListener("wheel", e => {
+    if (!e.ctrlKey && !e.metaKey && Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; // plain scroll moves the page
+    e.preventDefault();
+    if (e.ctrlKey || e.metaKey) zoom(Math.exp(e.deltaY / 200), e.offsetX / canvas.clientWidth);
+    else { const d = e.deltaX / canvas.clientWidth * (to - from); move(from + d, to + d); }
+  }, { passive: false });
+  canvas.addEventListener("pointerdown", e => { drag = { x: e.clientX, from, to }; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener("pointerup", () => { drag = null; });
+  canvas.addEventListener("dblclick", e => zoom(.4, e.offsetX / canvas.clientWidth));
+  canvas.addEventListener("pointerleave", hideTip);
+  canvas.addEventListener("pointermove", e => {
+    if (drag) { const d = (drag.x - e.clientX) / canvas.clientWidth * (drag.to - drag.from); hideTip(); return move(drag.from + d, drag.to + d); }
+    for (let i = hits.length - 1; i >= 0; i--) {
+      const [a, b, top, h, item] = hits[i];
+      if (e.offsetX >= a - 1 && e.offsetX <= b + 1 && e.offsetY >= top && e.offsetY <= top + h)
+        return showTip(e, item.prompt ? [names[item.name][1].startsWith("Model") ? "Interrupted by the user" : "Prompt", `at ${time(item.at)}`, texts[item.text]]
+          : [names[item.name][1], `${time(item.length)}, starts at ${time(item.start)}${item.open ? ", no result in the log" : ""}`, texts[item.text]]);
+    }
+    hideTip();
+  });
+  canvas.addEventListener("keydown", e => {
+    const step = (to - from) / 5;
+    if (e.key === "ArrowLeft") move(from - step, to - step);
+    else if (e.key === "ArrowRight") move(from + step, to + step);
+    else if (e.key === "+" || e.key === "=") zoom(.6);
+    else if (e.key === "-") zoom(1.7);
+    else return;
+    e.preventDefault();
+  });
+  const waits = el("button", { "aria-pressed": String(squeeze), onclick: () => {
+    squeeze = !squeeze; waits.setAttribute("aria-pressed", String(squeeze)); scale(); redraw(); } }, "Shorten waits");
+  scale();
+  const observer = new ResizeObserver(redraw), dark = matchMedia("(prefers-color-scheme: dark)");
+  observer.observe(canvas); dark.addEventListener("change", redraw);
+  cleanup = () => { observer.disconnect(); dark.removeEventListener("change", redraw); };
+  return section("Timeline",
+    "One lane for each agent: prompts, then the model, then the tools. Point at a span for its details. Drag to move, double-click or Ctrl + scroll to zoom. With shortened waits the scale is not even, and the axis still shows the real time.",
+    el("div", { class: "controls" }, el("button", { onclick: () => zoom(.5) }, "Zoom in"), el("button", { onclick: () => zoom(2) }, "Zoom out"),
+      el("button", { onclick: () => move(0, full()) }, "Show all"), waits),
+    legend(byGroup(data.lanes.flatMap(l => l.leaves)).map(p => p[0])), canvas);
+}
+
+function laneTable(data) {
+  if (data.lanes.length < 2) return "";
+  return section("Agents", "The time of each agent from its start to its end, and the categories that took the most of it.",
+    table([{ t: "Agent" }, { t: "Starts at", n: 1 }, { t: "Wall", n: 1 }, { t: "Agent time", n: 1 }, { t: "Split" }, { t: "Most time in" }],
+      data.lanes.map(l => el("tr", {}, cell(l.name, "long"), cell(time(l.start), "n"), cell(time(l.end - l.start), "n"), cell(time(l.busy), "n"),
+        el("td", {}, stack(l.leaves, true)), cell(l.leaves.slice(0, 3).map(x => `${x[1]} ${time(x[2])}`).join("; "), "long")))));
+}
+function longest(data) {
+  const all = data.lanes.flatMap(l => l.spans.map(s => [l.name, ...s])).filter(s => !["wait", "agents"].includes(data.names[s[3]][0]));
+  all.sort((a, b) => b[2] - a[2]);
+  return section("Longest single spans", "",
+    table([{ t: "Time", n: 1 }, { t: "What" }, { t: "Input" }, { t: "Agent" }, { t: "Starts at", n: 1 }],
+      all.slice(0, 15).map(([lane, start, length, name, text]) => el("tr", {}, cell(time(length), "n"), cell(data.names[name][1]),
+        cell(data.texts[text], "long"), cell(lane), cell(time(start), "n")))));
+}
+
+function render() {
+  cleanup(); cleanup = () => {}; hideTip();
+  const match = /^#s(\d+)$/.exec(location.hash);
+  const number = match && index.sessions[+match[1]] ? +match[1] : many ? null : 0;
+  showWaiting = null;
+  if (number === null) {
+    const data = index.total;
+    app.replaceChildren(el("h1", {}, `Where the time went: ${index.sessions.length} sessions`),
+      el("p", { class: "sub" }, `${index.scope}. Report made ${day(index.made)}.`),
+      overview(data, true), categories(data), activities(data), sessionTable(), programs(data), limits(data));
+  } else {
+    const data = read("s" + number);
+    app.replaceChildren(...(many ? [el("p", {}, el("a", { href: "#" }, "← All sessions"))] : []),
+      el("h1", {}, `Where the time went: ${data.title}`),
+      el("p", { class: "sub" }, `${day(data.start)} · ${data.project} · ${data.id}`),
+      overview(data, false), timeline(data), categories(data), activities(data), laneTable(data), programs(data), longest(data), limits(data));
+  }
+  scrollTo(0, 0);
+}
+addEventListener("hashchange", render);
+render();
+</script>
+</body>
+</html>
