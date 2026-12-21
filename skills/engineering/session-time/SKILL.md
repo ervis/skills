@@ -23,7 +23,7 @@ This skill is a recipe with one provider: the session logs of Claude Code. It do
 
 ### 1. Run the script
 
-It needs Python 3.11 or later, and no packages. Give it one selection:
+It needs Python 3.9 or later, and no packages. Give it one selection:
 
 ```sh
 python3 -I <skill dir>/scripts/session_time.py --out-dir "<data>/session-time" [selection]
