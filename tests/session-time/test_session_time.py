@@ -224,6 +224,18 @@ class Shell(unittest.TestCase):
             with self.subTest(command=command):
                 self.assertEqual(st.classify_shell(command), expected)
 
+    def test_env_is_not_the_program(self):
+        for command, program in [
+            ("env -u VIRTUAL_ENV timeout 600 claude -p hi", "claude"),
+            ("timeout 600 env -u VIRTUAL_ENV claude -p hi", "claude"),
+            ("env FOO=1 python3 x.py", "python3"),
+            ("env -i -u A --unset=B --unset C -C /tmp FOO=1 python3 x.py", "python3"),
+            ("env -S 'python3 -u' x.py", "python3"),
+            ("env", "shell built-ins"),
+        ]:
+            with self.subTest(command=command):
+                self.assertEqual(st.classify_shell(command), ("run", program))
+
 
 class CommandLine(Case):
     def run_script(self, *args, cwd=None):

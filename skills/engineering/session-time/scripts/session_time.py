@@ -87,6 +87,23 @@ WRAPPERS = set("sudo env time nohup xargs command exec builtin stdbuf nice".spli
 KEYWORDS = set("if then else elif fi for while until do done case esac select in { } ! function".split())
 
 
+def after_env(words):
+    """Return the words after `env` and its options.
+
+    The value of an option is not the program, except for -S, whose value is
+    the start of the command line. The caller skips the NAME=value words.
+    """
+    while words and words[0].startswith("-"):
+        option, words = words[0], words[1:]
+        split = re.match(r"(?:-[i0v]*S|--split-string(?:=|$))(.*)", option, re.S)
+        if split:
+            value = split[1] or " ".join(words[:1])
+            return after_env(value.split() + words[0 if split[1] else 1:])
+        if re.match(r"-[i0v]*[uCaP]$|--(unset|chdir|argv0)$", option):
+            words = words[1:]
+    return words
+
+
 def classify_shell(command):
     """Return (activity, program) for a shell command line.
 
@@ -126,11 +143,16 @@ def classify_shell(command):
     for words in commands:
         while words and (words[0] in KEYWORDS or os.path.basename(words[0]) in WRAPPERS
                          or re.match(r"\w+=", words[0])
-                         or words[0].startswith("-")):
-            # The header of a loop or a case is a list of words, not a command.
-            words = [] if words[0] in ("for", "case", "select") else words[1:]
-        if words and words[0] == "timeout":
-            words = [w for w in words[1:] if not re.match(r"-|\d", w)]
+                         or words[0].startswith("-") or words[0] == "timeout"):
+            if os.path.basename(words[0]) == "env":
+                words = after_env(words[1:])
+            elif words[0] == "timeout":
+                words = words[1:]
+                while words and re.match(r"-|\d", words[0]):
+                    words = words[1:]
+            else:
+                # The header of a loop or a case is a list of words, not a command.
+                words = [] if words[0] in ("for", "case", "select") else words[1:]
         if not words or words[0] in "<>":
             continue
         name = os.path.basename(words[0])
