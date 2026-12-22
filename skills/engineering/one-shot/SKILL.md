@@ -1,6 +1,6 @@
 ---
 name: one-shot
-description: Takes a ticket or a prompt to working, tested code, with one interview before the build and no steering after it. Splits the request into thin slices, finds the use cases and the blast radius in rounds, asks every open question at once, turns each use case into a test, and builds until the tests pass. With the word "full" or "thorough", a fresh agent also reviews the result. Use it when the user gives a ticket link, a ticket number, or a description of a feature or a bug, and says "one-shot this", "solve this ticket", "implement this", "work on ABC-123", "build this end to end", "fix this bug and make sure nothing else breaks", or "take this to done". Not for only checking if a ticket is ready, only researching it, or a trivial edit such as a typo.
+description: Takes a ticket or a prompt to working, tested code, with one interview before the build and no steering after it. Splits the request into thin slices, finds the use cases and the blast radius in rounds, asks every open question at once, turns each use case into a test, and builds until the tests pass. When the user adds "with review", a fresh agent also reviews the result. Use it when the user gives a ticket link, a ticket number, or a description of a feature or a bug, and says "one-shot this", "solve this ticket", "implement this", "work on ABC-123", "build this end to end", "fix this bug and make sure nothing else breaks", or "take this to done". Not for only checking if a ticket is ready, only researching it, or a trivial edit such as a typo.
 ---
 
 # One-Shot
@@ -19,7 +19,7 @@ It works in thin slices, because nobody knows everything before the code runs. W
   - **A ticket:** a link, a number, or the text. If you cannot open it, stop and ask for the text. Do not work from the title alone.
   - **A prompt:** what the user wrote, with the files and the conversation that it points to. If there is no request at all, ask for it.
 - **The size.** Fit the work to the request. A small bug can have one slice, three use cases, and one question. Each step still happens, but it can be a few lines.
-- **The mode.** The default has no review at the end, because the user reviews the work. When the user asks for a **full** or a **thorough** run, such as "one-shot this, thorough", also do step 9. The word must be about the run: "add the full name" is not a full run.
+- **The mode.** The default has no review at the end, because the user reviews the work. When the user adds **with review**, such as "one-shot this, with review", also do step 9. The words must be about the run: "add a page with review scores" does not ask for one.
 - **The working folder.** Keep the documents of this skill together, in a folder that git ignores, such as an ignored scratch folder of the project. If there is none, exclude one locally, and do not edit a tracked ignore file.
 - **The output.** The changed code and its tests, the documents, and the report under "At the end".
 - **Side effects.** This skill changes code and tests in the working tree. It never works on the default branch: make a branch first if needed. It does not push, open a pull request, or change a ticket, unless the user asks.
@@ -151,7 +151,7 @@ Go back to step 2 with what this slice taught you. Change the slices that are le
 
 Done when no slice is left.
 
-### 9. Review with fresh eyes (full or thorough only)
+### 9. Review with fresh eyes (only "with review")
 
 Skip this step in the default mode.
 
