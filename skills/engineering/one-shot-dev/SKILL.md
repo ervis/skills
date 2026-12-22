@@ -1,9 +1,9 @@
 ---
-name: one-shot
+name: one-shot-dev
 description: Takes a ticket or a prompt to working, tested code, with one interview before the build and no steering after it. Splits the request into thin slices, finds the use cases and the blast radius in rounds, asks every open question at once, turns each use case into a test, and builds until the tests pass. When the user adds "with review", a fresh agent also reviews the result. Use it when the user gives a ticket link, a ticket number, or a description of a feature or a bug, and says "one-shot this", "solve this ticket", "implement this", "work on ABC-123", "build this end to end", "fix this bug and make sure nothing else breaks", or "take this to done". Not for only checking if a ticket is ready, only researching it, or a trivial edit such as a typo.
 ---
 
-# One-Shot
+# One-Shot Dev
 
 If the `simple-english` skill is available, follow it for everything you write for the user.
 
