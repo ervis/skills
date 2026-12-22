@@ -38,7 +38,9 @@ they work on Claude Code, Codex, and anything else that speaks Agent Skills.
 
 ### Research
 
-Nothing here yet.
+| Skill | What it does |
+|---|---|
+| [`information-mining`](./skills/research/information-mining) | Reads transcripts, talks, articles or READMEs so that you do not have to, and keeps only what serves your goals (by default reliable software, the software factory, the development life cycle, the daily flow). Looks up the tools, skills, repos, papers and methods that somebody mentions, and writes a card for each with its links, status and maturity. The result is a report of numbered items that you hand to an agent later: "research and implement items 3 and 7". Each item has what the speakers do, why it works according to them, the quote with its timestamp link, the steps, and a check for done. Takes one document or a folder of 100 or more, merges what repeats, counts the sources, and ranks. Keeps what the source said, what the research found, and its own inference apart. A script checks that each quote is really in its document. |
 
 ## Install
 
