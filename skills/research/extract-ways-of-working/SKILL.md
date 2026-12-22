@@ -1,9 +1,9 @@
 ---
-name: information-mining
-description: Goal-based information mining: reads YouTube transcripts, talks, podcasts, articles, or READMEs so that the user does not have to, keeps only what serves their goals (by default reliable software, automation and the software factory, the development life cycle, the daily flow), looks up the tools, skills, repos, papers, and methods that somebody mentions, and writes a report of numbered items that an agent can research and implement later. Each item has its quote and timestamp link. Takes one document or a folder of 100 or more, which it merges and ranks. Use it when the user gives a transcript, a talk, an article, or a folder of them and asks "anything interesting in here", "watch this for me", "what are the takeaways", "what can we learn from this", "what skills could I build from this", "which tools should I try", "mine these for ideas", "look up what they mention", or "go through all these videos". Not for a plain summary, and not to build what it finds.
+name: extract-ways-of-working
+description: Extracts ways of working from YouTube transcripts, talks, podcasts, articles, or READMEs. Reads them so that the user does not have to, keeps only what serves their goals (by default reliable software, automation and the software factory, the development life cycle, the daily flow), looks up the tools, skills, repos, papers, and methods that somebody mentions, and writes a report of numbered items that an agent can research and implement later. Each item has its quote and timestamp link. Takes one document or a folder of 100 or more, which it merges and ranks. Use it when the user gives a transcript, a talk, an article, or a folder of them and asks "extract the ways of working", "anything interesting in here", "watch this for me", "what are the takeaways", "what can we learn from this", "what skills could I build from this", "which tools should I try", "mine these for ideas", "look up what they mention", or "go through all these videos". Not for a plain summary, and not to build what it finds.
 ---
 
-# Information Mining
+# Extract Ways of Working
 
 If the `simple-english` skill is available, follow it for everything you write for the user.
 
@@ -28,7 +28,7 @@ This skill is a recipe with the playbook shape. Its script finds the skills of C
   3. a better life cycle: design, coding, review, testing, release, operations;
   4. a better daily flow of programming, with tools that help.
 - **The reader.** Who the takeaways are for. The default is a senior software engineer who works with coding agents each day.
-- **The output folder `<out>`.** `<vault>/information-mining/<name>/`, with a short name that comes from the input, such as the channel or the folder. The user reads and keeps the report, so it goes in their notes. `<vault>` and `<data>` are settings of `~/.ezskills/config/init.md`. If `vault` is not set, use `<data>/information-mining/<name>/`, where `<data>` is `~/.ezskills/data` if it is not set, and tell the user that `setup` can set a vault. The same input gets the same folder, so a later run continues it. Use another folder if the user names one.
+- **The output folder `<out>`.** `<vault>/extract-ways-of-working/<name>/`, with a short name that comes from the input, such as the channel or the folder. The user reads and keeps the report, so it goes in their notes. `<vault>` and `<data>` are settings of `~/.ezskills/config/init.md`. If `vault` is not set, use `<data>/extract-ways-of-working/<name>/`, where `<data>` is `~/.ezskills/data` if it is not set, and tell the user that `setup` can set a vault. The same input gets the same folder, so a later run continues it. Use another folder if the user names one.
 - **The files.** `goals.md`; `notes/<id>.md` for each document; `index.md` (what each document is about); `mentions.tsv` (each named thing); `cards/<name>.md` (the research of one mention); and `report.md`, which is the result.
 - **Side effects.** Only files in `<out>`, and web searches for the research. The documents do not change, and nothing gets installed.
 
