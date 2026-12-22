@@ -105,8 +105,12 @@ The first idea is often not the simplest one. Before you build, compare two or t
 A way must fit the codebase before it can win:
 
 - **It changes the right level.** Make the change in the part that owns the behavior, not where the symptom shows. A guard in one caller leaves the other callers broken. Name the part that owns it, and say why.
-- **It follows the structure that is there.** Find a place where the codebase already does something of the same shape, and do it the same way. Point to it as `path:line`. If the codebase does it in more than one way, follow the one that the newer code uses, and say so.
+- **It follows the structure that is there.** Find a place where the codebase already does something of the same shape, and do it the same way, with the same words for the same things. The change must read as if it was always there. Point to the example as `path:line`. If the codebase does it in more than one way, follow the one that the newer code uses, and say so.
 - **It invents no structure in silence.** If you find no example, say where you looked, and ask the user before you add a new pattern, layer, or dependency.
+- **It keeps together what changes together.** Put new code next to the code that it works with, not in a new general file such as "utils".
+- **Each part has one job.** If you need "and" to say what a function or a class does, split it.
+- **It reuses before it writes.** Look for code that already does the job. But do not merge two pieces only because they look alike: merge them when they change for the same reason. A wrong abstraction ties together things that must change apart.
+- **It stays in the blast radius.** No refactor, rename, or cleanup that no use case needs. Such changes hide the real one from the reviewer. Put them in the report as ideas.
 
 Of the ways that fit, choose the one with the least new code and the fewest new concepts that still passes each use case. Write in one or two sentences why the others lose.
 
