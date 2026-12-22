@@ -1,6 +1,6 @@
 ---
 name: one-shot
-description: Takes a ticket or a prompt to working, tested code, with one interview before the build and no steering after it. Splits the request into thin slices, finds the use cases and the blast radius in rounds, asks every open question at once, turns each use case into a test, and builds until the tests pass. Use it when the user gives a ticket link, a ticket number, or a description of a feature or a bug, and says "one-shot this", "solve this ticket", "implement this", "work on ABC-123", "build this end to end", "fix this bug and make sure nothing else breaks", or "take this to done". Not for only checking if a ticket is ready, only researching it, or a trivial edit such as a typo.
+description: Takes a ticket or a prompt to working, tested code, with one interview before the build and no steering after it. Splits the request into thin slices, finds the use cases and the blast radius in rounds, asks every open question at once, turns each use case into a test, and builds until the tests pass. With the word "full" or "thorough", a fresh agent also reviews the result. Use it when the user gives a ticket link, a ticket number, or a description of a feature or a bug, and says "one-shot this", "solve this ticket", "implement this", "work on ABC-123", "build this end to end", "fix this bug and make sure nothing else breaks", or "take this to done". Not for only checking if a ticket is ready, only researching it, or a trivial edit such as a typo.
 ---
 
 # One-Shot
@@ -19,6 +19,7 @@ It works in thin slices, because nobody knows everything before the code runs. W
   - **A ticket:** a link, a number, or the text. If you cannot open it, stop and ask for the text. Do not work from the title alone.
   - **A prompt:** what the user wrote, with the files and the conversation that it points to. If there is no request at all, ask for it.
 - **The size.** Fit the work to the request. A small bug can have one slice, three use cases, and one question. Each step still happens, but it can be a few lines.
+- **The mode.** The default has no review at the end, because the user reviews the work. When the user asks for a **full** or a **thorough** run, such as "one-shot this, thorough", also do step 9. The word must be about the run: "add the full name" is not a full run.
 - **The working folder.** Keep the documents of this skill together, in a folder that git ignores, such as an ignored scratch folder of the project. If there is none, exclude one locally, and do not edit a tracked ignore file.
 - **The output.** The changed code and its tests, the documents, and the report under "At the end".
 - **Side effects.** This skill changes code and tests in the working tree. It never works on the default branch: make a branch first if needed. It does not push, open a pull request, or change a ticket, unless the user asks.
@@ -150,6 +151,22 @@ Go back to step 2 with what this slice taught you. Change the slices that are le
 
 Done when no slice is left.
 
+### 9. Review with fresh eyes (full or thorough only)
+
+Skip this step in the default mode.
+
+The agent that wrote the code believes in it. So when all the slices are done, give a fresh agent the request, the use cases, and the full diff. Do not give it your reasons for the design. Its task is to break the change, not to comment on it:
+
+- **A finding counts only when a run proves it:** a failing test, or a command with its output that breaks a use case or the request. "No findings" is a good result.
+- **A doubt that it cannot prove** goes to the user in the report, as a place to look at. Do not change the code for it.
+- **Leave out style and taste.**
+
+For each finding, run its proof yourself. If it holds, add the use case and the test, and then fix it, as in step 7. After the fixes, do one more review of what changed, and then stop.
+
+If the session cannot start a fresh agent, review the diff yourself with the same rules, and record that the check was your own.
+
+Done when each proven finding has a test that passes, and nothing that passed before now fails.
+
 ## At the end
 
 Give the user a short report:
@@ -157,5 +174,6 @@ Give the user a short report:
 - **The result:** done, or not done and why. Give the number of use cases, and how many have a passing test.
 - **The way you chose,** why the others lost, and the rules or skills that were injected, each with its step.
 - **What was missed at first:** each surprise during the build, each case that only step 3 found, and each time the user had to step in, with the reason. This is how the user improves the skills, so be honest and exact.
+- **The review:** not run, or the findings that were proven and fixed, and the doubts that nobody could prove.
 - **Bugs that were there before.**
-- **Not verified:** each check that you could not run, each step that you did without its skill, and whether a fresh agent or you did step 3.
+- **Not verified:** each check that you could not run, each step that you did without its skill, and whether a fresh agent or you did step 3 and step 9.
