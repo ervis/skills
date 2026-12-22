@@ -100,11 +100,19 @@ Done when each use case has a test with the expected result. These tests are the
 
 ### 6. Choose the simplest way
 
-The first idea is often not the simplest one. Before you build, compare two or three real ways to do it. For each one, look for a place where the codebase already does something of the same shape. Choose the one with the least new code and the fewest new concepts that still passes each use case. Write in one or two sentences why the others lose.
+The first idea is often not the simplest one. Before you build, compare two or three real ways to do it. This holds for a bug fix and for a feature.
+
+A way must fit the codebase before it can win:
+
+- **It changes the right level.** Make the change in the part that owns the behavior, not where the symptom shows. A guard in one caller leaves the other callers broken. Name the part that owns it, and say why.
+- **It follows the structure that is there.** Find a place where the codebase already does something of the same shape, and do it the same way. Point to it as `path:line`. If the codebase does it in more than one way, follow the one that the newer code uses, and say so.
+- **It invents no structure in silence.** If you find no example, say where you looked, and ask the user before you add a new pattern, layer, or dependency.
+
+Of the ways that fit, choose the one with the least new code and the fewest new concepts that still passes each use case. Write in one or two sentences why the others lose.
 
 If the choice is hard to undo, or other people depend on it, such as a public API or a data format, it belongs to the user. Raise it in step 4 when you can see it that early.
 
-Done when the choice and its reason are written down.
+Done when the choice, its reason, the part that owns the behavior, and the example that it follows are written down.
 
 ### 7. Build until the tests pass
 
