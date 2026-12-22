@@ -1,4 +1,4 @@
-"""Tests for skills/research/information-mining. Run: python3 -m unittest discover -s tests/information-mining
+"""Tests for skills/research/extract-ways-of-working. Run: python3 -m unittest discover -s tests/extract-ways-of-working
 
 Each test runs the script as the skill does, on small documents in a temporary
 folder, with a HOME of its own so that the skills of this machine do not count.
@@ -11,7 +11,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-SCRIPT = Path(__file__).resolve().parents[2] / "skills/research/information-mining/scripts/mine.py"
+SCRIPT = Path(__file__).resolve().parents[2] / "skills/research/extract-ways-of-working/scripts/mine.py"
 URL = "https://www.youtube.com/watch?v=abc"
 TRANSCRIPT = f"""# Good talk
 

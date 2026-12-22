@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The bookkeeping of the information-mining skill: what to read, what exists, what holds.
+"""The bookkeeping of the extract-ways-of-working skill: what to read, what exists, what holds.
 
   mine.py plan <doc or folder>... --out DIR   list the documents, and which still need a note
   mine.py skills --out DIR [--root DIR]...    list the skills on this machine
