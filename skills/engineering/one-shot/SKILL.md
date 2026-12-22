@@ -36,7 +36,15 @@ This skill sets the order. Other skills do the work of these steps, and each one
 
 Give each skill the documents that exist already, so that it does not search for the same facts again.
 
-A skill of the table may want to interview the user before step 4. Tell it to write its open questions in its document instead, and bring them all to step 4. The exception is an intent that no source shows: ask about it at once, because it decides where to look.
+A skill of the table may want to interview the user before step 5. Tell it to write its open questions in its document instead, and bring them all to step 5. The exception is an intent that no source shows: ask about it at once, because it decides where to look.
+
+## Injection points
+
+Each step says what must be true at its end. How to get there can come from outside: the prompt of the user, the instructions of the project, or a skill for a language, a framework, a database, or a style of design. The name of a step is its address, for example: "at Choose the simplest way, use the rules of our framework".
+
+Before each step, look for rules or skills that are given for it, and use them. When two do not agree, the prompt wins over the project, and the project wins over a skill. If nothing is given, use what the step says. An injection changes how a step is done. It never removes the "Done when" of the step, or a rule that always holds, unless the user says so.
+
+Record what you used for each step, so that the user can compare two runs of the same request with different rules.
 
 ## Steps
 
@@ -76,17 +84,41 @@ If there is no fresh agent, do it yourself from the request and the code before 
 
 Done when each difference is added, or rejected with a reason.
 
-### 4. Ask the user, one time
+### 4. Choose the simplest way
 
-Use `grill-me`. Bring the slices, the titles of the use cases, and all the open questions together, each with your recommendation. Facts are your work: ask only for decisions.
+The first idea is often not the simplest one. Compare two or three real ways to do it, before any code. This holds for a bug fix and for a feature.
+
+A way must fit the codebase before it can win. These rules always hold:
+
+- **It changes the right level.** Make the change in the part that owns the behavior, not where the symptom shows. A guard in one caller leaves the other callers broken. Name the part that owns it, and say why.
+- **It follows the structure that is there.** Find a place where the codebase already does something of the same shape, and do it the same way, with the same words for the same things. The change must read as if it was always there. Point to the example as `path:line`. If the codebase does it in more than one way, follow the one that the newer code uses, and say so.
+- **It invents no structure in silence.** If you find no example, say where you looked, and take each new pattern, layer, or dependency to the user in step 5.
+- **It stays in the blast radius.** No refactor, rename, or cleanup that no use case needs. Such changes hide the real one from the reviewer. Put them in the report as ideas.
+
+**Design rules** come on top. This is an injection point (see [Injection points](#injection-points)): the user, the project, or a skill can give a different set, such as the rules of a framework, or of one school of design. A set that is given replaces the default set below, unless it says that it adds to it. If a given rule goes against the structure that is there, say so in step 5, and let the user decide.
+
+The default set:
+
+- **Cohesion: keep together what changes together.** Put new code next to the code that it works with, not in a new general file such as "utils".
+- **Coupling: keep apart what is apart.** Two parts that did not know about each other before must not know about each other after, unless a use case needs it.
+- **One job for each part.** If you need "and" to say what a function or a class does, split it.
+- **Reuse before you write.** Look for code that already does the job. But do not merge two pieces only because they look alike: merge them when they change for the same reason. A wrong abstraction ties together things that must change apart.
+
+Of the ways that fit, choose the one with the least new code and the fewest new concepts that still passes each use case. Write in one or two sentences why the others lose.
+
+Done when the choice, its reason, the part that owns the behavior, the example that it follows, and the set of design rules that you used are written down.
+
+### 5. Ask the user, one time
+
+Use `grill-me`. Bring the slices, the titles of the use cases, the way that you chose with the ways that lost, and all the open questions together, each with your recommendation. The user can push back on the design here, while a change of mind costs nothing. A choice that is hard to undo, or that other people depend on, such as a public API or a data format, is always a question. Facts are your work: ask only for decisions.
 
 "Must this stay as it is today?" is a decision too. What the code does today can be a bug.
 
-Wait for the answers, and update the use cases with them.
+Wait for the answers, and update the use cases with them. If an answer changes a use case or the way, check that the way still fits, and that the blast radius is still complete.
 
 Done when no use case of this slice has an open question, and the user agrees with the understanding. From here, work without the user.
 
-### 5. Turn each use case into a test
+### 6. Turn each use case into a test
 
 Write at least one test for each use case, with the test tools that the project already uses. Put the ID of the use case where a reader finds it, such as in the name of the test. Run the tests before you change the code:
 
@@ -98,26 +130,6 @@ If a use case cannot have an automated test, write the exact check by hand, and 
 
 Done when each use case has a test with the expected result. These tests are the score of the build.
 
-### 6. Choose the simplest way
-
-The first idea is often not the simplest one. Before you build, compare two or three real ways to do it. This holds for a bug fix and for a feature.
-
-A way must fit the codebase before it can win:
-
-- **It changes the right level.** Make the change in the part that owns the behavior, not where the symptom shows. A guard in one caller leaves the other callers broken. Name the part that owns it, and say why.
-- **It follows the structure that is there.** Find a place where the codebase already does something of the same shape, and do it the same way, with the same words for the same things. The change must read as if it was always there. Point to the example as `path:line`. If the codebase does it in more than one way, follow the one that the newer code uses, and say so.
-- **It invents no structure in silence.** If you find no example, say where you looked, and ask the user before you add a new pattern, layer, or dependency.
-- **It keeps together what changes together.** Put new code next to the code that it works with, not in a new general file such as "utils".
-- **Each part has one job.** If you need "and" to say what a function or a class does, split it.
-- **It reuses before it writes.** Look for code that already does the job. But do not merge two pieces only because they look alike: merge them when they change for the same reason. A wrong abstraction ties together things that must change apart.
-- **It stays in the blast radius.** No refactor, rename, or cleanup that no use case needs. Such changes hide the real one from the reviewer. Put them in the report as ideas.
-
-Of the ways that fit, choose the one with the least new code and the fewest new concepts that still passes each use case. Write in one or two sentences why the others lose.
-
-If the choice is hard to undo, or other people depend on it, such as a public API or a data format, it belongs to the user. Raise it in step 4 when you can see it that early.
-
-Done when the choice, its reason, the part that owns the behavior, and the example that it follows are written down.
-
 ### 7. Build until the tests pass
 
 Make it work first, then make it right. Run the tests of the slice often, and the existing tests of each place in the radius before you call it done.
@@ -125,7 +137,7 @@ Make it work first, then make it right. Run the tests of the slice often, and th
 - **Never weaken, skip, or delete a test to make it pass.** If a test is wrong, its use case is wrong: correct the use case first, and put the change in the report.
 - **A surprise goes back to the use cases.** When the code shows something that no case covers, add the case and its test, and then fix it. Do not only patch it: the next change would break it again.
 - **Stop when you are stuck.** After three different tries with no more tests passing, stop. Report what you tried and what blocks you.
-- **Stop for a decision that only the user can make.** Ask one short question, with your recommendation. Record it: each one is a question that step 4 missed.
+- **Stop for a decision that only the user can make.** Ask one short question, with your recommendation. Record it: each one is a question that step 5 missed.
 
 When the tests pass, read the full diff one time as a reviewer who did not write it. Remove what no use case needs.
 
@@ -142,7 +154,7 @@ Done when no slice is left.
 Give the user a short report:
 
 - **The result:** done, or not done and why. Give the number of use cases, and how many have a passing test.
-- **The way you chose,** and why the others lost.
+- **The way you chose,** why the others lost, and the rules or skills that were injected, each with its step.
 - **What was missed at first:** each surprise during the build, each case that only step 3 found, and each time the user had to step in, with the reason. This is how the user improves the skills, so be honest and exact.
 - **Bugs that were there before.**
 - **Not verified:** each check that you could not run, each step that you did without its skill, and whether a fresh agent or you did step 3.
