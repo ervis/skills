@@ -91,7 +91,8 @@ The first idea is often not the simplest one. Compare two or three real ways to 
 A way must fit the codebase before it can win. These rules always hold:
 
 - **It changes the right level.** Make the change in the part that owns the behavior, not where the symptom shows. A guard in one caller leaves the other callers broken. Name the part that owns it, and say why.
-- **It follows the structure that is there.** Find a place where the codebase already does something of the same shape, and do it the same way, with the same words for the same things. The change must read as if it was always there. Point to the example as `path:line`. If the codebase does it in more than one way, follow the one that the newer code uses, and say so.
+- **It follows the structure that is there.** Find a place where the codebase already does something of the same shape, and do it the same way. The change must read as if it was always there. Point to the example as `path:line`. If the codebase does it in more than one way, follow the one that the newer code uses, and say so.
+- **It speaks the language of the project.** Name each thing with the word that the domain and the code already use for it. Find that word in the code near the change, its tests, its data, and the text that users see. If the project has a glossary, use it first. Do not bring a second word for a thing that has a name. When the request and the code use different words for one thing, use the word of the code, and write down the pair. When the code itself has two words, or a new concept has no name yet, propose one in step 5.
 - **It invents no structure in silence.** If you find no example, say where you looked, and take each new pattern, layer, or dependency to the user in step 5.
 - **It stays in the blast radius.** No refactor, rename, or cleanup that no use case needs. Such changes hide the real one from the reviewer. Put them in the report as ideas.
 
