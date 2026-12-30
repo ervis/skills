@@ -40,7 +40,7 @@ The result depends on the framework:
 | Assumption mapping | A table of assumptions, with a test or a question for each important one that has little evidence |
 | 5 whys | A chain or a tree of causes, with a fix for each root cause |
 | Six thinking hats | The output of each hat, and a recommendation or what is still unknown |
-| [Scope research](#scope-research) | The questions, grouped by what they need: `decide`, `fact`, and `design`. Each one has its reason and the questions that it is related to. Then what is already known, with sources. |
+| [Scope research](#scope-research) | The questions, grouped by what they need: `decide`, `find out`, and `design`. Each one has its reason and the questions that it is related to. Then what is already known, with sources. |
 
 The result is the input for a scope, a design, or a plan.
 
@@ -116,7 +116,7 @@ Sort the questions by what they need. Is there an answer to find, a choice to ma
 
 | Tag | What it needs | Who takes it next |
 |---|---|---|
-| `fact` | An answer that exists. Say where it can be found: in public, or in the world of the user, such as their code, their data, or their team. | Research |
+| `find out` | An answer that somebody has to go and get. Say where to look: in public, or in the world of the user, such as their code, their data, or their team. | Research |
 | `decide` | A choice that only the user can make | An interview with the user |
 | `design` | A way to build it. The options are technical. | The design work |
 
@@ -129,7 +129,7 @@ Say each question the way an experienced colleague would say it out loud, in pla
 1. **The situation:** the real case where the question comes up.
 2. **The ask:** one definite thing. The tag decides its shape:
    - `decide`: the options that the user chooses between.
-   - `fact`: the thing to find out or to measure.
+   - `find out`: the thing to find out or to measure.
    - `design`: the result that the design must reach.
 3. **Why it matters:** what happens in practice, and to whom.
 
@@ -137,7 +137,7 @@ For example:
 
 - `decide` When an order has already shipped, can the customer still cancel it, or do they have to send it back?
   - Why it matters: after shipping, someone has to pay for the return, and the stock count is wrong until the parcel is back.
-- `fact` In a normal month, how many customers cancel after they paid?
+- `find out` In a normal month, how many customers cancel after they paid?
   - Why it matters: for five a month, one person can do it by hand. For five hundred, it needs a button.
 - `design` When the payment service is down, how does the customer still get the money back?
   - Why it matters: the customer sees "cancelled", waits for the money, and calls support.
@@ -157,9 +157,9 @@ Use this form exactly, because another skill can read the file:
   - Why it matters: after shipping, someone has to pay for the return.
   - Related to: Q3
 
-## Fact
+## Find out
 
-- **Q2** `fact` In a normal month, how many customers cancel after they paid?
+- **Q2** `find out` In a normal month, how many customers cancel after they paid?
   - Why it matters: for five a month, one person can do it by hand.
   - Find it in: the order data of the user
 
