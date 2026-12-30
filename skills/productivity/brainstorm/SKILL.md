@@ -17,11 +17,8 @@ Some frameworks have a smaller goal: 5 whys ends in a cause, and six thinking ha
 |---|---|---|
 | `subject` | A goal, a plan, a problem, or a decision | None. Ask the user for it. |
 | `location` | Where to save the file. The user, or the skill that called this one, gives it. | The current directory |
-| `research` | `shared`: you do the research one time, and all the agents get it. `independent`: each agent does its own research, and sees nobody else's. The user sets it with "with independent research". | `shared` |
 
 When an argument has a default, use it with no question to the user.
-
-`research` applies only to [Scope research](#scope-research). `shared` costs less, and the user can check the research in the file. `independent` costs more, and keeps the angles apart, because agents that start from the same notes can end at the same questions.
 
 ## Returns
 
@@ -92,7 +89,7 @@ Done when each step in the reference has its output, and the draft holds all of 
 
 > Before you ask anything, get oriented. Work out what this problem touches, and what is already known there: the usual designs, and the usual ways they fail. Let that shape your questions. Don't ask what you could have known.
 
-This is a steer, not a recipe: whoever does the research chooses how to get oriented. People bring their experience to a brainstorm. An agent has much of that knowledge too, but a short brief does not make it use it.
+This is a steer, not a recipe: you choose how to get oriented. People bring their experience to a brainstorm. An agent has much of that knowledge too, but a short brief does not make it use it.
 
 Research needs questions from more than one side, so three frameworks make questions, and QFT improves them:
 
@@ -102,16 +99,12 @@ Research needs questions from more than one side, so three frameworks make quest
 | Pre-mortem | How can the work fail? |
 | Assumption mapping | What do we believe with no proof? |
 
-1. **Get the context first.** Ask the user for the goal, the limits, and what they know already. Write it as a short brief. The agents of the next step cannot ask the user.
-2. **Get oriented,** as the steer says. The `research` argument decides who does it:
-   - `shared`: you do it one time, before the agents start. Write what you find in the draft, under `## What is already known`. Write only facts, each with its source: the tools that exist, the usual designs, and how they fail. Leave out questions and opinions, because they would pull all the agents to the same angle.
-   - `independent`: each agent does it alone. It returns its facts with its questions, and you put them under `## What is already known` after all the agents finish.
-3. **Run each of the three frameworks in its own fresh agent,** at the same time if the session can. An agent that sees an earlier list repeats it in other words. A fresh agent thinks from the start. Give each one only the brief, the reference of its framework, and the steer above, word for word. With `shared`, add the section "What is already known". Ask it to do the steps alone, to stop before a step that hands off to a different framework, and to return its result as questions.
-4. **Merge the lists.** Join the questions that ask the same thing, and write next to each question which frameworks found it. A question that two frameworks found is often important. Save the merged list in the draft.
+1. **Get the context first.** Ask the user for the goal, the limits, and what they know already. Write it as a short brief.
+2. **Get oriented,** as the steer says. Write what you find in the draft, under `## What is already known`. Write only facts, each with its source: the tools that exist, the usual designs, and how they fail.
+3. **Do the three frameworks, one after the other.** Start each one from the brief and the facts, not from the lists before it, because a list that starts from another list repeats it in other words. Stop before a step that hands off to a different framework, and write the result as questions.
+4. **Merge the lists.** Join the questions that ask the same thing. Save the merged list in the draft.
 5. **Improve the list with QFT.** Use the merged list as its list of questions. Start at the step that marks the questions, and stop before the step that chooses the best three. A fixed number cuts questions that matter.
 6. **Tag each question,** and note which questions are coupled. See [The tags](#the-tags). Keep the full list.
-
-If the session cannot start fresh agents, do the three frameworks one after the other yourself, each from the brief and not from the earlier lists. The research is then always `shared`. Tell the user that you did it this way, because the lists can then repeat each other.
 
 Done when each question has a tag, the coupled questions point to each other, and the file has the full list and what is already known.
 
@@ -125,7 +118,7 @@ Sort the questions by what they need, not by who found them. Is there an answer 
 | `decide` | A choice that only the user can make | An interview with the user |
 | `design` | A way to build it. The options are technical. | The design work |
 
-When the answer to one question changes another, write "Related to" on both. Do not put them in an order: decisions and designs change each other, and the order is a judgment for the work that comes next.
+When the answer to one question can change the answer to another, write "Related to" on both. The same topic is not enough: a link to everything shows nothing. Do not put them in an order: decisions and designs change each other, and the order is a judgment for the work that comes next.
 
 ```markdown
 - **Q4** `decide` May a customer cancel an order that is paid? Related to: Q9
