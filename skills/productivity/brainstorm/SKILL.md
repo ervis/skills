@@ -5,7 +5,7 @@ description: Explores what the user does not know yet about a fuzzy idea, a plan
 
 # Brainstorm
 
-If the `simple-english` skill is available, follow it for everything you write for the user. It gives you the words: plain ones. For the questions, [How to structure a question](#how-to-structure-a-question) gives you the way to explain, and a clear sentence comes before a short one.
+If the `simple-english` skill is available, follow it for everything you write for the user. It gives you the words: plain ones. For the questions, [How to word a question](#how-to-word-a-question) gives you the way to explain, and a clear sentence comes before a short one.
 
 The goal of a brainstorm is to explore what the user does not know yet. The user walks in with a fuzzy idea, and walks out with a map of what is open: what needs deciding, what needs finding out, and what needs designing. The brainstorm asks, and the work that comes next answers. Its value is that every question is on the table early.
 
@@ -122,51 +122,51 @@ Sort the questions by what they need. Is there an answer to find, a choice to ma
 
 When the answer to one question can change the answer to another, write "Related to" on both. Keep the links for these cases, so that each link means something. Decisions and designs change each other, so the work that comes next chooses the order and the answers.
 
-#### How to structure a question
+#### How to word a question
 
-Say each question the way an experienced colleague would say it out loud, in plain, natural language. The reader knows only the brief, so describe the thing in everyday words. A term that everybody in the field knows, such as "invoice" in a shop, is fine as it is. Each question has these parts, in this order:
+Ask it plainly, the way you would say it out loud: "What will you use this for? Emails?"
 
-1. **The situation:** the real case where the question comes up.
-2. **The ask:** one definite thing. The tag decides its shape:
-   - `decide`: the options that the user chooses between.
-   - `find out`: the thing to find out or to measure.
-   - `design`: the result that the design must reach.
-3. **Why it matters:** what happens in practice, and to whom.
+Ask one thing, and name the actual thing. Ask it so that it still makes sense when your guess is wrong: "How does the app find out who sent a request?" Explain each special word once, in a short list at the top of the file.
 
-For example:
+Then say why it matters. Write the reason fresh: say only what happens, and to whom.
 
 - `decide` When an order has already shipped, can the customer still cancel it, or do they have to send it back?
-  - Why it matters: after shipping, someone has to pay for the return, and the stock count is wrong until the parcel is back.
-- `find out` In a normal month, how many customers cancel after they paid?
-  - Why it matters: for five a month, one person can do it by hand. For five hundred, it needs a button.
-- `design` When the payment service is down, how does the customer still get the money back?
-  - Why it matters: the customer sees "cancelled", waits for the money, and calls support.
+  - Why it matters: if they can cancel, the shop pays for the return. If they send it back, the customer pays, and some will complain.
+- `find out` How many customers cancel after they paid, in a normal month?
+  - Why it matters: for five, one person can do it by hand. For five hundred, the shop needs a cancel button.
+  - Find it in: last month's orders. With no orders yet, make a guess, and mark it as a guess.
+- `design` When the payment service is down, how does a customer who cancelled still get the money back?
+  - Why it matters: the customer sees "cancelled", gets no money, and calls support.
 
-Before you finish, read each question again as someone who sees only that question, and reword it until it is clear at the first reading.
+At the end, do a cold read: read each question as someone who has only this file. Reword it until that reader knows what to do next.
 
 #### The form of the result
 
-The reader needs to know what a question asks for. So the result holds the questions, what is already known, and the brief. Each question is in the file one time.
+The reader needs to know what a question asks for. So the result holds the special words, the questions, what is already known, and the brief. Each question is in the file one time.
 
 Use this form exactly, because another skill can read the file:
 
 ```markdown
+## Words
+
+- **Return:** the customer sends the parcel back to the shop.
+
 ## Decide
 
 - **Q1** `decide` When an order has already shipped, can the customer still cancel it, or do they have to send it back?
-  - Why it matters: after shipping, someone has to pay for the return.
+  - Why it matters: if they can cancel, the shop pays for the return. If they send it back, the customer pays, and some will complain.
   - Related to: Q3
 
 ## Find out
 
-- **Q2** `find out` In a normal month, how many customers cancel after they paid?
-  - Why it matters: for five a month, one person can do it by hand.
-  - Find it in: the order data of the user
+- **Q2** `find out` How many customers cancel after they paid, in a normal month?
+  - Why it matters: for five, one person can do it by hand. For five hundred, the shop needs a cancel button.
+  - Find it in: last month's orders
 
 ## Design
 
-- **Q3** `design` When the payment service is down, how does the customer still get the money back?
-  - Why it matters: the customer sees "cancelled", waits for the money, and calls support.
+- **Q3** `design` When the payment service is down, how does a customer who cancelled still get the money back?
+  - Why it matters: the customer sees "cancelled", gets no money, and calls support.
   - Related to: Q1
 
 ## What is already known
