@@ -1,6 +1,6 @@
 ---
 name: brainstorm
-description: Run a structured brainstorm with the user, and save the result as one markdown file - tagged questions, risks, assumptions to test, root causes, or a decision, by the framework. Pick the framework that fits the situation - starbursting, question formulation (QFT), question burst, pre-mortem, assumption mapping, 5 whys, or six thinking hats. Use when the user wants to brainstorm, make or rank questions, scope research, test a plan, find risks or assumptions, get unstuck, find a root cause, or look at a decision from all sides. Also use when the user names one of these frameworks.
+description: Explores what the user does not know yet about a fuzzy idea, a plan, or a problem, and maps what needs deciding, finding out, or designing before any planning starts. Use when the user wants to brainstorm, make or rank questions, scope research, run a pre-mortem on a plan, find risks or assumptions, get unstuck, find a root cause, or look at a decision from all sides. Also use when the user names a framework - starbursting, question formulation (QFT), question burst, pre-mortem, assumption mapping, 5 whys, or six thinking hats. Saves the result as one markdown file.
 ---
 
 # Brainstorm
