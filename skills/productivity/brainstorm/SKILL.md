@@ -40,7 +40,7 @@ The result depends on the framework:
 | Assumption mapping | A table of assumptions, with a test or a question for each important one that has little evidence |
 | 5 whys | A chain or a tree of causes, with a fix for each root cause |
 | Six thinking hats | The output of each hat, and a recommendation or what is still unknown |
-| [Scope research](#scope-research) | The questions of each of the three frameworks, each with a tag (`fact`, `decide`, or `design`), its reason, and the questions that it is related to. Then what is already known, with sources. |
+| [Scope research](#scope-research) | The questions, grouped by what they need: `decide`, `fact`, and `design`. Each one has its reason and the questions that it is related to. Then what is already known, with sources. |
 
 The result is not a scope, a design, or a plan. It is the input for them.
 
@@ -103,13 +103,12 @@ Research needs questions from more than one side, so three frameworks make quest
 1. **Get the context first.** Ask the user for the goal, the limits, and what they know already. Write it as a short brief.
 2. **Get oriented,** as the steer says. Write what you find in the draft, under `## What is already known`. Write only facts, each with its source, on every part of the steer. For "what they do", list the plain parts too. The parts that break get all the attention, and a plain part that is not in your notes never becomes a question.
 3. **Do the three frameworks, one after the other.** Start each one from the brief and the facts, not from the lists before it, because a list that starts from another list repeats it in other words. Write the result of each one as questions. Where a framework found a reason to care, such as a cause of failure or a belief with no proof, write it next to the question.
-4. **Tag each question,** in the list where it was made, and note which questions are coupled. See [The tags](#the-tags).
+4. **Tag each question,** and note which questions are coupled. See [The tags](#the-tags).
+5. **Group the questions by tag** for the result. See [The form of the result](#the-form-of-the-result).
 
-Keep the three lists apart, and do not merge or reword the questions. Two questions about one topic can ask different things. "How can the import fail?" asks for the causes, and "What do we do when the import fails?" asks for the response. A merge keeps one and loses the other. Link them instead.
+Do not merge or reword the questions. Two questions about one topic can ask different things. "How can the import fail?" asks for the causes, and "What do we do when the import fails?" asks for the response. A merge keeps one and loses the other. Link them instead.
 
-Each question is one time in the file. The three lists are the result, so do not repeat them as the output of the steps.
-
-Done when each question has a tag, the coupled questions point to each other, and the file has the three lists and what is already known.
+Done when each question has a tag, the coupled questions point to each other, and the file has the questions and what is already known.
 
 #### The tags
 
@@ -123,13 +122,39 @@ Sort the questions by what they need, not by who found them. Is there an answer 
 
 When the answer to one question can change the answer to another, write "Related to" on both. The same topic is not enough: a link to everything shows nothing. Do not put them in an order: decisions and designs change each other, and the order is a judgment for the work that comes next.
 
+Do not answer the questions here.
+
+#### The form of the result
+
+The reader needs to know what a question asks for, and not which framework found it. So the result has no name of a framework and no part of its method. Each question is one time in the file, and the lists of the frameworks are not in it.
+
+Use this form exactly, because another skill can read the file:
+
 ```markdown
-- **S4** `decide` May a customer cancel an order that is paid? Related to: P2
-- **P2** `design` How does a cancel give the money back? Related to: S4
+## Decide
+
+- **Q1** `decide` May a customer cancel an order that is paid?
+  - Why it matters: the customer can change their mind before the order ships.
+  - Related to: Q3
+
+## Fact
+
+- **Q2** `fact` How many orders does a customer cancel in a month?
+  - Why it matters: a rare case can stay a manual step.
+  - Find it in: the order data of the user
+
+## Design
+
+- **Q3** `design` How does a cancel give the money back?
   - Why it matters: the payment service can be down, and then the customer never gets the money.
+  - Related to: Q1
+
+## What is already known
+
+## Brief
 ```
 
-Do not answer the questions here.
+Number the questions Q1, Q2, Q3, and so on, through the whole file. Leave out a line that has nothing to say.
 
 ## 3. Give the result to the user
 
