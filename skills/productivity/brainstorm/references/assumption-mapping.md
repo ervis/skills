@@ -2,23 +2,23 @@
 
 ## What it is
 
-This method comes from the book "Testing Business Ideas" by David Bland and Alexander Osterwalder. Write each belief that the plan needs, as a short "we believe that..." statement. Then place each belief on a grid with two axes:
+This method comes from the book "Testing Business Ideas" by David Bland and Alexander Osterwalder. Write each belief that the plan needs, and sort the beliefs by two things:
 
-- How important is the belief for the success of the plan? An important belief is one that sinks the plan if it turns out false.
-- How much evidence supports the belief?
+- How important is the belief? An important belief is one that sinks the plan if it is false.
+- How much evidence supports it?
 
-Some beliefs are important and have little evidence. These are the leap-of-faith assumptions. Test or research them first.
+Test or research first the beliefs that are important and have little evidence.
 
-For engineering work, use Bland's three categories like this: desirability asks whether people (users, or other engineers who must use this) actually want it; viability asks whether it is worth building and keeping, given the maintenance cost; feasibility asks whether the team and the current systems can actually build and run it.
+Three categories help you to find them. For engineering work, they mean:
+
+- **Desirable:** do people want it? The people are users, or other engineers who must use it.
+- **Viable:** is it worth building and keeping, given the maintenance cost?
+- **Feasible:** can the team and the current systems build it and run it?
 
 ## Steps
 
-1. Write the plan.
-2. Write the assumptions in the three categories: desirable, viable, feasible. Write each assumption as a short, testable "we believe that..." statement. Done when each category has assumptions.
-3. Before placing anything on the grid, check each item: if you can resolve it right now by reading the code, checking the docs, or running a command, it is a fact, not an assumption. Go check it immediately and drop it from the list. Only beliefs that stay unresolved after that check go on the grid.
-4. Put each remaining assumption in a table with columns: assumption, category, importance (high or low), evidence (strong, weak, or none). A markdown table is easier for an agent to produce correctly and easier for the user to scan than a two-axis grid, so use the table, not a drawn grid.
-5. Sort the table so the assumptions with high importance and weak or no evidence sort to the top. For each one, write a test or a research question. The test must prove the assumption or show that it is false.
-
-## Using pre-mortem as a source
-
-Each top cause from [pre-mortem](pre-mortem.md) can become an assumption here: rephrase it as "we believe this cause will not happen" or "we believe we have covered this," then place it on the table like any other assumption.
+1. Write the plan. If there is no plan yet, use the goal and what the user said about it, and stay with those words, so that the beliefs are the beliefs of the user.
+2. Write the assumptions in the three categories. Write each one as a short statement that you can test: "we believe that...". Done when you looked at each category.
+3. Check each one. If you can settle it now, by reading the code or the docs, or by running a command, it is a fact. Settle it, and take it off the list.
+4. Put the rest in a table with the columns assumption, category, importance (high or low), and evidence (strong, weak, or none). Sort it, so that high importance with weak or no evidence is at the top.
+5. For each assumption at the top, write a test or a question. The test must be able to show that the assumption is false.
