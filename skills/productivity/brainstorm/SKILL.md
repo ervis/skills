@@ -1,6 +1,6 @@
 ---
 name: brainstorm
-description: Run a structured brainstorm with the user. Pick the framework that fits the situation - starbursting, question formulation (QFT), question burst, pre-mortem, assumption mapping, 5 whys, or six thinking hats. Use when the user wants to brainstorm, make or rank questions, scope research, test a plan, find risks or assumptions, get unstuck, find a root cause, or look at a decision from all sides. Also use when the user names one of these frameworks.
+description: Run a structured brainstorm with the user, and save the result as one markdown file - ranked questions, risks, assumptions to test, root causes, or a decision, by the framework. Pick the framework that fits the situation - starbursting, question formulation (QFT), question burst, pre-mortem, assumption mapping, 5 whys, or six thinking hats. Use when the user wants to brainstorm, make or rank questions, scope research, test a plan, find risks or assumptions, get unstuck, find a root cause, or look at a decision from all sides. Also use when the user names one of these frameworks.
 ---
 
 # Brainstorm
@@ -9,11 +9,33 @@ If the `simple-english` skill is available, follow it for everything you write f
 
 Run a structured brainstorm with the user, with the framework that fits what the user wants.
 
-## Input and output
+## Input
 
 - **The subject.** A goal, a plan, a problem, or a decision. If the user gives none, ask for it.
 - **The location.** Where to save the file. Use the location that the user, or the skill that called this one, gives. If there is none, use the current directory, and do not ask.
-- **The output.** One markdown file with the result. This skill changes nothing else.
+
+## Artifacts
+
+This skill writes one file, and changes nothing else:
+
+| File | When | What it holds |
+|---|---|---|
+| `brainstorm-<topic>-draft-<yy-mm-dd>.md` | From the first step, until the brainstorm is done | The output of each step so far, and the next step |
+| `brainstorm-<topic>.md` | At the end. The draft gets this name. | The result at the top, then the output of each step |
+
+The result depends on the framework:
+
+| Framework | The result |
+|---|---|
+| Starbursting, QFT | The three best questions, each with its reason, and what they are for |
+| Question burst | The questions that show the problem in a new way, and one or two next steps |
+| Pre-mortem | The causes of failure, ranked, with an action or a question for each top cause |
+| Assumption mapping | A table of assumptions, with a test or a question for each important one that has little evidence |
+| 5 whys | A chain or a tree of causes, with a fix for each root cause |
+| Six thinking hats | The output of each hat, and the decision or what is still unknown |
+| [Scope research](#scope-research) | The three best questions, the full merged list, and what is already known, with sources |
+
+The result is not a scope, a design, or a plan. It is the input for them.
 
 ## Options
 
@@ -93,7 +115,7 @@ Done when the user has the best three questions, each with its reason and the fr
 
 ## 3. Give the result to the user
 
-Give the result in the form that the framework makes. This can be a list of questions, a ranked table, or a chain of causes.
+Give the result in the form that [Artifacts](#artifacts) shows for the framework.
 
 Then finish the file. Put the result at the top, under `## Result`, and remove the "Next step" line. Rename the draft to `brainstorm-<topic>.md`. If a file with that name exists, ask the user before you replace it.
 
