@@ -88,7 +88,7 @@ Done when each step in the reference has its output, and the draft holds all of 
 
 ### Scope research
 
-> Before you ask anything, get oriented. Work out what this problem touches, and what is already known about things like it: what they do, how they work, how they break, and how they change over time. Let that shape your questions. Don't ask what you could have known.
+> Before you ask anything, get oriented. Work out what this problem touches, and what is already known about things like it: what they do, how they work, how they are operated, how they break, and how they change over time. Let that shape your questions. Don't ask what you could have known.
 
 This is a steer, not a recipe: you choose how to get oriented. People bring their experience to a brainstorm. An agent has much of that knowledge too, but a short brief does not make it use it.
 
@@ -101,7 +101,7 @@ Research needs questions from more than one side, so three frameworks make quest
 | Assumption mapping | What do we believe with no proof? |
 
 1. **Get the context first.** Ask the user for the goal, the limits, and what they know already. Write it as a short brief.
-2. **Get oriented,** as the steer says. Write what you find in the draft, under `## What is already known`. Write only facts, each with its source, on all four parts of the steer. For "what they do", list the plain parts too. The parts that break get all the attention, and a plain part that is not in your notes never becomes a question.
+2. **Get oriented,** as the steer says. Write what you find in the draft, under `## What is already known`. Write only facts, each with its source, on all five parts of the steer. For "what they do", list the plain parts too. The parts that break get all the attention, and a plain part that is not in your notes never becomes a question.
 3. **Do the three frameworks, one after the other.** Start each one from the brief and the facts, not from the lists before it, because a list that starts from another list repeats it in other words. Write the result of each one as questions. Where a framework found a reason to care, such as a cause of failure or a belief with no proof, write it next to the question.
 4. **Tag each question,** in the list where it was made, and note which questions are coupled. See [The tags](#the-tags).
 
