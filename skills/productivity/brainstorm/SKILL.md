@@ -1,13 +1,15 @@
 ---
 name: brainstorm
-description: Run a structured brainstorm with the user, and save the result as one markdown file - ranked questions, risks, assumptions to test, root causes, or a decision, by the framework. Pick the framework that fits the situation - starbursting, question formulation (QFT), question burst, pre-mortem, assumption mapping, 5 whys, or six thinking hats. Use when the user wants to brainstorm, make or rank questions, scope research, test a plan, find risks or assumptions, get unstuck, find a root cause, or look at a decision from all sides. Also use when the user names one of these frameworks.
+description: Run a structured brainstorm with the user, and save the result as one markdown file - tagged questions, risks, assumptions to test, root causes, or a decision, by the framework. Pick the framework that fits the situation - starbursting, question formulation (QFT), question burst, pre-mortem, assumption mapping, 5 whys, or six thinking hats. Use when the user wants to brainstorm, make or rank questions, scope research, test a plan, find risks or assumptions, get unstuck, find a root cause, or look at a decision from all sides. Also use when the user names one of these frameworks.
 ---
 
 # Brainstorm
 
 If the `simple-english` skill is available, follow it for everything you write for the user.
 
-Run a structured brainstorm with the user, with the framework that fits what the user wants.
+The goal of a brainstorm is to explore what the user does not know yet. The user walks in with a fuzzy idea, and walks out with a map of what is open: what needs deciding, what needs finding out, and what needs designing. The brainstorm does not answer the questions. It makes sure that nobody is surprised later by a question that nobody asked.
+
+Some frameworks have a smaller goal: 5 whys ends in a cause, and six thinking hats ends in a decision.
 
 ## Arguments
 
@@ -40,7 +42,7 @@ The result depends on the framework:
 | Assumption mapping | A table of assumptions, with a test or a question for each important one that has little evidence |
 | 5 whys | A chain or a tree of causes, with a fix for each root cause |
 | Six thinking hats | The output of each hat, and the decision or what is still unknown |
-| [Scope research](#scope-research) | The three best questions, the full merged list, and what is already known, with sources |
+| [Scope research](#scope-research) | The full list of questions, each with a tag (`fact`, `decide`, or `design`) and the questions that it is related to, and what is already known, with sources |
 
 The result is not a scope, a design, or a plan. It is the input for them.
 
@@ -92,7 +94,7 @@ Done when each step in the reference has its output, and the draft holds all of 
 
 This is a steer, not a recipe: whoever does the research chooses how to get oriented. People bring their experience to a brainstorm. An agent has much of that knowledge too, but a short brief does not make it use it.
 
-Research needs questions from more than one side, so three frameworks make questions, and QFT ranks them:
+Research needs questions from more than one side, so three frameworks make questions, and QFT improves them:
 
 | Framework | The questions that it makes |
 |---|---|
@@ -106,11 +108,31 @@ Research needs questions from more than one side, so three frameworks make quest
    - `independent`: each agent does it alone. It returns its facts with its questions, and you put them under `## What is already known` after all the agents finish.
 3. **Run each of the three frameworks in its own fresh agent,** at the same time if the session can. An agent that sees an earlier list repeats it in other words. A fresh agent thinks from the start. Give each one only the brief, the reference of its framework, and the steer above, word for word. With `shared`, add the section "What is already known". Ask it to do the steps alone, to stop before a step that hands off to a different framework, and to return its result as questions.
 4. **Merge the lists.** Join the questions that ask the same thing, and write next to each question which frameworks found it. A question that two frameworks found is often important. Save the merged list in the draft.
-5. **Rank with QFT, together with the user.** Use the merged list as its list of questions, and start at the step that improves them. QFT sees all the questions, so it can choose the best three. Keep the full merged list in the file, below the best three, because a question that is not in the top three can still matter later.
+5. **Improve the list with QFT.** Use the merged list as its list of questions. Start at the step that marks the questions, and stop before the step that chooses the best three. A fixed number cuts questions that matter.
+6. **Tag each question,** and note which questions are coupled. See [The tags](#the-tags). Keep the full list.
 
 If the session cannot start fresh agents, do the three frameworks one after the other yourself, each from the brief and not from the earlier lists. The research is then always `shared`. Tell the user that you did it this way, because the lists can then repeat each other.
 
-Done when the user has the best three questions, each with its reason and the frameworks that found it, and the file has the full list and what is already known.
+Done when each question has a tag, the coupled questions point to each other, and the file has the full list and what is already known.
+
+#### The tags
+
+Sort the questions by what they need, not by who found them. Is there an answer to find, a choice to make, or something to work out?
+
+| Tag | What it needs | Who takes it next |
+|---|---|---|
+| `fact` | An answer that exists. Say where it can be found: in public, or in the world of the user, such as their code, their data, or their team. | Research |
+| `decide` | A choice that only the user can make | An interview with the user |
+| `design` | A way to build it. The options are technical. | The design work |
+
+When the answer to one question changes another, write "Related to" on both. Do not put them in an order: decisions and designs change each other, and the order is a judgment for the work that comes next.
+
+```markdown
+- **Q4** `decide` May a customer cancel an order that is paid? Related to: Q9
+- **Q9** `design` How does a cancel give the money back? Related to: Q4
+```
+
+Do not answer the questions here.
 
 ## 3. Give the result to the user
 
