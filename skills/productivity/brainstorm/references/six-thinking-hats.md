@@ -2,7 +2,7 @@
 
 ## What it is
 
-This method comes from Edward de Bono. Each hat is one type of thinking. Use one hat at a time, so that the types do not mix.
+This method comes from Edward de Bono. Each hat is one type of thinking. Use one hat at a time, so that the types stay apart.
 
 The method fits a choice that is already in front of the user, because two of its hats weigh options.
 

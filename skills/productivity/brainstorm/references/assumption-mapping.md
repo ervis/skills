@@ -17,8 +17,8 @@ Three categories help you to find them. For engineering work, they mean:
 
 ## Steps
 
-1. Write the plan. If there is no plan yet, use the goal and what the user said about it. Do not invent a plan: beliefs about an invented plan are not the beliefs of the user.
+1. Write the plan. If there is no plan yet, use the goal and what the user said about it, and stay with those words, so that the beliefs are the beliefs of the user.
 2. Write the assumptions in the three categories. Write each one as a short statement that you can test: "we believe that...". Done when you looked at each category.
-3. Check each one. If you can settle it now, by reading the code or the docs, or by running a command, it is a fact and not an assumption. Settle it, and take it off the list.
+3. Check each one. If you can settle it now, by reading the code or the docs, or by running a command, it is a fact. Settle it, and take it off the list.
 4. Put the rest in a table with the columns assumption, category, importance (high or low), and evidence (strong, weak, or none). Sort it, so that high importance with weak or no evidence is at the top.
 5. For each assumption at the top, write a test or a question. The test must be able to show that the assumption is false.

@@ -4,7 +4,7 @@
 
 Starbursting makes questions only. Put the goal at the center of a star with six points. Each point is one question word: who, what, where, when, why, how.
 
-Write questions for each point. Write no answers. The value is coverage: a point with no questions shows a blind spot.
+Write questions for each point, and leave the answers for later. The value is coverage: a point with no questions shows a blind spot.
 
 ## Steps
 

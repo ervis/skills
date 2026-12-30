@@ -5,9 +5,9 @@ description: Explores what the user does not know yet about a fuzzy idea, a plan
 
 # Brainstorm
 
-If the `simple-english` skill is available, follow it for everything you write for the user, except the questions and their reasons. Those follow [How to write a question](#how-to-write-a-question).
+If the `simple-english` skill is available, follow it for everything you write for the user. The questions and their reasons follow [How to structure a question](#how-to-structure-a-question).
 
-The goal of a brainstorm is to explore what the user does not know yet. The user walks in with a fuzzy idea, and walks out with a map of what is open: what needs deciding, what needs finding out, and what needs designing. The brainstorm does not answer the questions. It makes sure that nobody is surprised later by a question that nobody asked.
+The goal of a brainstorm is to explore what the user does not know yet. The user walks in with a fuzzy idea, and walks out with a map of what is open: what needs deciding, what needs finding out, and what needs designing. The brainstorm asks, and the work that comes next answers. Its value is that every question is on the table early.
 
 Some frameworks have a smaller goal: 5 whys ends in a cause, and six thinking hats ends in a recommendation.
 
@@ -18,11 +18,11 @@ Some frameworks have a smaller goal: 5 whys ends in a cause, and six thinking ha
 | `subject` | A goal, a plan, a problem, or a decision | None. Ask the user for it. |
 | `location` | Where to save the file. The user, or the skill that called this one, gives it. | The current directory |
 
-When an argument has a default, use it with no question to the user.
+When an argument has a default, use it and go on.
 
 ## Returns
 
-This skill writes one file, and changes nothing else:
+This skill writes exactly one file:
 
 | File | When | What it holds |
 |---|---|---|
@@ -42,11 +42,11 @@ The result depends on the framework:
 | Six thinking hats | The output of each hat, and a recommendation or what is still unknown |
 | [Scope research](#scope-research) | The questions, grouped by what they need: `decide`, `fact`, and `design`. Each one has its reason and the questions that it is related to. Then what is already known, with sources. |
 
-The result is not a scope, a design, or a plan. It is the input for them.
+The result is the input for a scope, a design, or a plan.
 
 ## 1. Pick the framework
 
-If the user names a framework, use it. If not, find what the user wants to do in the table. Then read the reference for that framework.
+If the user names a framework, use it. Otherwise, find what the user wants to do in the table. Then read the reference for that framework.
 
 | The user wants to | Framework | Reference |
 |---|---|---|
@@ -68,9 +68,9 @@ Done when you tell the user the framework name and why it fits, in one sentence.
 
 Do the steps in the reference. The user gives judgment and context. You give the structure and the pace. You also find the facts that you can look up yourself.
 
-When a step makes a list, such as questions, causes, or assumptions, finish the list before you judge it or answer it. Early judgment stops ideas, and the frameworks exist to prevent that.
+When a step makes a list, such as questions, causes, or assumptions, finish the list first, and judge it after. Ideas come more easily while judgment waits.
 
-**Save a draft as you go.** A user can leave at any time, and you get no turn to save after that. So create the draft when the first step has its output, and update the same file after each step. Name it `brainstorm-<topic>-draft-<yy-mm-dd>.md`. `<topic>` is a short dash-case name for the subject, and the date is the day that the draft started.
+**Save a draft as you go.** A user can leave at any time, and the draft keeps the work. So create the draft when the first step has its output, and update the same file after each step. Name it `brainstorm-<topic>-draft-<yy-mm-dd>.md`. `<topic>` is a short dash-case name for the subject, and the date is the day that the draft started.
 
 ```markdown
 # Brainstorm: <subject>
@@ -90,7 +90,7 @@ Done when each step in the reference has its output, and the draft holds all of 
 
 > Before you ask anything, get oriented. Work out what this problem touches, and what is already known about things like it: what they do, what they need before they start, how they work, how they are operated, how they break, how they change over time, and what is left to do when they end. Let that shape your questions. Don't ask what you could have known.
 
-This is a steer, not a recipe: you choose how to get oriented. People bring their experience to a brainstorm. An agent has much of that knowledge too, but a short brief does not make it use it.
+This is a steer: you choose how to get oriented. People bring their experience to a brainstorm. You have much of that knowledge too, so bring it, also when the brief is short.
 
 Research needs questions from more than one side, so three frameworks make questions:
 
@@ -101,18 +101,18 @@ Research needs questions from more than one side, so three frameworks make quest
 | Assumption mapping | What do we believe with no proof? |
 
 1. **Get the context first.** Ask the user for the goal, the limits, and what they know already. Write it as a short brief.
-2. **Get oriented,** as the steer says. Write what you find in the draft, under `## What is already known`. Write only facts, each with its source, on every part of the steer. For "what they do", list the plain parts too. The parts that break get all the attention, and a plain part that is not in your notes never becomes a question.
-3. **Do the three frameworks, one after the other.** Start each one from the brief and the facts, not from the lists before it, because a list that starts from another list repeats it in other words. Write the result of each one as questions. Where a framework found a reason to care, such as a cause of failure or a belief with no proof, write it next to the question.
+2. **Get oriented,** as the steer says. Write what you find in the draft, under `## What is already known`. Write facts, each with its source, on every part of the steer. For "what they do", list all of it, the plain parts too: what is in your notes becomes a question.
+3. **Do the three frameworks, one after the other.** Start each one fresh, from the brief and the facts, so that each one brings its own angle. Write the result of each one as questions. Where a framework found a reason to care, such as a cause of failure or a belief with no proof, write it next to the question.
 4. **Tag each question,** and note which questions are coupled. See [The tags](#the-tags).
 5. **Group the questions by tag** for the result. See [The form of the result](#the-form-of-the-result).
 
-Do not merge the questions. You can reword one to make it clearer, but it must still ask the same thing. Two questions about one topic can ask different things. "How can the import fail?" asks for the causes, and "What do we do when the import fails?" asks for the response. A merge keeps one and loses the other. Link them instead.
+Keep every question, and link the ones that touch the same topic. When you reword one to make it clearer, keep what it asks. Two questions about one topic can ask different things. "How can the import fail?" asks for the causes, and "What do we do when the import fails?" asks for the response. Both stay.
 
 Done when each question has a tag, the coupled questions point to each other, and the file has the questions and what is already known.
 
 #### The tags
 
-Sort the questions by what they need, not by who found them. Is there an answer to find, a choice to make, or something to work out?
+Sort the questions by what they need. Is there an answer to find, a choice to make, or something to work out?
 
 | Tag | What it needs | Who takes it next |
 |---|---|---|
@@ -120,49 +120,53 @@ Sort the questions by what they need, not by who found them. Is there an answer 
 | `decide` | A choice that only the user can make | An interview with the user |
 | `design` | A way to build it. The options are technical. | The design work |
 
-When the answer to one question can change the answer to another, write "Related to" on both. The same topic is not enough: a link to everything shows nothing. Do not put them in an order: decisions and designs change each other, and the order is a judgment for the work that comes next.
+When the answer to one question can change the answer to another, write "Related to" on both. Keep the links for these cases, so that each link means something. Decisions and designs change each other, so the work that comes next chooses the order and the answers.
 
-Do not answer the questions here.
+#### How to structure a question
 
-#### How to write a question
+Say each question the way an experienced colleague would say it out loud, in normal, natural language. The reader knows only the brief, so use the words that people in the field use. Each question has these parts, in this order:
 
-Write each question the way an experienced colleague would say it out loud. A question that is short but unclear costs the user more time than a longer one. A limited vocabulary can press the meaning out, so use normal, natural language here.
+1. **The situation:** the real case where the question comes up.
+2. **The ask:** one definite thing. The tag decides its shape:
+   - `decide`: the options that the user chooses between.
+   - `fact`: the thing to find out or to measure.
+   - `design`: the result that the design must reach.
+3. **Why it matters:** what happens in practice, and to whom.
 
-- **It makes sense on its own.** The reader knows the brief, and nothing of your notes. Use the words that people in the field use. If you made up a word for something, say the thing itself.
-- **It asks for something definite.** For a `decide`, the user can see what they choose between. If you cannot think of two different answers, the question is still too vague: ask about a real case.
-- **The reason says what happens in practice.** Not "each one adds its own rules", but what goes wrong, and for whom.
+For example:
 
-| Unclear | Clear |
-|---|---|
-| Which cancels does the shop support? | Can a customer cancel an order after it has shipped, or only before? |
-| What must the shop do before we call it useful? | Which real purchase must work from start to finish before we open the shop? |
-| Why it matters: each cancel has its own rules. | Why it matters: after shipping, someone has to pay for the return, and the stock count is wrong until the parcel is back. |
+- `decide` When an order has already shipped, can the customer still cancel it, or do they have to send it back?
+  - Why it matters: after shipping, someone has to pay for the return, and the stock count is wrong until the parcel is back.
+- `fact` In a normal month, how many customers cancel after they paid?
+  - Why it matters: for five a month, one person can do it by hand. For five hundred, it needs a button.
+- `design` When the payment service is down, how does the customer still get the money back?
+  - Why it matters: the customer sees "cancelled", waits for the money, and calls support.
 
-Before you finish, read each question again as someone who sees only that question. Rewrite each one that makes you stop.
+Before you finish, read each question again as someone who sees only that question, and reword it until it is clear at the first reading.
 
 #### The form of the result
 
-The reader needs to know what a question asks for, and not which framework found it. So the result has no name of a framework and no part of its method. Each question is one time in the file, and the lists of the frameworks are not in it.
+The reader needs to know what a question asks for. So the result holds the questions, what is already known, and the brief. Each question is in the file one time.
 
 Use this form exactly, because another skill can read the file:
 
 ```markdown
 ## Decide
 
-- **Q1** `decide` May a customer cancel an order that is paid?
-  - Why it matters: the customer can change their mind before the order ships.
+- **Q1** `decide` When an order has already shipped, can the customer still cancel it, or do they have to send it back?
+  - Why it matters: after shipping, someone has to pay for the return.
   - Related to: Q3
 
 ## Fact
 
-- **Q2** `fact` How many orders does a customer cancel in a month?
-  - Why it matters: a rare case can stay a manual step.
+- **Q2** `fact` In a normal month, how many customers cancel after they paid?
+  - Why it matters: for five a month, one person can do it by hand.
   - Find it in: the order data of the user
 
 ## Design
 
-- **Q3** `design` How does a cancel give the money back?
-  - Why it matters: the payment service can be down, and then the customer never gets the money.
+- **Q3** `design` When the payment service is down, how does the customer still get the money back?
+  - Why it matters: the customer sees "cancelled", waits for the money, and calls support.
   - Related to: Q1
 
 ## What is already known
@@ -170,7 +174,7 @@ Use this form exactly, because another skill can read the file:
 ## Brief
 ```
 
-Number the questions Q1, Q2, Q3, and so on, through the whole file. Leave out a line that has nothing to say.
+Number the questions Q1, Q2, Q3, and so on, through the whole file. Write a line only when it says something.
 
 ## 3. Give the result to the user
 
@@ -178,6 +182,6 @@ Give the result in the form that [Returns](#returns) shows for the framework.
 
 Then finish the file. Put the result at the top, under `## Result`, and remove the "Next step" line. Rename the draft to `brainstorm-<topic>.md`. If a file with that name exists, ask the user before you replace it.
 
-If you cannot write files in this session, give the full text in the conversation, and say that it is not saved.
+If the session has read-only files, give the full text in the conversation, and say that the conversation is its only copy.
 
 Done when the user has the result, and knows where the file is.
