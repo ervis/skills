@@ -40,7 +40,7 @@ The result depends on the framework:
 | Assumption mapping | A table of assumptions, with a test or a question for each important one that has little evidence |
 | 5 whys | A chain or a tree of causes, with a fix for each root cause |
 | Six thinking hats | The output of each hat, and a recommendation or what is still unknown |
-| [Scope research](#scope-research) | The full list of questions, each with a tag (`fact`, `decide`, or `design`) and the questions that it is related to, and what is already known, with sources |
+| [Scope research](#scope-research) | The questions of each of the three frameworks, each with a tag (`fact`, `decide`, or `design`), its reason, and the questions that it is related to. Then what is already known, with sources. |
 
 The result is not a scope, a design, or a plan. It is the input for them.
 
@@ -60,7 +60,7 @@ If the user names a framework, use it. If not, find what the user wants to do in
 
 If two frameworks fit, pick one, and name the other as a possible next step. If none fits, ask the user what the result must help them do, then pick again.
 
-To scope research, use four frameworks. See [Scope research](#scope-research).
+To scope research, use three frameworks. See [Scope research](#scope-research).
 
 Done when you tell the user the framework name and why it fits, in one sentence.
 
@@ -92,7 +92,7 @@ Done when each step in the reference has its output, and the draft holds all of 
 
 This is a steer, not a recipe: you choose how to get oriented. People bring their experience to a brainstorm. An agent has much of that knowledge too, but a short brief does not make it use it.
 
-Research needs questions from more than one side, so three frameworks make questions, and QFT improves them:
+Research needs questions from more than one side, so three frameworks make questions:
 
 | Framework | The questions that it makes |
 |---|---|
@@ -102,12 +102,14 @@ Research needs questions from more than one side, so three frameworks make quest
 
 1. **Get the context first.** Ask the user for the goal, the limits, and what they know already. Write it as a short brief.
 2. **Get oriented,** as the steer says. Write what you find in the draft, under `## What is already known`. Write only facts, each with its source: the tools that exist, the usual designs, and how they fail.
-3. **Do the three frameworks, one after the other.** Start each one from the brief and the facts, not from the lists before it, because a list that starts from another list repeats it in other words. Write the result of each one as questions.
-4. **Merge the lists.** Join the questions that ask the same thing. Save the merged list in the draft.
-5. **Improve the list with QFT.** Use the merged list as its list of questions. Start at the step that marks the questions, and stop before the step that chooses the best three. A fixed number cuts questions that matter.
-6. **Tag each question,** and note which questions are coupled. See [The tags](#the-tags). Keep the full list.
+3. **Do the three frameworks, one after the other.** Start each one from the brief and the facts, not from the lists before it, because a list that starts from another list repeats it in other words. Write the result of each one as questions. Where a framework found a reason to care, such as a cause of failure or a belief with no proof, write it next to the question.
+4. **Tag each question,** in the list where it was made, and note which questions are coupled. See [The tags](#the-tags).
 
-Done when each question has a tag, the coupled questions point to each other, and the file has the full list and what is already known.
+Keep the three lists apart, and do not merge or reword the questions. Two questions about one topic can ask different things. "How can the import fail?" asks for the causes, and "What do we do when the import fails?" asks for the response. A merge keeps one and loses the other. Link them instead.
+
+Each question is one time in the file. The three lists are the result, so do not repeat them as the output of the steps.
+
+Done when each question has a tag, the coupled questions point to each other, and the file has the three lists and what is already known.
 
 #### The tags
 
@@ -122,8 +124,9 @@ Sort the questions by what they need, not by who found them. Is there an answer 
 When the answer to one question can change the answer to another, write "Related to" on both. The same topic is not enough: a link to everything shows nothing. Do not put them in an order: decisions and designs change each other, and the order is a judgment for the work that comes next.
 
 ```markdown
-- **Q4** `decide` May a customer cancel an order that is paid? Related to: Q9
-- **Q9** `design` How does a cancel give the money back? Related to: Q4
+- **S4** `decide` May a customer cancel an order that is paid? Related to: P2
+- **P2** `design` How does a cancel give the money back? Related to: S4
+  - Why it matters: the payment service can be down, and then the customer never gets the money.
 ```
 
 Do not answer the questions here.
