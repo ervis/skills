@@ -5,7 +5,7 @@ description: Explores what the user does not know yet about a fuzzy idea, a plan
 
 # Brainstorm
 
-If the `simple-english` skill is available, follow it for everything you write for the user.
+If the `simple-english` skill is available, follow it for everything you write for the user, except the questions and their reasons. Those follow [How to write a question](#how-to-write-a-question).
 
 The goal of a brainstorm is to explore what the user does not know yet. The user walks in with a fuzzy idea, and walks out with a map of what is open: what needs deciding, what needs finding out, and what needs designing. The brainstorm does not answer the questions. It makes sure that nobody is surprised later by a question that nobody asked.
 
@@ -106,7 +106,7 @@ Research needs questions from more than one side, so three frameworks make quest
 4. **Tag each question,** and note which questions are coupled. See [The tags](#the-tags).
 5. **Group the questions by tag** for the result. See [The form of the result](#the-form-of-the-result).
 
-Do not merge or reword the questions. Two questions about one topic can ask different things. "How can the import fail?" asks for the causes, and "What do we do when the import fails?" asks for the response. A merge keeps one and loses the other. Link them instead.
+Do not merge the questions. You can reword one to make it clearer, but it must still ask the same thing. Two questions about one topic can ask different things. "How can the import fail?" asks for the causes, and "What do we do when the import fails?" asks for the response. A merge keeps one and loses the other. Link them instead.
 
 Done when each question has a tag, the coupled questions point to each other, and the file has the questions and what is already known.
 
@@ -123,6 +123,22 @@ Sort the questions by what they need, not by who found them. Is there an answer 
 When the answer to one question can change the answer to another, write "Related to" on both. The same topic is not enough: a link to everything shows nothing. Do not put them in an order: decisions and designs change each other, and the order is a judgment for the work that comes next.
 
 Do not answer the questions here.
+
+#### How to write a question
+
+Write each question the way an experienced colleague would say it out loud. A question that is short but unclear costs the user more time than a longer one. A limited vocabulary can press the meaning out, so use normal, natural language here.
+
+- **It makes sense on its own.** The reader knows the brief, and nothing of your notes. Use the words that people in the field use. If you made up a word for something, say the thing itself.
+- **It asks for something definite.** For a `decide`, the user can see what they choose between. If you cannot think of two different answers, the question is still too vague: ask about a real case.
+- **The reason says what happens in practice.** Not "each one adds its own rules", but what goes wrong, and for whom.
+
+| Unclear | Clear |
+|---|---|
+| Which cancels does the shop support? | Can a customer cancel an order after it has shipped, or only before? |
+| What must the shop do before we call it useful? | Which real purchase must work from start to finish before we open the shop? |
+| Why it matters: each cancel has its own rules. | Why it matters: after shipping, someone has to pay for the return, and the stock count is wrong until the parcel is back. |
+
+Before you finish, read each question again as someone who sees only that question. Rewrite each one that makes you stop.
 
 #### The form of the result
 
