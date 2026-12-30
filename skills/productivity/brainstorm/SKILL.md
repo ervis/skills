@@ -15,6 +15,14 @@ Run a structured brainstorm with the user, with the framework that fits what the
 - **The location.** Where to save the file. Use the location that the user, or the skill that called this one, gives. If there is none, use the current directory, and do not ask.
 - **The output.** One markdown file with the result. This skill changes nothing else.
 
+## Options
+
+| Option | Values | Default | How the user sets it |
+|---|---|---|---|
+| `research` | `shared`: you do the research one time, and all the agents get it. `independent`: each agent does its own research, and sees nobody else's. | `shared` | "with independent research" |
+
+`research` applies only to [Scope research](#scope-research). `shared` costs less, and the user can check the research in the file. `independent` costs more, and keeps the angles apart, because agents that start from the same notes can end at the same questions. Use the default with no question to the user.
+
 ## 1. Pick the framework
 
 If the user names a framework, use it. If not, find what the user wants to do in the table. Then read the reference for that framework.
@@ -61,7 +69,7 @@ Done when each step in the reference has its output, and the draft holds all of 
 
 > Before you ask anything, get oriented. Work out what this problem touches, and what is already known there: the usual designs, and the usual ways they fail. Let that shape your questions. Don't ask what you could have known.
 
-This is a steer, not a recipe: how to get oriented is the choice of the agent. People bring their experience to a brainstorm. An agent has much of that knowledge too, but a short brief does not make it use it.
+This is a steer, not a recipe: whoever does the research chooses how to get oriented. People bring their experience to a brainstorm. An agent has much of that knowledge too, but a short brief does not make it use it.
 
 Research needs questions from more than one side, so three frameworks make questions, and QFT ranks them:
 
@@ -72,13 +80,16 @@ Research needs questions from more than one side, so three frameworks make quest
 | Assumption mapping | What do we believe with no proof? |
 
 1. **Get the context first.** Ask the user for the goal, the limits, and what they know already. Write it as a short brief. The agents of the next step cannot ask the user.
-2. **Run each of the three frameworks in its own fresh agent,** at the same time if the session can. An agent that sees an earlier list repeats it in other words. A fresh agent thinks from the start. Give each one only the brief, the reference of its framework, and the steer above, word for word. Ask it to do the steps alone, to stop before a step that hands off to a different framework, and to return its result as questions.
-3. **Merge the lists.** Join the questions that ask the same thing, and write next to each question which frameworks found it. A question that two frameworks found is often important. Save the merged list in the draft.
-4. **Rank with QFT, together with the user.** Use the merged list as its list of questions, and start at the step that improves them. QFT sees all the questions, so it can drop the weak ones.
+2. **Get oriented,** as the steer says. The `research` option decides who does it:
+   - `shared`: you do it one time, before the agents start. Write what you find in the draft, under `## What is already known`. Write only facts, each with its source: the tools that exist, the usual designs, and how they fail. Leave out questions and opinions, because they would pull all the agents to the same angle.
+   - `independent`: each agent does it alone. It returns its facts with its questions, and you put them under `## What is already known` after all the agents finish.
+3. **Run each of the three frameworks in its own fresh agent,** at the same time if the session can. An agent that sees an earlier list repeats it in other words. A fresh agent thinks from the start. Give each one only the brief, the reference of its framework, and the steer above, word for word. With `shared`, add the section "What is already known". Ask it to do the steps alone, to stop before a step that hands off to a different framework, and to return its result as questions.
+4. **Merge the lists.** Join the questions that ask the same thing, and write next to each question which frameworks found it. A question that two frameworks found is often important. Save the merged list in the draft.
+5. **Rank with QFT, together with the user.** Use the merged list as its list of questions, and start at the step that improves them. QFT sees all the questions, so it can choose the best three. Keep the full merged list in the file, below the best three, because a question that is not in the top three can still matter later.
 
-If the session cannot start fresh agents, do the three frameworks one after the other yourself, each from the brief and not from the earlier lists. Tell the user that you did it this way, because the lists can then repeat each other.
+If the session cannot start fresh agents, do the three frameworks one after the other yourself, each from the brief and not from the earlier lists. The research is then always `shared`. Tell the user that you did it this way, because the lists can then repeat each other.
 
-Done when the user has the best questions, each with its reason and the frameworks that found it.
+Done when the user has the best three questions, each with its reason and the frameworks that found it, and the file has the full list and what is already known.
 
 ## 3. Give the result to the user
 
