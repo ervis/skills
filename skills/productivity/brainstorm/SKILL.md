@@ -11,10 +11,17 @@ Run a structured brainstorm with the user, with the framework that fits what the
 
 ## Arguments
 
-- **The subject.** A goal, a plan, a problem, or a decision. If the user gives none, ask for it.
-- **The location.** Where to save the file. Use the location that the user, or the skill that called this one, gives. If there is none, use the current directory, and do not ask.
+| Argument | What it is | Default |
+|---|---|---|
+| `subject` | A goal, a plan, a problem, or a decision | None. Ask the user for it. |
+| `location` | Where to save the file. The user, or the skill that called this one, gives it. | The current directory |
+| `research` | `shared`: you do the research one time, and all the agents get it. `independent`: each agent does its own research, and sees nobody else's. The user sets it with "with independent research". | `shared` |
 
-## Artifacts
+When an argument has a default, use it with no question to the user.
+
+`research` applies only to [Scope research](#scope-research). `shared` costs less, and the user can check the research in the file. `independent` costs more, and keeps the angles apart, because agents that start from the same notes can end at the same questions.
+
+## Returns
 
 This skill writes one file, and changes nothing else:
 
@@ -36,14 +43,6 @@ The result depends on the framework:
 | [Scope research](#scope-research) | The three best questions, the full merged list, and what is already known, with sources |
 
 The result is not a scope, a design, or a plan. It is the input for them.
-
-## Options
-
-| Option | Values | Default | How the user sets it |
-|---|---|---|---|
-| `research` | `shared`: you do the research one time, and all the agents get it. `independent`: each agent does its own research, and sees nobody else's. | `shared` | "with independent research" |
-
-`research` applies only to [Scope research](#scope-research). `shared` costs less, and the user can check the research in the file. `independent` costs more, and keeps the angles apart, because agents that start from the same notes can end at the same questions. Use the default with no question to the user.
 
 ## 1. Pick the framework
 
@@ -102,7 +101,7 @@ Research needs questions from more than one side, so three frameworks make quest
 | Assumption mapping | What do we believe with no proof? |
 
 1. **Get the context first.** Ask the user for the goal, the limits, and what they know already. Write it as a short brief. The agents of the next step cannot ask the user.
-2. **Get oriented,** as the steer says. The `research` option decides who does it:
+2. **Get oriented,** as the steer says. The `research` argument decides who does it:
    - `shared`: you do it one time, before the agents start. Write what you find in the draft, under `## What is already known`. Write only facts, each with its source: the tools that exist, the usual designs, and how they fail. Leave out questions and opinions, because they would pull all the agents to the same angle.
    - `independent`: each agent does it alone. It returns its facts with its questions, and you put them under `## What is already known` after all the agents finish.
 3. **Run each of the three frameworks in its own fresh agent,** at the same time if the session can. An agent that sees an earlier list repeats it in other words. A fresh agent thinks from the start. Give each one only the brief, the reference of its framework, and the steer above, word for word. With `shared`, add the section "What is already known". Ask it to do the steps alone, to stop before a step that hands off to a different framework, and to return its result as questions.
@@ -115,7 +114,7 @@ Done when the user has the best three questions, each with its reason and the fr
 
 ## 3. Give the result to the user
 
-Give the result in the form that [Artifacts](#artifacts) shows for the framework.
+Give the result in the form that [Returns](#returns) shows for the framework.
 
 Then finish the file. Put the result at the top, under `## Result`, and remove the "Next step" line. Rename the draft to `brainstorm-<topic>.md`. If a file with that name exists, ask the user before you replace it.
 
