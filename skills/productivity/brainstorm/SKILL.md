@@ -59,6 +59,10 @@ Done when each step in the reference has its output, and the draft holds all of 
 
 ### Scope research
 
+> Before you ask anything, get oriented. Work out what this problem touches, and what is already known there: the usual designs, and the usual ways they fail. Let that shape your questions. Don't ask what you could have known.
+
+This is a steer, not a recipe: how to get oriented is the choice of the agent. People bring their experience to a brainstorm. An agent has much of that knowledge too, but a short brief does not make it use it.
+
 Research needs questions from more than one side, so three frameworks make questions, and QFT ranks them:
 
 | Framework | The questions that it makes |
@@ -68,7 +72,7 @@ Research needs questions from more than one side, so three frameworks make quest
 | Assumption mapping | What do we believe with no proof? |
 
 1. **Get the context first.** Ask the user for the goal, the limits, and what they know already. Write it as a short brief. The agents of the next step cannot ask the user.
-2. **Run each of the three frameworks in its own fresh agent,** at the same time if the session can. An agent that sees an earlier list repeats it in other words. A fresh agent thinks from the start. Give each one only the brief and the reference of its framework. Ask it to do the steps alone, to stop before a step that hands off to a different framework, and to return its result as questions.
+2. **Run each of the three frameworks in its own fresh agent,** at the same time if the session can. An agent that sees an earlier list repeats it in other words. A fresh agent thinks from the start. Give each one only the brief, the reference of its framework, and the steer above, word for word. Ask it to do the steps alone, to stop before a step that hands off to a different framework, and to return its result as questions.
 3. **Merge the lists.** Join the questions that ask the same thing, and write next to each question which frameworks found it. A question that two frameworks found is often important. Save the merged list in the draft.
 4. **Rank with QFT, together with the user.** Use the merged list as its list of questions, and start at the step that improves them. QFT sees all the questions, so it can drop the weak ones.
 
