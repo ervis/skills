@@ -88,7 +88,7 @@ Done when each step in the reference has its output, and the draft holds all of 
 
 ### Scope research
 
-> Before you ask anything, get oriented. Work out what this problem touches, and what is already known about things like it: what they do, what they need before they start, how they work, how they are operated, how they break, how they change over time, and what is left to do when they end. Let that shape your questions. Don't ask what you could have known.
+> Before you ask anything, get oriented. Work out what this problem touches, and what is already known about things like it: what they do, what they need before they start, how they work, how they are operated, how they break, how they change over time, and what is left to do when they end. Let that shape your questions. Ask only what the research leaves open.
 
 This is a steer: you choose how to get oriented. People bring their experience to a brainstorm. You have much of that knowledge too, so bring it, also when the brief is short.
 
