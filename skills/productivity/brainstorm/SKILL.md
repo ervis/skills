@@ -9,7 +9,7 @@ If the `simple-english` skill is available, follow it for everything you write f
 
 The goal of a brainstorm is to explore what the user does not know yet. The user walks in with a fuzzy idea, and walks out with a map of what is open: what needs deciding, what needs finding out, and what needs designing. The brainstorm does not answer the questions. It makes sure that nobody is surprised later by a question that nobody asked.
 
-Some frameworks have a smaller goal: 5 whys ends in a cause, and six thinking hats ends in a decision.
+Some frameworks have a smaller goal: 5 whys ends in a cause, and six thinking hats ends in a recommendation.
 
 ## Arguments
 
@@ -33,12 +33,13 @@ The result depends on the framework:
 
 | Framework | The result |
 |---|---|
-| Starbursting, QFT | The three best questions, each with its reason, and what they are for |
+| Starbursting | The questions, grouped by who, what, where, when, why, and how |
+| QFT | The best questions, each with its reason, and what they are for. Three, unless the user asks for more. |
 | Question burst | The questions that show the problem in a new way, and one or two next steps |
 | Pre-mortem | The causes of failure, ranked, with an action or a question for each top cause |
 | Assumption mapping | A table of assumptions, with a test or a question for each important one that has little evidence |
 | 5 whys | A chain or a tree of causes, with a fix for each root cause |
-| Six thinking hats | The output of each hat, and the decision or what is still unknown |
+| Six thinking hats | The output of each hat, and a recommendation or what is still unknown |
 | [Scope research](#scope-research) | The full list of questions, each with a tag (`fact`, `decide`, or `design`) and the questions that it is related to, and what is already known, with sources |
 
 The result is not a scope, a design, or a plan. It is the input for them.
@@ -101,7 +102,7 @@ Research needs questions from more than one side, so three frameworks make quest
 
 1. **Get the context first.** Ask the user for the goal, the limits, and what they know already. Write it as a short brief.
 2. **Get oriented,** as the steer says. Write what you find in the draft, under `## What is already known`. Write only facts, each with its source: the tools that exist, the usual designs, and how they fail.
-3. **Do the three frameworks, one after the other.** Start each one from the brief and the facts, not from the lists before it, because a list that starts from another list repeats it in other words. Stop before a step that hands off to a different framework, and write the result as questions.
+3. **Do the three frameworks, one after the other.** Start each one from the brief and the facts, not from the lists before it, because a list that starts from another list repeats it in other words. Write the result of each one as questions.
 4. **Merge the lists.** Join the questions that ask the same thing. Save the merged list in the draft.
 5. **Improve the list with QFT.** Use the merged list as its list of questions. Start at the step that marks the questions, and stop before the step that chooses the best three. A fixed number cuts questions that matter.
 6. **Tag each question,** and note which questions are coupled. See [The tags](#the-tags). Keep the full list.
