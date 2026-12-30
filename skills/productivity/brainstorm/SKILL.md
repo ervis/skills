@@ -9,7 +9,7 @@ If the `simple-english` skill is available, follow it for everything you write f
 
 Run a structured brainstorm with the user, with the framework that fits what the user wants.
 
-## Input
+## Arguments
 
 - **The subject.** A goal, a plan, a problem, or a decision. If the user gives none, ask for it.
 - **The location.** Where to save the file. Use the location that the user, or the skill that called this one, gives. If there is none, use the current directory, and do not ask.
