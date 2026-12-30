@@ -5,7 +5,7 @@ description: Explores what the user does not know yet about a fuzzy idea, a plan
 
 # Brainstorm
 
-If the `simple-english` skill is available, follow it for everything you write for the user. The questions and their reasons follow [How to structure a question](#how-to-structure-a-question).
+If the `simple-english` skill is available, follow it for everything you write for the user. It gives you the words: plain ones. For the questions, [How to structure a question](#how-to-structure-a-question) gives you the way to explain, and a clear sentence comes before a short one.
 
 The goal of a brainstorm is to explore what the user does not know yet. The user walks in with a fuzzy idea, and walks out with a map of what is open: what needs deciding, what needs finding out, and what needs designing. The brainstorm asks, and the work that comes next answers. Its value is that every question is on the table early.
 
@@ -124,7 +124,7 @@ When the answer to one question can change the answer to another, write "Related
 
 #### How to structure a question
 
-Say each question the way an experienced colleague would say it out loud, in normal, natural language. The reader knows only the brief, so use the words that people in the field use. Each question has these parts, in this order:
+Say each question the way an experienced colleague would say it out loud, in plain, natural language. The reader knows only the brief, so describe the thing in everyday words. A term that everybody in the field knows, such as "invoice" in a shop, is fine as it is. Each question has these parts, in this order:
 
 1. **The situation:** the real case where the question comes up.
 2. **The ask:** one definite thing. The tag decides its shape:
