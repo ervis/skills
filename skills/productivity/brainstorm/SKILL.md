@@ -31,14 +31,7 @@ If the user names a framework, use it. If not, find what the user wants to do in
 
 If two frameworks fit, pick one, and name the other as a possible next step. If none fits, ask the user what the result must help them do, then pick again.
 
-To scope research, use four frameworks in this sequence. They all add to one list of questions:
-
-1. Starbursting makes the first list of questions.
-2. Pre-mortem adds questions about how the work can fail.
-3. Assumption mapping adds questions about beliefs that have no proof.
-4. QFT ranks the questions and keeps the most important.
-
-QFT comes last here, also when a reference says to use it earlier, because it must rank the full list. After each framework, ask the user if they want to continue. If the user stops early, go to QFT with the list that you have.
+To scope research, use four frameworks. See [Scope research](#scope-research).
 
 Done when you tell the user the framework name and why it fits, in one sentence.
 
@@ -63,6 +56,25 @@ When a step makes a list, such as questions, causes, or assumptions, finish the 
 If the location already has a draft for the subject, ask the user if you continue it. To continue, start at its "Next step".
 
 Done when each step in the reference has its output, and the draft holds all of them.
+
+### Scope research
+
+Research needs questions from more than one side, so three frameworks make questions, and QFT ranks them:
+
+| Framework | The questions that it makes |
+|---|---|
+| Starbursting | What do we not know? |
+| Pre-mortem | How can the work fail? |
+| Assumption mapping | What do we believe with no proof? |
+
+1. **Get the context first.** Ask the user for the goal, the limits, and what they know already. Write it as a short brief. The agents of the next step cannot ask the user.
+2. **Run each of the three frameworks in its own fresh agent,** at the same time if the session can. An agent that sees an earlier list repeats it in other words. A fresh agent thinks from the start. Give each one only the brief and the reference of its framework. Ask it to do the steps alone, to stop before a step that hands off to a different framework, and to return its result as questions.
+3. **Merge the lists.** Join the questions that ask the same thing, and write next to each question which frameworks found it. A question that two frameworks found is often important. Save the merged list in the draft.
+4. **Rank with QFT, together with the user.** Use the merged list as its list of questions, and start at the step that improves them. QFT sees all the questions, so it can drop the weak ones.
+
+If the session cannot start fresh agents, do the three frameworks one after the other yourself, each from the brief and not from the earlier lists. Tell the user that you did it this way, because the lists can then repeat each other.
+
+Done when the user has the best questions, each with its reason and the frameworks that found it.
 
 ## 3. Give the result to the user
 
