@@ -28,13 +28,13 @@ Use the `skill-creator` skill for the process of creating and testing a skill: s
 
 - **Setting the goal: override.** Ask for the kind of the skill, its promise, and its contract: the inputs, the outputs, and the guarantees. For a capability, do not ask how it does its work with tools: that belongs in its providers.
 - **The draft: override.** The frontmatter has only the fields that the project allows. Bundled scripts are in the languages that the project allows.
-- **Each draft and each revision: add.** Before its test runs, do the layer steps 1 to 7 below, so that the tests run on the text that will ship.
+- **Each draft and each revision: add.** Before its test runs, do the layer steps 1 to 8 below, so that the tests run on the text that will ship.
 - **The tuned description: add.** Do layer steps 5 and 6 on the new description. Keep the phrases that a user types, as they are.
 
 **When `skill-creator` is not available,** run this short process instead:
 
 1. Write the kind, the promise, the contract, and the phrases that a user types to start the skill.
-2. Write a draft, then do the layer steps 1 to 7.
+2. Write a draft, then do the layer steps 1 to 8.
 3. Write two or three realistic prompts. Run each one with the skill. If the session can start a fresh agent, run each one without the skill too, and compare the results.
 4. Revise, do the layer steps again, and run the prompts again, until each result keeps the promise.
 
@@ -93,6 +93,14 @@ Verify the rules of the project for skills. Common ones:
 Run the project's skill check, if it has one.
 
 Done when each rule holds, and the skill check passes.
+
+### 8. Do a cold read
+
+Read the skill as a reader who has only its files and the request of the user. Such a reader was away when the skill was written, so everything that the reader needs is in the files. For each instruction, say what this reader does next. Where the reader has to guess, write the missing part into the skill. Replace a name or an idea that comes from the conversation with a common word, or explain it in the files.
+
+If the session can start a fresh agent, let it do the read: give it the folder of the skill and one realistic request, and ask what it would do and where it has to guess.
+
+Done when the reader can act on each instruction from the files alone.
 
 Through all the steps, keep what the skill promises and when it starts. If a fix needs a change to the promise, ask the user.
 
