@@ -6,19 +6,11 @@ The change gives each new piece of state one owner, and uses one way to do each 
 
 With one owner, a rule about the data lives in one place, and a change to the rule is one change. With two writers, each one has to know the rules, and they drift apart.
 
-## How to apply it
+## What to reach
 
-- For each new piece of state, name its owner: the one part that accepts or refuses a change to it, and makes the change.
-- Let every other part ask the owner.
-- Give each part one job that fits in one sentence.
-- Keep together the things that change for the same reason.
-- When the system already does a task in more than one way, use one of those ways.
-
-## How to check it
-
-- Each new piece of state has exactly one part that writes it.
-- A likely future change to a rule lands in one place.
-- The change adds no second way to do a task.
+- **Each new piece of state has one owner:** the one part that accepts or refuses a change to it, and makes the change. Every other part asks the owner.
+- **A future change to a rule lands in one place.** Things that change for the same reason are together, and you can say the job of each part in one sentence.
+- **The change uses one way to do each task.** When the system already has several, the design picks one of them.
 
 ## Example
 

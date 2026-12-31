@@ -6,19 +6,11 @@ Design for failure. Prevent what you can, and when something fails, make it visi
 
 Each call to another system, each write, and each long job fails one day. The design decides whether that day is a small delay or damaged data.
 
-## How to apply it
+## What to reach
 
-- Go through the flow step by step. At each step, ask what happens if it fails, is slow, or runs twice.
-- Prevent: validate early, set time limits, and make a repeated step safe.
-- React: retry, undo, or stop, and say which one.
-- Say what state the system is in after the failure, and how it gets back to normal.
-- Say who sees the failure, and where.
-
-## How to check it
-
-- Each step that can fail has a reaction.
-- A crash between any two steps leaves data that is correct, or that the system repairs.
-- Each failure reaches a person or a process that acts on it.
+- **You know every way that this flow can break,** and the design prevents the ones that it can.
+- **For each of the others, the system ends in a correct state.** This holds also when it stops between any two steps. The design says how it gets back to normal, and whether that needs a person.
+- **Someone who can act learns about each failure,** before the users have to report it.
 
 ## Example
 

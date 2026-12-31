@@ -6,17 +6,11 @@ When you disagree with an existing pattern, follow it, and say what you would do
 
 A pattern that looks wrong can have a reason that the code does not show. If it is really wrong, the person responsible can change it everywhere. One different part makes the system harder to understand, and leaves the old pattern in place.
 
-## How to apply it
+## What to reach
 
-- Look for the reason first, in the history and the documentation.
-- Design with the existing pattern.
-- Under **Open**, write what you would do differently, what the current pattern costs, and what it takes to move the whole system.
-- When the pattern breaks correctness or security for this change, that is a problem to fix. See [Fix it now or give it its own task](fix-it-now-or-give-it-its-own-task.md).
-
-## How to check it
-
-- The design follows the pattern.
-- The flag has a cost and a proposal, so that a person can decide from it.
+- **You looked for the reason behind the pattern,** in the history and the documentation, before you called it wrong.
+- **The design follows the pattern.** When the pattern breaks correctness or security for this change, it is a problem to fix. See [Fix it now or give it its own task](fix-it-now-or-give-it-its-own-task.md).
+- **The person responsible can decide from your note.** It is under **Open**, and says what you would do, what the pattern costs today, and what it takes to move the whole system.
 
 ## Example
 

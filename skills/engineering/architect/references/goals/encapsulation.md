@@ -6,17 +6,11 @@ Callers need to know as little as possible, so the code behind the call can chan
 
 Everything that a caller knows is something that you cannot change alone. A small surface keeps later changes small.
 
-## How to apply it
+## What to reach
 
-- Design the call from the side of the caller: what it wants, in its own words.
-- Keep the storage, the order of steps, and the names of other systems behind the call.
-- Return what the caller needs, and nothing that shows how it was made.
-- Describe each part as a closed box, with the ten words below. Use the words that matter for the part.
-
-## How to check it
-
-- A caller can use the part from its description alone.
-- You can name one change inside the part, such as a different storage, that no caller notices.
+- **A caller can use the part from its description alone.** The call is in the words of the caller, and it returns what the caller needs.
+- **The inside can change, and no caller notices.** Test this in your mind with a real change, such as a different storage or a different partner.
+- **Each new part is clear as a closed box.** The ten words below help you to describe it. Use the ones that matter for the part.
 
 ## Example
 

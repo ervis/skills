@@ -6,17 +6,11 @@ When you change how something behaves, find every place it lives and change them
 
 The same rule often lives in several places. If one of them changes, the system gives two answers to the same question, and each one looks right alone.
 
-## How to apply it
+## What to reach
 
-- Search for the rule by its meaning, and not only by its name. Copies often have different names.
-- Look in the code, the database, the scheduled jobs, the reports, the documentation, and the other systems that have a copy.
-- List each place, and what changes there.
-- When a place belongs to someone else, name it under **Ready first** or **Open**.
-
-## How to check it
-
-- The design has the full list of places, and how you searched.
-- At the end, one question gets one answer everywhere.
+- **The system gives one answer to each question.** After the change, every place that holds the rule holds the new one.
+- **You found the places by what they mean, and not only by their name.** A copy of a rule often has a different name, or lives in the data, a report, or another system. Keep looking until a new search finds no new place.
+- **Each place has someone who changes it.** When it belongs to someone else, the design says so under **Ready first** or **Open**.
 
 ## Example
 

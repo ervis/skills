@@ -6,18 +6,11 @@ When a small cleanup makes the change easier, do the cleanup first, as a separat
 
 A cleanup and a new behavior in one step hide each other. Apart, each one is easy to check: the first changes nothing that a user sees, and the second is small. The idea comes from Kent Beck: make the change easy, then make the easy change.
 
-## How to apply it
+## What to reach
 
-- Ask what would make this change easy, such as a function that is split, or a rule that is moved to one place.
-- Keep the cleanup to what this change needs.
-- Make it a separate step, with the existing tests passing before and after.
-- When the code has no tests, add tests for the current behavior first.
-- Compare the cost: when the cleanup is bigger than the change, propose it as its own task.
-
-## How to check it
-
-- The cleanup step changes no behavior.
-- The step after it is clearly smaller because of it.
+- **The change became easy.** After the cleanup, the step that adds the new behavior is clearly smaller.
+- **The cleanup changes nothing that a user can see,** and something proves it. When the code has no tests, the proof comes first.
+- **The cleanup is as big as this change needs.** When it costs more than it saves here, it is a task of its own.
 
 ## Example
 

@@ -34,7 +34,7 @@ Keep each section as short as the change allows: a change in one file fits on on
 
 ## Goals
 
-These always apply, and every design meets all of them. Each line is the rule. Open its file when you are not sure how to meet the goal, or how to check it.
+These always apply, and every design meets all of them. Each line is the rule. Its file says why it matters and what to reach. Open it when you are not sure that the design meets the goal.
 
 - **[Correctness first](references/goals/correctness-first.md).** The design gives the correct result in every case that can happen.
 - **[Security](references/goals/security.md).** Each user and each part of the system can reach only what they need, and private data is protected everywhere it goes.

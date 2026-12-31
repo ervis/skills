@@ -6,19 +6,11 @@ Each user and each part of the system can reach only what they need, and private
 
 A ticket seldom mentions security, so the design has to raise it. Access that is too wide stays invisible until someone uses it.
 
-## How to apply it
+## What to reach
 
-- For each request, say who can make it, and where the system checks that.
-- Check the right to this one record, and not only that the user is signed in.
-- Treat data from outside as untrusted until the system validates it.
-- Follow private data through the whole flow: storage, logs, messages, exports, backups, and other companies.
-- Give each part the smallest rights that let it work.
-
-## How to check it
-
-- Each new entry point names its access check.
-- Each place that holds private data is listed, with its protection and how long the data stays.
-- Secrets live where the system keeps its secrets.
+- **Everyone reaches only what they need.** The design says who can make each request, who can see each record, and which part enforces it. This covers people, other systems, and the parts of this system.
+- **Private data is protected from its first step to its last.** You followed it everywhere it goes, including the places where nobody looks for it, such as logs and backups.
+- **You looked at the design as someone who wants to misuse it,** and the design has an answer for each way in that you found.
 
 ## Example
 

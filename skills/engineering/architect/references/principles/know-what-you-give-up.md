@@ -6,19 +6,11 @@ When there is more than one way to design the change, look at every option that 
 
 Each design gives something up. When the design says what, the person responsible can agree or disagree with the real choice. A cost that nobody named is paid later, as a surprise.
 
-## How to apply it
+## What to reach
 
-- Look for options that differ in what they give up. Two versions of the same idea are one option.
-- Include the smallest change to what exists today.
-- Drop each option that breaks a goal, with the goal that it breaks.
-- Compare the rest by cost: the work to build, the work to run, and how hard it is to change later. Complexity is a cost here, so [Keep it simple](../goals/keep-it-simple.md) decides at this point, and drops no option before it.
-- Choose one. Say what it gives up, and what would make a different option the right one.
-
-## How to check it
-
-- Each option is one that a reasonable person could choose.
-- The choice names its own cost, and not only its benefits.
-- The reader can tell which new fact would change the choice.
+- **You saw the real choices.** Each option gives up something different, and a reasonable person could choose it. The smallest change to what exists today is one of them.
+- **The choice names its own cost:** the work to build it, the work to run it, how complex it is, and how hard it is to change later.
+- **The reader can disagree with you from the text alone.** It says which new fact would make a different option the right one.
 
 ## Example
 

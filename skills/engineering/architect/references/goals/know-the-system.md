@@ -6,19 +6,11 @@ Find how the system solves similar problems today. Trace everything that the cha
 
 The most expensive surprises are the places that nobody knew about: a report that reads the same table, or a job that depends on the old value.
 
-## How to apply it
+## What to reach
 
-- Find the nearest similar feature, and read it from the request to the storage.
-- Follow the code in both directions: what calls the changed part, and what it calls.
-- Follow the data: everything that reads or writes the same tables, files, messages, and caches, also outside this codebase.
-- Look at history when a choice looks strange. The commit often says why.
-- Use research that exists already, and verify the claims that the design depends on.
-
-## How to check it
-
-- Each affected place is listed, with what changes there, or why nothing changes.
-- The list includes readers of the data, and not only callers of the code.
-- Each claim has a location that you read.
+- **You know how the system does something similar today,** from the request to the storage, and why it does it that way.
+- **You found everything that the change can affect.** This covers what calls the code and what reads the data, also outside this codebase. Keep following the links until a new search finds no new place.
+- **Each claim that the design depends on is one that you verified** in the code or the data. This holds also for claims that came from someone else's research.
 
 ## Example
 

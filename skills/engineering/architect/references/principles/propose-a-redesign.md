@@ -6,19 +6,12 @@ When the same workaround is needed again and again, propose a design that makes 
 
 One workaround is a cheap answer to a rare case. The same one in many places says that the design no longer fits the problem, and each new change pays for that.
 
-## How to apply it
+## What to reach
 
-- Count the workarounds, and give their locations.
-- Ask what the first design would be, if the needs of today were known at the start.
-- Describe the path from today to that design, in small steps that each leave the system working.
-- Compare the two costs: to keep the workarounds, and to move. Use words that a manager can weigh: errors, hours, and delays.
-- Put the proposal under **Open**. Design the change so that it works with the system of today.
-
-## How to check it
-
-- The proposal shows the repeated workaround, with its locations.
-- Someone can pay for the first step alone, and get value from it.
-- The change works also if the proposal is refused.
+- **The pattern of workarounds is visible.** The proposal shows where they are, and which need the current design does not meet.
+- **There is a path from today to the better design,** in steps that each leave the system working. The first step gives value alone.
+- **A manager can weigh it.** The proposal compares the cost to stay and the cost to move, in errors, hours, and delays.
+- **The change works also if the answer is no.** The proposal is under **Open**, and the design works with the system of today.
 
 ## Example
 

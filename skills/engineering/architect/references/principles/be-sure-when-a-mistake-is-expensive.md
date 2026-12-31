@@ -6,19 +6,12 @@ When a change is risky to run, hard to undo, or needs extra coordination, prove 
 
 Most choices are cheap to change later, so decide them fast. A few are not: the shape of stored data, a contract that others use, a deletion, or a long operation on a busy system. Spend your care there.
 
-## How to apply it
+## What to reach
 
-- Go through the design, and mark each choice that is expensive to get wrong.
-- Say what makes it expensive, and how to undo it. If it cannot be undone, say so.
-- Plan a proof with a real size, a real load, and real kinds of data, before the real run.
-- Look for a version that is easier to undo, such as a switch, or a copy that you keep for a time.
-- Write the question for the person responsible, with your recommendation and what the proof has to show.
-
-## How to check it
-
-- Each expensive choice is marked, with its proof and its way back.
-- Each one is under **Open**, for the person responsible.
-- The proof uses conditions that can show the problem.
+- **You found each choice that is expensive to get wrong,** and the design says what makes it expensive. The rest you decide fast.
+- **Each one has a proof that could show you wrong,** with the size, the load, and the kinds of data of the real system.
+- **Each one has a way back,** or the design says plainly that there is none. When a version exists that is easier to undo, you considered it.
+- **The person responsible can decide.** The question is under **Open**, with your recommendation and what the proof has to show.
 
 ## Example
 
