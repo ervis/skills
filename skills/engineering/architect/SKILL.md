@@ -23,7 +23,7 @@ One file, `architecture-<topic>.md`, where the topic is two to four words that n
 
 1. **Problem:** what the change solves, why it matters, and what is out of scope.
 2. **Today and after:** how the system works today, and what changes. Give the source of each claim about today: the location in the code or the data, or the page or command that showed it.
-3. **Design:** each new or changed part, what it is responsible for, and how a request flows through the parts, also when a step fails.
+3. **Design:** each new or changed part, what it is responsible for, and how a request flows through the parts, also when a step fails. [Encapsulation](references/goals/encapsulation.md) has ten words that describe a part.
 4. **Options:** the options that you compared, the choice, and what it gives up.
 5. **Steps:** the order of the build, and how to test each step.
 6. **In production:** how to see that the change works and solves the problem.
