@@ -5,8 +5,6 @@ description: Turns a problem and the known facts into one design that fits the e
 
 # Architect
 
-If the `simple-english` skill is available, follow it for everything you write for the user.
-
 Turn a problem and the known facts into one design that fits the existing system and is ready to build. The design stays above the code: the parts, what each one is responsible for, and how a request flows through them. Names of parts, commands, tables, and fields belong in it. The code inside them is for the builder. The goals and the principles below guide your thinking. Choose your own steps.
 
 ## Arguments
