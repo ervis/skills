@@ -12,7 +12,7 @@ Tests show that the change works before the release. Only production shows that 
 - **The flow:** you can see the whole of it, from the first request to the last step, and notice when it gets slow or stops.
 - **The result:** one number shows that the problem is solved, and you know its value from before the change.
 - **The cause:** a person who never saw the design can find out from the telemetry what happened to one request, and why. Private data stays out of it.
-- **It fits the place where the change is used.** For a program that runs on the computer of the user, the telemetry is its output, its exit code, and a report that the user can send.
+- **It fits the place where the change is used.** Some programs run on the computer of the user. Their telemetry is the output, the exit code, and a report that the user can send.
 
 ## Example
 

@@ -14,4 +14,4 @@ Each call to another system, each write, and each long job fails one day. The de
 
 ## Example
 
-The system saves an order and then sends an email. The email service is down. The order stays saved, the email waits in a queue and is retried, and after the last retry it appears in a list that support reads.
+The system saves an order and then sends an email. The email service is down. The order stays saved, and the email waits in a queue for a retry. After the last retry, it appears in a list that support reads.
