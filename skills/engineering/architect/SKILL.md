@@ -5,7 +5,7 @@ description: Turns a problem and the known facts into one design that fits the e
 
 # Architect
 
-Turn a problem and the known facts into one design that fits the existing system and is ready to build. The design stays above the code: the parts, what each one is responsible for, and how a request flows through them. Names of parts, commands, tables, and fields belong in it. The code inside them is for the builder. The goals and the principles below guide your thinking. Read the file of each one before you start the design, so that you have all of them in view. Then choose your own steps.
+Turn a problem and the known facts into one design that fits the existing system and is ready to build. The design stays above the code: the parts, what each one is responsible for, and how a request flows through them. Names of parts, commands, tables, and fields belong in it. The code inside them is for the builder. The goals and the practices below guide your thinking. Read the file of each one before you start the design, so that you have all of them in view. Then choose your own steps.
 
 ## Arguments
 
@@ -48,17 +48,17 @@ These always apply, and every design meets all of them. Each line is the rule, a
 - **[Make it testable](references/goals/make-it-testable.md).** Design each step of the change so it can be tested, and the system keeps working after every step.
 - **[Make it observable](references/goals/make-it-observable.md).** Plan how you will see in production that the data stays consistent, that the whole flow runs smoothly, and that the change solves the problem, with a number that shows it. When something goes wrong, the system's telemetry, such as logs, metrics and traces, shows the person who supports it what happened and why.
 
-## Principles
+## Practices
 
 Each one applies when its situation comes up. You know the files already, so you can see the situation when it comes.
 
-- **[Know what you give up](references/principles/know-what-you-give-up.md).** When there is more than one way to design the change, look at every option that makes a different trade-off. Drop the ones that break a goal, and say why in one line. Compare the rest by what each one costs, choose one, and explain the choice.
-- **[Be sure when a mistake is expensive](references/principles/be-sure-when-a-mistake-is-expensive.md).** When a change is risky to run, hard to undo, or needs extra coordination, prove it first under conditions like the real ones, and ask the person responsible for the code before you make it.
-- **[Keep the system consistent](references/principles/keep-the-system-consistent.md).** When you change how something behaves, find every place it lives and change them all.
-- **[Fix it now or give it its own task](references/principles/fix-it-now-or-give-it-its-own-task.md).** When you find a problem that is already in the system, fix it now if your change can only be correct with that fix. Otherwise, design around it and propose a separate task for it, with what the problem costs.
-- **[Tidy first](references/principles/tidy-first.md).** When a small cleanup makes the change easier, do the cleanup first, as a separate step that keeps the behavior the same. Then make the change.
-- **[Flag what you disagree with](references/principles/flag-what-you-disagree-with.md).** When you disagree with an existing pattern, follow it, and say what you would do differently and why, so the person responsible for the code can decide.
-- **[Propose a redesign](references/principles/propose-a-redesign.md).** When the same workaround is needed again and again, propose a design that makes it unnecessary.
+- **[Know what you give up](references/practices/know-what-you-give-up.md).** When there is more than one way to design the change, look at every option that makes a different trade-off. Drop the ones that break a goal, and say why in one line. Compare the rest by what each one costs, choose one, and explain the choice.
+- **[Be sure when a mistake is expensive](references/practices/be-sure-when-a-mistake-is-expensive.md).** When a change is risky to run, hard to undo, or needs extra coordination, prove it first under conditions like the real ones, and ask the person responsible for the code before you make it.
+- **[Keep the system consistent](references/practices/keep-the-system-consistent.md).** When you change how something behaves, find every place it lives and change them all.
+- **[Fix it now or give it its own task](references/practices/fix-it-now-or-give-it-its-own-task.md).** When you find a problem that is already in the system, fix it now if your change can only be correct with that fix. Otherwise, design around it and propose a separate task for it, with what the problem costs.
+- **[Tidy first](references/practices/tidy-first.md).** When a small cleanup makes the change easier, do the cleanup first, as a separate step that keeps the behavior the same. Then make the change.
+- **[Flag what you disagree with](references/practices/flag-what-you-disagree-with.md).** When you disagree with an existing pattern, follow it, and say what you would do differently and why, so the person responsible for the code can decide.
+- **[Propose a redesign](references/practices/propose-a-redesign.md).** When the same workaround is needed again and again, propose a design that makes it unnecessary.
 
 ## Facts
 
