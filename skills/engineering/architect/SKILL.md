@@ -5,7 +5,7 @@ description: Turns a problem and the known facts into one design that fits the e
 
 # Architect
 
-Turn a problem and the known facts into one design that fits the existing system and is ready to build. The design stays above the code: the parts, what each one is responsible for, and how a request flows through them. Names of parts, commands, tables, and fields belong in it. The code inside them is for the builder. The goals and the principles below guide your thinking. Choose your own steps.
+Turn a problem and the known facts into one design that fits the existing system and is ready to build. The design stays above the code: the parts, what each one is responsible for, and how a request flows through them. Names of parts, commands, tables, and fields belong in it. The code inside them is for the builder. The goals and the principles below guide your thinking. Read the file of each one before you start the design, so that you have all of them in view. Then choose your own steps.
 
 ## Arguments
 
@@ -34,7 +34,7 @@ Keep each section as short as the change allows: a change in one file fits on on
 
 ## Goals
 
-These always apply, and every design meets all of them. Each line is the rule. Its file says why it matters and what to reach. Open it when you are not sure that the design meets the goal.
+These always apply, and every design meets all of them. Each line is the rule, and its file says why it matters and what to reach.
 
 - **[Correctness first](references/goals/correctness-first.md).** The design gives the correct result in every case that can happen.
 - **[Security](references/goals/security.md).** Each user and each part of the system can reach only what they need, and private data is protected everywhere it goes.
@@ -50,7 +50,7 @@ These always apply, and every design meets all of them. Each line is the rule. I
 
 ## Principles
 
-Each one applies when its situation comes up. Open its file at that moment.
+Each one applies when its situation comes up. You know the files already, so you can see the situation when it comes.
 
 - **[Know what you give up](references/principles/know-what-you-give-up.md).** When there is more than one way to design the change, look at every option that makes a different trade-off. Drop the ones that break a goal, and say why in one line. Compare the rest by what each one costs, choose one, and explain the choice.
 - **[Be sure when a mistake is expensive](references/principles/be-sure-when-a-mistake-is-expensive.md).** When a change is risky to run, hard to undo, or needs extra coordination, prove it first under conditions like the real ones, and ask the person responsible for the code before you make it.
@@ -74,7 +74,7 @@ Finish the design with your recommendation, and put the decision under **Open**.
 
 ## Done when
 
-- The design meets every goal. Check them one by one.
+- The design meets every goal. Compare it with "What to reach" in each file, one by one.
 - Each claim about the system today has a source that you read.
 - A builder who has only the file and the code can start the first step. Read the file once as that builder, and write in what is missing.
 
