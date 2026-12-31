@@ -10,6 +10,7 @@ The most expensive surprises are the places that nobody knew about: a report tha
 
 - **You know how the system does something similar today,** from the request to the storage, and why it does it that way.
 - **You found everything that the change can affect.** This covers what calls the code and what reads the data, also outside this codebase. Keep following the links until a new search finds no new place.
+- **You know how each part of the stack behaves where the change touches it,** from libraries to how the system is built, deployed and run.
 - **Each claim that the design depends on is one that you verified** in the code or the data. This holds also for claims that came from someone else's research.
 
 ## Example
