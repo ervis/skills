@@ -6,21 +6,19 @@ The design gives the correct result in every case that can happen.
 
 People build on the result. A wrong result spreads into other data and other decisions, and it costs more to repair each day.
 
-## How to apply it
+## What to reach
 
-- Write what must always be true, such as "the total equals the sum of the lines". These are the invariants of the design.
-- List the normal cases, then look for the edge and extreme cases. Check at least the kinds below, and then look for the cases that only this system has:
-  - **Edge cases** sit at a limit: empty, zero, exactly one, the first, the last, exactly at the maximum.
-  - **Extreme cases** go far past the usual, in the size of one item or in the number of items: one very long value, or a million short ones. Also a very high load, or a very long time.
-  - **Timing cases** come from the order of events: repeated, late, out of order, two at the same time.
-- Say what the design does in each case.
-- Where it fits the system, let the structure protect an invariant, such as a unique constraint in the database. The invariant then holds for every caller.
+- **The design says what must always be true,** such as "the total equals the sum of the lines", and which part protects it. These are its invariants.
+- **You found every case where this design could give a wrong answer, and the design shows how it handles each one.** The cases come from this system: its data, its users, and its history. Keep looking until a new search finds no new case.
 
-## How to check it
+## Cases that others missed
 
-- Each invariant names the part that protects it.
-- Each case has a defined result.
-- The design handles data that exists already, not only new data.
+These examples show what such a case can look like. The cases of your system are for you to find.
+
+- **At a limit:** a list with no items, or a date on the last day of the month.
+- **Far past the usual:** one value that is very long, or a million short ones in a list that was made for ten.
+- **In time:** the same request twice, or two people who change the same thing at once.
+- **In old data:** a row from before the rule existed.
 
 ## Example
 
