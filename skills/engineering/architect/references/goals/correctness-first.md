@@ -9,7 +9,10 @@ People build on the result. A wrong result spreads into other data and other dec
 ## How to apply it
 
 - Write what must always be true, such as "the total equals the sum of the lines". These are the invariants of the design.
-- List the cases: the normal one, empty, very large, repeated, late, out of order, and two at the same time.
+- List the normal cases, then look for the edge and extreme cases:
+  - **Edge cases** sit at a limit: empty, zero, exactly one, the first, the last, exactly at the maximum.
+  - **Extreme cases** go far past the usual: a very large size, a very high load, a very long time.
+  - **Timing cases** come from the order of events: repeated, late, out of order, two at the same time.
 - Say what the design does in each case.
 - Where it fits the system, let the structure protect an invariant, such as a unique constraint in the database. The invariant then holds for every caller.
 
